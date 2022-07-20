@@ -1,0 +1,655 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Reflection;
+
+namespace Spaghett.Core
+{
+    public interface INode
+    {
+        NodeRuntime Runtime { get; }
+        void AssignRuntime(NodeRuntime runtime);
+
+        NodeMetadata Metadata { get; }
+
+        string Overload { get; }
+        bool IsPassthrough { get; }
+        bool ListensToChanges { get; }
+        int InputCount { get; }
+        int OutputCount { get; }
+        int ImpulseCount { get; }
+        int ActionCount { get; }
+        int FixedInputCount { get; }
+        int FixedOutputCount { get; }
+        int FixedImpulseCount { get; }
+        int FixedActionCount { get; }
+        int FixedReferenceCount { get; }
+        int DynamicInputCount { get; }
+        int DynamicOutputCount { get; }
+        int DynamicImpulseCount { get; }
+        int DynamicActionCount { get; }
+
+        void SetInputSource(ElementRef input, IOutput source);
+
+        IOutput GetInputSource(int index);
+        void SetInputSource(int index, IOutput source);
+        string GetInputName(int index);
+        Type GetInputType(int index);
+        DataClass GetInputTypeClass(int index);
+        object GetInputDefaultValue(int index);
+        bool IsInputConditional(int index);
+        bool IsInputListeningToChanges(int index);
+        CrossRuntimeInputAttribute GetInputCrossRuntime(int index);
+        IInputList GetInputList(int index);
+        string GetInputListName(int index);
+        Type GetInputListTypeConstraint(int index);
+
+        IOutput GetOutput(int index);
+        string GetOutputName(int index);
+        Type GetOutputType(int index);
+        DataClass GetOutputTypeClass(int index);
+        bool IsOutputImplicit(int index);
+        OutputChangeSource GetOutputChangeType(int index);
+        IOutputList GetOutputList(int index);
+        string GetOutputListName(int index);
+
+        IAction GetImpulseTarget(int index);
+        void SetImpulseTarget(int index, IAction target);
+        IAction GetAction(int index);
+        ImpulseList GetImpulseList(int index);
+        string GetImpulseListName(int index);
+        ActionList GetActionList(int index);
+        string GetActionListName(int index);
+        bool IsImpulseImplicit(int index);
+
+        string GetReferenceName(int index);
+        Type GetReferenceType(int index);
+        INode GetReferenceTarget(int index);
+        void SetReferenceTarget(int index, INode target);
+        bool TrySetReferenceTarget(int index, INode target);
+
+        void CopyDynamicOutputLayout(INode source);
+        void CopyDynamicActionLayout(INode source);
+    }
+
+    public abstract partial class Node : INode
+    {
+        public NodeRuntime Runtime { get; private set; }
+
+        // Should hide this? This should never be called by user, but it will require some casting
+        public void AssignRuntime(NodeRuntime runtime)
+        {
+            if (Runtime != null)
+                throw new InvalidOperationException("Runtime is already assigned to this node");
+
+            Runtime = runtime;
+        }
+
+        public virtual NodeMetadata Metadata => NodeMetadataHelper.GetMetadata(GetType());
+
+        public virtual string Overload => Metadata.Overload;
+        public virtual bool IsPassthrough => Metadata.IsPassthrough;
+        public virtual bool ListensToChanges => Metadata.ListensToChanges;
+
+        public virtual int InputCount
+        {
+            get
+            {
+                var metadata = Metadata;
+
+                if (!metadata.HasDynamicInputs)
+                    return metadata.FixedInputCount;
+
+                var count = metadata.FixedInputCount;
+
+                for (int i = 0; i < metadata.DynamicInputs.Count; i++)
+                    count += GetInputList(i).Count;
+
+                return count;
+            }
+        }
+        public virtual int OutputCount
+        {
+            get
+            {
+                var metadata = Metadata;
+
+                if (!metadata.HasDynamicOutputs)
+                    return metadata.FixedOutputCount;
+
+                var count = metadata.FixedOutputCount;
+
+                for (int i = 0; i < metadata.DynamicOutputCount; i++)
+                    count += GetOutputList(i).Count;
+
+                return count;
+            }
+        }
+
+        public virtual int ImpulseCount
+        {
+            get
+            {
+                var metadata = Metadata;
+
+                if (!metadata.HasDynamicImpulses)
+                    return metadata.FixedImpulseCount;
+
+                var count = metadata.FixedImpulseCount;
+
+                for (int i = 0; i < metadata.DynamicImpulses.Count; i++)
+                    count += GetImpulseList(i).Count;
+
+                return count;
+            }
+        }
+        public virtual int ActionCount => FixedActionCount;
+
+        public virtual int FixedInputCount => Metadata.FixedInputCount;
+        public virtual int FixedOutputCount => Metadata.FixedOutputCount;
+        public virtual int FixedImpulseCount => Metadata.FixedImpulseCount;
+        public virtual int FixedActionCount => Metadata.FixedActionCount;
+        public virtual int FixedReferenceCount => Metadata.FixedReferenceCount;
+        public virtual int DynamicInputCount => Metadata.DynamicInputCount;
+        public virtual int DynamicOutputCount => Metadata.DynamicOutputCount;
+        public virtual int DynamicImpulseCount => Metadata.DynamicImpulseCount;
+        public virtual int DynamicActionCount => Metadata.DynamicActionCount;
+
+        public virtual IInputList GetDynamicInputList(ref int index, out InputListMetadata listMetadata)
+        {
+            index -= FixedInputCount;
+
+            if (index < 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            var metadata = Metadata;
+
+            for (int i = 0; i < metadata.DynamicInputCount; i++)
+            {
+                var list = GetInputList(i);
+
+                if (index < list.Count)
+                {
+                    listMetadata = metadata.DynamicInputs[i];
+                    return list;
+                }
+
+                index -= list.Count;
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
+        public virtual IOutputList GetDynamicOutputList(ref int index, out OutputListMetadata listMetadata)
+        {
+            index -= FixedOutputCount;
+
+            if (index < 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            var metadata = Metadata;
+
+            for (int i = 0; i < metadata.DynamicOutputCount; i++)
+            {
+                var list = GetOutputList(i);
+
+                if (index < list.Count)
+                {
+                    listMetadata = metadata.DynamicOutputs[i];
+                    return list;
+                }
+
+                index -= list.Count;
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
+        public virtual IOutput GetInputSource(int index)
+        {
+            if (index < 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            var metadata = Metadata;
+
+            if (index < FixedInputCount)
+            {
+                var field = metadata.FixedInputs[index].Field;
+                var value = field.GetValue(this);
+                var prop = field.FieldType.GetProperty("Source");
+
+                return prop.GetValue(value) as IOutput;
+            }
+
+            var list = GetDynamicInputList(ref index, out _);
+
+            return list.GetInputSource(index);
+        }
+
+        public virtual void SetInputSource(ElementRef input, IOutput source)
+        {
+            if (input.IsDynamic)
+            {
+                var list = GetInputList(input.listIndex);
+
+                if (input.AddToList)
+                    list.AddInput(source);
+                else
+                    list.SetInputSource(input.index, source);
+            }
+            else
+                SetInputSource(input.index, source);
+        }
+
+        public virtual void SetInputSource(int index, IOutput source)
+        {
+            if (index < 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            var metadata = Metadata;
+
+            if(index < FixedInputCount)
+            {
+                var field = metadata.FixedInputs[index].Field;
+                var value = field.GetValue(this);
+                var prop = field.FieldType.GetProperty("Source");
+
+                prop.SetValue(value, source);
+                field.SetValue(this, value);
+
+                return;
+            }
+
+            var list = GetDynamicInputList(ref index, out _);
+
+            list.SetInputSource(index, source);
+        }
+
+        public virtual IInputList GetInputList(int index)
+        {
+            var metadata = Metadata;
+            var field = metadata.DynamicInputs[index].Field;
+
+            return field.GetValue(this) as IInputList;
+        }
+
+        public virtual string GetInputListName(int index) => Metadata.DynamicInputs[index].Name;
+        public virtual Type GetInputListTypeConstraint(int index) => Metadata.DynamicInputs[index].TypeConstraint;
+
+        public virtual IOutput GetOutput(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedOutputCount)
+            {
+                var field = metadata.FixedOutputs[index].Field;
+                var value = field.GetValue(this);
+
+                return value as IOutput;
+            }
+
+            var list = GetDynamicOutputList(ref index, out _);
+
+            return list.GetOutput(index);
+        }
+
+        public virtual string GetOutputName(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedOutputCount)
+                return metadata.FixedOutputs[index].Name;
+
+            GetDynamicOutputList(ref index, out var listMetadata);
+
+            return listMetadata.Name + $".[{index}]";
+        }
+
+        public virtual IOutputList GetOutputList(int index)
+        {
+            var metadata = Metadata;
+            var field = metadata.DynamicOutputs[index].Field;
+
+            return field.GetValue(this) as IOutputList;
+        }
+
+        public virtual string GetOutputListName(int index) => Metadata.DynamicOutputs[index].Name;
+
+        public virtual string GetInputName(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedInputCount)
+                return metadata.FixedInputs[index].Name;
+
+            GetDynamicInputList(ref index, out var listMetadata);
+
+            return listMetadata.Name + $".[{index}]";
+        }
+
+        public virtual Type GetInputType(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedInputCount)
+                return metadata.FixedInputs[index].InputType;
+
+            var list = GetDynamicInputList(ref index, out _);
+
+            return list.GetInputType(index);
+        }
+
+        public virtual DataClass GetInputTypeClass(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedInputCount)
+                return metadata.FixedInputs[index].DataClass;
+
+            var list = GetDynamicInputList(ref index, out _);
+
+            return list.GetDataClass(index);
+        }
+
+        public virtual object GetInputDefaultValue(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedInputCount)
+                return metadata.FixedInputs[index].DefaultValue;
+
+            var list = GetDynamicInputList(ref index, out _);
+
+            return list.GetDefaultValue(index);
+        }
+
+        public virtual bool IsInputConditional(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedInputCount)
+                return metadata.FixedInputs[index].IsConditional;
+
+            GetDynamicInputList(ref index, out var listMetadata);
+
+            return listMetadata.IsConditional;
+        }
+
+        public virtual bool IsInputListeningToChanges(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedInputCount)
+                return metadata.FixedInputs[index].IsListeningToChanges;
+
+            GetDynamicInputList(ref index, out var listMetadata);
+
+            return listMetadata.IsListeningToChanges;
+        }
+
+        public virtual CrossRuntimeInputAttribute GetInputCrossRuntime(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedInputCount)
+                return metadata.FixedInputs[index].CrossRuntime;
+
+            GetDynamicInputList(ref index, out var listMetadata);
+
+            return listMetadata.CrossRuntime;
+        }
+
+        public virtual Type GetOutputType(int index)
+        {
+            var metadata = Metadata;
+
+            if(index < metadata.FixedOutputCount)
+                return metadata.FixedOutputs[index].OutputType;
+
+            var list = GetDynamicOutputList(ref index, out _);
+
+            return list.GetOutputType(index);
+        }
+
+        public virtual DataClass GetOutputTypeClass(int index)
+        {
+            var metadata = Metadata;
+
+            if(index < metadata.FixedOutputCount)
+                return metadata.FixedOutputs[index].DataClass;
+
+            var list = GetDynamicOutputList(ref index, out _);
+
+            return list.GetOutputClass(index);
+        }
+
+        public virtual bool IsOutputImplicit(int index)
+        {
+            var metadata = Metadata;
+
+            if(index < metadata.FixedOutputCount)
+                return metadata.FixedOutputs[index].IsImplicit;
+
+            // dynamic outputs will never be implicit
+            return false;
+        }
+
+        public virtual OutputChangeSource GetOutputChangeType(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedOutputCount)
+                return metadata.FixedOutputs[index].ChangeType;
+
+            GetDynamicOutputList(ref index, out var listMetadata);
+
+            return listMetadata.ChangeType;
+        }
+
+        public virtual IAction GetImpulseTarget(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedImpulseCount)
+            {
+                var field = metadata.FixedImpulses[index].Field;
+                var impulse = field.GetValue(this);
+                var prop = field.FieldType.GetProperty("Target");
+
+                return prop.GetValue(impulse) as IAction;
+            }
+
+            var list = GetDynamicImpulseList(ref index, out _);
+
+            return list.GetImpulse(index).Target;
+        }
+
+        public virtual void SetImpulseTarget(int index, IAction target)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedImpulseCount)
+            {
+                var field = metadata.FixedImpulses[index].Field;
+                var impulse = field.GetValue(this);
+                var prop = field.FieldType.GetProperty("Target");
+
+                prop.SetValue(impulse, target);
+                field.SetValue(this, impulse);
+
+                return;
+            }
+
+            var list = GetDynamicImpulseList(ref index, out _);
+
+            list.SetImpulseTarget(index, target);
+        }
+
+        public virtual ImpulseList GetImpulseList(int index)
+        {
+            var metadata = Metadata;
+            var field = metadata.DynamicImpulses[index].Field;
+
+            return field.GetValue(this) as ImpulseList;
+        }
+
+        public virtual ImpulseList GetDynamicImpulseList(ref int index, out ImpulseListMetadata listMetadata)
+        {
+            index -= FixedImpulseCount;
+
+            if (index < 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            var metadata = Metadata;
+
+            for (int i = 0; i < metadata.DynamicImpulseCount; i++)
+            {
+                var list = GetImpulseList(i);
+
+                if (index < list.Count)
+                {
+                    listMetadata = metadata.DynamicImpulses[i];
+                    return list;
+                }
+
+                index -= list.Count;
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
+        public virtual string GetImpulseListName(int index) => Metadata.DynamicImpulses[index].Name;
+
+        public virtual IAction GetAction(int index)
+        {
+            var metadata = Metadata;
+            var field = metadata.FixedActions[index].Field;
+            
+            // it's an implicit one
+            if (field == null)
+                return this as IAction;
+
+            return field.GetValue(this) as IAction;
+        }
+
+        public virtual ActionList GetActionList(int index)
+        {
+            var metadata = Metadata;
+            var field = metadata.DynamicActions[index].Field;
+
+            return field.GetValue(this) as ActionList;
+        }
+
+        public virtual string GetActionListName(int index) => Metadata.DynamicActions[index].Name;
+
+        public virtual bool IsImpulseImplicit(int index)
+        {
+            var metadata = Metadata;
+
+            if(index < metadata.FixedImpulseCount)
+                return metadata.FixedImpulses[index].IsImplicit;
+
+            GetDynamicImpulseList(ref index, out var listMetadata);
+
+            return listMetadata.IsImplicit;
+        }
+
+        public virtual string GetReferenceName(int index) => Metadata.FixedReferences[index].Name;
+        public virtual Type GetReferenceType(int index) => Metadata.FixedReferences[index].ReferenceType;
+        public virtual INode GetReferenceTarget(int index)
+        {
+            var info = Metadata.FixedReferences[index];
+
+            var value = info.Field.GetValue(this);
+            var target = info.Field.FieldType.GetField("Target");
+
+            return (INode)target.GetValue(value);
+        }
+        public virtual void SetReferenceTarget(int index, INode node)
+        {
+            if (!TrySetReferenceTarget(index, node))
+                throw new ArgumentException($"Target is not compatible with the reference type");
+        }
+
+        public virtual bool TrySetReferenceTarget(int index, INode node)
+        {
+            var info = Metadata.FixedReferences[index];
+
+            // check the type
+            if (node != null && !info.ReferenceType.IsAssignableFrom(node.GetType()))
+                return false;
+
+            var value = info.Field.GetValue(this);
+            var target = info.Field.FieldType.GetField("Target");
+
+            target.SetValue(value, node);
+
+            info.Field.SetValue(this, value);
+
+            return true;
+        }
+
+        public void CopyDynamicOutputLayout(INode node)
+        {
+            var otherMetadata = node.Metadata;
+
+            for(int i = 0; i < DynamicOutputCount; i++)
+            {
+                var list = GetOutputList(i);
+                var name = GetOutputListName(i);
+
+                var otherListData = otherMetadata.GetOutputListByName(name);
+
+                // there's no matching equivalent, skip
+                if (otherListData == null)
+                    continue;
+
+                var otherList = node.GetOutputList(otherListData.Index);
+
+                if(list is OutputList dynamicList)
+                {
+                    for (int j = 0; j < otherList.Count; j++)
+                        dynamicList.AddOutputAuto(otherList.GetOutputType(j));
+                }
+                else
+                {
+                    if (list.Count > otherList.Count)
+                        list.Clear();
+
+                    while (list.Count < otherList.Count)
+                        list.AddOutput();
+                }
+            }
+        }
+
+        public void CopyDynamicActionLayout(INode node)
+        {
+            var otherMetadata = node.Metadata;
+
+            for(int i = 0; i < DynamicActionCount; i++)
+            {
+                var list = GetActionList(i);
+                var name = GetActionListName(i);
+
+                var otherListData = otherMetadata.GetActionListByName(name);
+
+                // there's no matching equivalent, skip
+                if (otherListData == null)
+                    continue;
+
+                var otherList = node.GetActionList(otherListData.Index);
+
+                while(list.Count < otherList.Count)
+                    list.AddAction();
+
+                while (list.Count > otherList.Count)
+                    list.RemoveAction();
+            }
+        }
+
+        public override string ToString() => $"Node {GetType().Name} (Instance: {GetHashCode()}) on {Runtime.Group}";
+    }
+}

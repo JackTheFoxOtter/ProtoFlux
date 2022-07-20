@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Reflection;
+
+namespace Spaghett.Core
+{
+    public abstract class InputMetadataBase : IElementMetadata
+    {
+        public int Index { get; internal set; }
+        public string Name { get; internal set; }
+        public FieldInfo Field { get; internal set; }
+        public bool IsConditional { get; internal set; }
+        public bool IsListeningToChanges { get; internal set; }
+        public CrossRuntimeInputAttribute CrossRuntime { get; internal set; }
+
+        public InputMetadataBase(int index, FieldInfo field)
+        {
+            Index = index;
+            Name = field.Name;
+            Field = field;
+            IsConditional = field.GetCustomAttribute<ConditionalInputAttribute>() != null;
+            IsListeningToChanges = field.GetCustomAttribute<ChangeListenerAttribute>() != null;
+            CrossRuntime = field.GetCustomAttribute<CrossRuntimeInputAttribute>(true);
+        }
+    }
+}

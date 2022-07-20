@@ -1,0 +1,298 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Spaghett.Core;
+
+namespace Spaghett.Runtimes.Execution
+{
+    internal abstract class ExecutionControlNode<C> : IExecutionNode<C>
+        where C : ExecutionContext
+    {
+        public int FixedValueStackSize => throw new NotSupportedException();
+
+        public int FixedObjectStackSize => throw new NotSupportedException();
+
+        public int InputCount => throw new NotSupportedException();
+
+        public int OutputCount => throw new NotSupportedException();
+
+        public int FixedInputCount => throw new NotImplementedException();
+
+        public int FixedOutputCount => throw new NotImplementedException();
+
+        public int DynamicInputCount => throw new NotImplementedException();
+
+        public int DynamicOutputCount => throw new NotImplementedException();
+
+        public int FixedImpulseCount => throw new NotImplementedException();
+
+        public int FixedActionCount => throw new NotImplementedException();
+
+        public int ImpulseCount => throw new NotImplementedException();
+
+        public int ActionCount => throw new NotImplementedException();
+
+        public int DynamicImpulseCount => throw new NotImplementedException();
+
+        public int DynamicActionCount => throw new NotImplementedException();
+
+        public string Overload => throw new NotImplementedException();
+
+        public bool IsPassthrough => throw new NotImplementedException();
+
+        public NodeMetadata Metadata => throw new NotImplementedException();
+
+        public bool CanBeEvaluated => throw new NotImplementedException();
+
+        public int FixedLocalsCount => throw new NotImplementedException();
+
+        public int FixedValueLocalsSize => throw new NotImplementedException();
+
+        public int FixedObjectLocalsSize => throw new NotImplementedException();
+
+        public int FixedReferenceCount => throw new NotImplementedException();
+
+        public NodeRuntime Runtime => throw new NotImplementedException();
+
+        public bool ListensToChanges => throw new NotImplementedException();
+
+        public abstract void Evaluate(C context);
+
+        public IAction GetAction(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ExecutionActionHandler<T> GetActionHandler<T>(int index) where T : ExecutionContext
+        {
+            throw new NotImplementedException();
+        }
+
+        public int[] GetDefaultStackLayout()
+        {
+            throw new NotSupportedException();
+        }
+
+        public ExecutionActionHandler<T> GetDynamicActionHandler<T>(int listIndex, int index) where T : ExecutionContext
+        {
+            throw new NotImplementedException();
+        }
+
+        public IInputList GetInputList(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public IAction GetImpulseTarget(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public object GetInputDefaultValue(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GetInputName(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public IOutput GetInputSource(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public int GetInputStackOffset(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public Type GetInputType(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public DataClass GetInputTypeClass(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public IOutput GetOutput(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public string GetOutputName(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Type GetOutputType(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public DataClass GetOutputTypeClass(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public int GetValueInputSize(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public int GetValueOutputSize(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public bool IsImpulseImplicit(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsInputConditional(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsOutputImplicit(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetInputSource(int index, IOutput source)
+        {
+            throw new NotImplementedException();
+        }
+
+        public IOutputList GetOutputList(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetImpulseTarget(int index, IAction target)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ImpulseList GetImpulseList(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ActionList GetActionList(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GetInputListName(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Type GetInputListTypeConstraint(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GetOutputListName(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GetActionListName(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void CopyDynamicOutputLayout(INode source)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void CopyDynamicActionLayout(INode source)
+        {
+            throw new NotImplementedException();
+        }
+
+        public DataClass GetLocalDataClass(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Type GetLocalType(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public int GetValueLocalSize(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetLocalOffset(int index, int offset)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GetImpulseListName(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GetReferenceName(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Type GetReferenceType(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public INode GetReferenceTarget(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetReferenceTarget(int index, INode target)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool TrySetReferenceTarget(int index, INode target)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetInputSource(ElementRef input, IOutput source)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void AssignRuntime(NodeRuntime runtime)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsInputListeningToChanges(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public CrossRuntimeInputAttribute GetInputCrossRuntime(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public OutputChangeSource GetOutputChangeType(int index)
+        {
+            throw new NotImplementedException();
+        }
+    }
+}

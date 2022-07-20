@@ -1,0 +1,353 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Spaghett.Core;
+
+namespace Spaghett.Runtimes.Execution
+{
+    internal class EvaluationSequence<C>
+        where C : ExecutionContext
+    {
+        public ExecutionRuntime<C> Runtime { get; private set; }
+
+        bool isRoot;
+        HashSet<IExecutionNode<C>> rootNodes = new HashSet<IExecutionNode<C>>();
+        List<IOutput> outputs;
+
+        public bool IsLocal { get; private set; }
+
+        List<EvaluationAction<C>> evaluationSequence = new List<EvaluationAction<C>>();
+
+        public EvaluationSequence(ExecutionRuntime<C> runtime, List<IOutput> outputs)
+        {
+            this.Runtime = runtime;
+
+            this.outputs = outputs;
+
+            isRoot = true;
+
+            // deduplicate the nodes - multiple outputs can actually come from the same node
+            foreach (var output in outputs)
+            {
+                if(output.OwnerNode is IExecutionNode<C> ownerNode)
+                    rootNodes.Add(ownerNode);
+            }
+        }
+
+        public EvaluationSequence(ExecutionRuntime<C> runtime, IExecutionNode<C> node)
+        {
+            this.Runtime = runtime;
+
+            rootNodes.Add(node);
+
+            // it'll always be local
+            if (!node.CanBeEvaluated)
+                MarkLocal();
+        }
+
+        internal void MarkLocal()
+        {
+            IsLocal = true;
+        }
+
+        internal void Analyze(EvaluationAnalysisContext<C> context)
+        {
+            foreach (var node in rootNodes)
+            {
+                if(isRoot)
+                {
+                    if (context.MarkNodeEvaluated(node, this, false))
+                        continue;
+                }
+
+                AnalyzeRecursive(node, context);
+            }
+        }
+
+        void AnalyzeRecursive(IExecutionNode<C> node, EvaluationAnalysisContext<C> context)
+        {
+            if (!node.CanBeEvaluated)
+                return;
+
+            for (int i = 0; i < node.InputCount; i++)
+            {
+                var source = node.GetInputSource(i);
+
+                if (source == null || source.OwnerNode is DataImportNode)
+                    continue;
+
+                var sourceNode = (IExecutionNode<C>)source.OwnerNode;
+
+                var isConditional = node.IsInputConditional(i);
+
+                if (context.MarkNodeEvaluated(sourceNode, this, isConditional) || isConditional)
+                    continue;
+
+                AnalyzeRecursive(sourceNode, context);
+            }
+        }
+
+        // Build the evaluation sequence
+        internal void Build(EvaluationBuildContext<C> context)
+        {
+            // Recursively walk the nodes
+            foreach (var node in rootNodes)
+            {
+                if (Runtime.IsLocalNode(node))
+                    MarkLocal();
+
+                if(!BuildRecursive(node, context) && isRoot)
+                {
+                    // must pop the values back onto the stack once it's done, since it'll be exported out
+                    for(int i = 0; i < outputs.Count; i++)
+                    {
+                        var output = outputs[i];
+
+                        switch(output.OutputDataClass)
+                        {
+                            case DataClass.Value:
+                                evaluationSequence.Add(new EvaluationAction<C>(
+                                    new LoadValueFromLocal<C>(ExecutionHelper.SizeOf(output.OutputType),
+                                        Runtime.GetLocalValueMapping(output))));
+                                break;
+
+                            case DataClass.Object:
+                                evaluationSequence.Add(new EvaluationAction<C>(
+                                    new LoadObjectFromLocal<C>(1, Runtime.GetLocalValueMapping(output))
+                                    ));
+                                break;
+
+                            default:
+                                throw new NotImplementedException("Unsupported data class: " + output.OutputDataClass);
+                        }
+                    }
+                }
+            }
+        }
+
+        bool BuildRecursive(IExecutionNode<C> node, EvaluationBuildContext<C> context)
+        {
+            if (!node.CanBeEvaluated)
+                return false;
+
+            var stackLayout = node.GetDefaultStackLayout();
+            short valueSize = 0;
+            short objectSize = 0;
+            bool stackLayoutModified = false;
+            bool isLocalNode = false;
+
+            var inputCount = node.InputCount;
+
+            if (inputCount > node.FixedInputCount)
+            {
+                // must create a custom stack layout
+                var dynamicStackLayout = new int[inputCount];
+                stackLayoutModified = true;
+
+                if (stackLayout != null)
+                    Array.Copy(stackLayout, dynamicStackLayout, stackLayout.Length);
+
+                var fixedCount = stackLayout?.Length ?? 0;
+
+                int offset = 0;
+
+                for (int i = inputCount - 1; i >= fixedCount; i--)
+                {
+                    offset -= node.GetValueInputSize(i);
+                    dynamicStackLayout[i] = offset;
+                }
+
+                // must adjust the offset of the fixed parts
+                for (int i = 0; i < fixedCount; i++)
+                    dynamicStackLayout[i] += offset;
+
+                stackLayout = dynamicStackLayout;
+            }
+
+            if (Runtime.IsLocalNode(node))
+            {
+                // check if it has its own sequence, in which case it'll reference this sequence to evaluate
+                var sequence = Runtime.GetSequence(node);
+
+                if (sequence != null)
+                {
+                    if (sequence == this)
+                        isLocalNode = true;
+                    else
+                    {
+                        evaluationSequence.Add(new EvaluationAction<C>(new EvaluateSequence<C>(sequence), null, 0, 0));
+                        return false;
+                    }
+                }
+                else
+                {
+                    // it's double-evaluation within the same sequence, check if it's already been evaluated
+                    // in which case it'll simply be skipped, as the result is statically stored
+                    if (context.MarkEvaluated(node))
+                        return false;
+
+                    // generate evaluation and make sure that after the value is stored appropriatelly
+                    isLocalNode = true;
+                }
+            }
+
+            for (int i = 0; i < node.InputCount; i++)
+            {
+                if (node.IsInputConditional(i))
+                    continue;
+
+                var source = node.GetInputSource(i);
+
+                if (source != null)
+                {
+                    if(source.OwnerNode is DataImportNode || !BuildRecursive((IExecutionNode<C>)source.OwnerNode, context))
+                    {
+                        // modify the stack layout
+                        if (!stackLayoutModified)
+                        {
+                            stackLayout = stackLayout.ToArray(); // copy the array DO NOT modify the original
+                            stackLayoutModified = true;
+                        }
+
+                        int stackOffset;
+                        var dataClass = node.GetInputTypeClass(i);
+
+                        switch (dataClass)
+                        {
+                            case DataClass.Value:
+                                stackOffset = node.GetValueInputSize(i);
+                                break;
+
+                            case DataClass.Object:
+                                stackOffset = 1;
+                                break;
+
+                            default:
+                                throw new NotImplementedException("Invalid data class type");
+                        }
+
+                        // Must offset all the values that come after, since this one won't be used
+                        for (int n = i - 1; n >= 0; n--)
+                            if(stackLayout[n] < 0 && node.GetInputTypeClass(n) == dataClass)
+                                stackLayout[n] += stackOffset;
+
+                        stackLayout[i] = Runtime.GetLocalValueMapping(source);
+                    }
+                    else
+                    {
+                        switch (node.GetInputTypeClass(i))
+                        {
+                            case DataClass.Value:
+                                valueSize += (short)node.GetValueInputSize(i);
+                                break;
+
+                            case DataClass.Object:
+                                objectSize++;
+                                break;
+
+                            default:
+                                throw new NotImplementedException("Invalid data class type");
+                        }
+                    }
+                }
+                else
+                {
+                    // Inject a default value
+                    var inputType = node.GetInputType(i);
+                    Type nodeType;
+
+                    switch (node.GetInputTypeClass(i))
+                    {
+                        case DataClass.Value:
+                            nodeType = typeof(PushValue<,>).MakeGenericType(typeof(C), inputType);
+                            valueSize += (short)node.GetValueInputSize(i);
+                            break;
+
+                        case DataClass.Object:
+                            nodeType = typeof(PushObject<,>).MakeGenericType(typeof(C), inputType);
+                            objectSize++;
+                            break;
+
+                        default:
+                            throw new NotImplementedException("Unsupported data class");
+                    }
+
+                    var defaultValueNode = (IExecutionNode<C>)Activator.CreateInstance(nodeType, node.GetInputDefaultValue(i));
+
+                    evaluationSequence.Add(new EvaluationAction<C>(defaultValueNode, null, 0, 0));
+                }
+            }
+
+            evaluationSequence.Add(new EvaluationAction<C>(node, stackLayout, valueSize, objectSize));
+
+            if (isLocalNode)
+            {
+                var mapping = Runtime.GetStaticNodeMapping(node);
+
+                if(mapping.isImplicit)
+                    evaluationSequence.Add(new EvaluationAction<C>(new PopToLocal<C>(mapping), null, 0, 0));
+            }
+
+            return !isLocalNode;
+        }
+
+        internal T EvaluateValue<T>(IOutput output, C context)
+            where T : unmanaged
+        {
+            Evaluate(context);
+
+            if (IsLocal && !isRoot)
+                return context.Values.Read<T>(Runtime.GetLocalValueMapping(output));
+            else
+                return context.Values.Pop<T>();
+        }
+
+        internal T EvaluateObject<T>(IOutput output, C context)
+        {
+            Evaluate(context);
+
+            if (IsLocal && !isRoot)
+                return context.Objects.Read<T>(Runtime.GetLocalValueMapping(output));
+            else
+                return context.Objects.Pop<T>();
+        }
+
+        internal void EvaluateValueToStack<T>(IOutput output, C context)
+            where T : unmanaged
+        {
+            Evaluate(context);
+
+            if (IsLocal && !isRoot)
+                context.Values.Push(context.Values.Read<T>(Runtime.GetLocalValueMapping(output)));
+        }
+
+        internal void EvaluateObjectToStack<T>(IOutput output, C context)
+        {
+            Evaluate(context);
+
+            if (IsLocal && !isRoot)
+                context.Objects.Push(context.Objects.Read<T>(Runtime.GetLocalValueMapping(output)));
+        }
+
+        internal void Evaluate(C context)
+        {
+            if (IsLocal)
+            {
+                // already been evaluated, result is stored, so nothing more to do
+                if (Runtime.IsEvaluated(rootNodes.First(), context))
+                    return;
+
+                Runtime.MarkEvaluated(rootNodes.First(), context);
+            }
+
+            // Evaluate all the nodes in the sequence
+            foreach (var action in evaluationSequence)
+            {
+                context.SetStackLayout(action.stackLayout, action.valueSize, action.objectSize);
+                action.node.Evaluate(context);
+            }
+        }
+    }
+}

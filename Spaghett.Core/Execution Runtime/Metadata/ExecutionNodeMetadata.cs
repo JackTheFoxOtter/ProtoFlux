@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Spaghett.Runtimes.Execution
+{
+    public class ExecutionNodeMetadata
+    {
+        public int FixedInputCount => FixedInputs.Count;
+        public int FixedOutputCount => FixedOutputs.Count;
+        public int FixedActionCount => FixedActions.Count;
+        public int FixedLocalsCount => FixedLocals.Count;
+        public int DynamicActionCount => DynamicActions.Count;
+        public int FixedValueStackSize { get; internal set; }
+        public int FixedObjectStackSize { get; internal set; }
+        public int FixedValueLocalsSize { get; internal set; }
+        public int FixedObjectLocalsSize { get; internal set; }
+        public int[] DefaultFixedStackLayout { get; private set; }
+
+        public List<InputExecutionMetadata> FixedInputs { get; private set; } = new List<InputExecutionMetadata>();
+        public List<OutputExecutionMetadata> FixedOutputs { get; private set; } = new List<OutputExecutionMetadata>();
+        public List<ActionExecutionMetadata> FixedActions { get; private set; } = new List<ActionExecutionMetadata>();
+        public List<LocalExecutionMetadata> FixedLocals { get; private set; } = new List<LocalExecutionMetadata>();
+        public List<ActionListExecutionMetadata> DynamicActions { get; private set; } = new List<ActionListExecutionMetadata>();
+
+        internal void GenerateDefaultStackLayout()
+        {
+            if (FixedInputs.Count > 0)
+            {
+                DefaultFixedStackLayout = new int[FixedInputs.Count];
+                
+                for(int i = 0; i < FixedInputs.Count; i++)
+                    DefaultFixedStackLayout[i] = FixedInputs[i].stackOffset;
+            }
+        }
+    }
+}

@@ -1,0 +1,219 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Reflection;
+
+namespace Spaghett.Core
+{
+    public class OverloadSearchContext
+    {
+        static Type[] emptyTypes = new Type[0];
+
+        public NodeConnections Connections { get; private set; }
+        public NodeRuntime Runtime { get; private set; }
+
+        Dictionary<Type, Type> genericParameters = null;
+
+        public OverloadSearchContext(NodeConnections connections, NodeRuntime runtime)
+        {
+            Connections = connections;
+            Runtime = runtime;
+        }
+
+        public Type GetCompatibleNodeType(Type type) => Runtime.GetCompatibleNodeType(type);
+
+        public void BeginNewOverload()
+        {
+            genericParameters?.Clear();
+        }
+
+        public bool CanTargetRuntime(InputMetadataBase input, NodeRuntime targetRuntime)
+        {
+            return NodeRuntime.CanTargetRuntime(Runtime, input.CrossRuntime, targetRuntime);
+        }
+
+        public bool CanAccomodate(Type source, Type target)
+        {
+            if (source == target)
+                return true;
+
+            if (source.IsGenericParameter)
+            {
+                var attributes = source.GenericParameterAttributes;
+
+                if (attributes.HasFlag(GenericParameterAttributes.DefaultConstructorConstraint) &&
+                    (!target.IsValueType && target.GetConstructor(emptyTypes) == null))
+                    return false;
+
+                if (attributes.HasFlag(GenericParameterAttributes.ReferenceTypeConstraint) &&
+                    target.IsValueType)
+                    return false;
+
+                if (attributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint) &&
+                    !target.IsValueType)
+                    return false;
+
+                // determine if the target matches the generic parameter constraints
+                var constraints = source.GetGenericParameterConstraints();
+
+                foreach (var constraint in constraints)
+                {
+                    if (!constraint.IsAssignableFrom(target))
+                        return false;
+                }
+
+                // passed all the constraints, it's alone. Check it against other types for the corresponding constraint
+                if (!UpdateGenericParameter(source, target))
+                    return false;
+
+                return true;
+            }
+            else if (source.ContainsGenericParameters)
+            {
+                // must deconstruct
+                if (source.IsInterface)
+                {
+                    var genericSource = source.GetGenericTypeDefinition();
+
+                    foreach (var targetInterface in target.GetInterfaces())
+                    {
+                        if (!targetInterface.IsGenericType)
+                            continue;
+
+                        var genericInterface = targetInterface.GetGenericTypeDefinition();
+
+                        if (genericInterface == genericSource)
+                            return TryMatchGenericArguments(source, targetInterface);
+                    }
+                }
+                else if (source.IsClass)
+                {
+                    var genericSource = source.GetGenericTypeDefinition();
+
+                    // figure out if the target inherits from this class
+                    var current = target;
+
+                    while (!current.IsGenericType || current.GetGenericTypeDefinition() != genericSource)
+                    {
+                        // does not inherit from source type, so cannot be accomodated
+                        if (current.BaseType == null)
+                            return false;
+
+                        current = current.BaseType;
+                    }
+
+                    // match types
+                    return TryMatchGenericArguments(source, current);
+                }
+            }
+
+            var sourcePrimitive = TypeHelper.ClassifyPrimitive(source);
+
+            if (sourcePrimitive != PrimitiveClass.NONE)
+            {
+                // If the primitive type cannot accomodate another, we can stop
+                if (!sourcePrimitive.CanAccomodate(TypeHelper.ClassifyPrimitive(target)))
+                    return false;
+
+                // The ranking must be higher in order for the accomodation to work
+                var sourceRanking = source.GetPrimitiveRanking();
+                var targetRanking = target.GetPrimitiveRanking();
+
+                return sourceRanking > targetRanking;
+            }
+
+            return false;
+        }
+
+        bool TryMatchGenericArguments(Type source, Type target)
+        {
+            // found the right interface, now match the types
+            var sourceArgs = source.GetGenericArguments();
+            var targetArgs = target.GetGenericArguments();
+
+            for (int i = 0; i < sourceArgs.Length; i++)
+            {
+                var sourceArg = sourceArgs[i];
+                var targetArg = targetArgs[i];
+
+                // they're already the same, just ignore
+                if (sourceArg == targetArg)
+                    continue;
+
+                if (!CanAccomodate(sourceArg, targetArg))
+                    return false;
+            }
+
+            // passed all types, can be accomodated
+            return true;
+        }
+
+        public bool UpdateGenericParameter(Type generic, Type newType)
+        {
+            if (genericParameters == null)
+                genericParameters = new Dictionary<Type, Type>();
+
+            if (genericParameters.TryGetValue(generic, out var currentType))
+            {
+                // if types mismatch, check if they can accomodate one other
+                if (currentType != newType && !CanAccomodate(currentType, newType))
+                {
+                    if (CanAccomodate(newType, currentType))
+                        genericParameters[generic] = newType;
+                    else
+                    {
+                        // try combine the types
+                        var combined = TypeHelper.CombineTypes(newType, currentType);
+
+                        if (combined != null)
+                            genericParameters[generic] = combined;
+                        else
+                        {
+                            // cannot combine, fail the search
+                            genericParameters = null;
+                            return false;
+                        }
+                    }
+                }
+            }
+            else
+                genericParameters.Add(generic, newType);
+
+            return true;
+        }
+
+        public Type InstanceType(Type type)
+        {
+            if (genericParameters == null || genericParameters.Count == 0)
+                return type;
+
+            var arguments = type.GetGenericArguments();
+            var parameters = new Type[arguments.Length];
+
+            for (int i = 0; i < arguments.Length; i++)
+            {
+                // it's already instantiated
+                if (!arguments[i].IsGenericParameter)
+                    parameters[i] = arguments[i];
+                else if (genericParameters.TryGetValue(arguments[i], out var paramType))
+                    parameters[i] = paramType;
+                else
+                {
+                    // it's ambiguous, cannot determine final type
+                    parameters = null;
+                    break;
+                }
+            }
+
+            if (parameters == null)
+                return null;
+
+            if (!type.IsGenericTypeDefinition)
+                type = type.GetGenericTypeDefinition();
+
+            return type.MakeGenericType(parameters);
+        }
+    }
+}

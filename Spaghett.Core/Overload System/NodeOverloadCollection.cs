@@ -1,0 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Spaghett.Core
+{
+    public class NodeOverloadCollection
+    {
+        public int Count => _overloads.Count;
+
+        public IEnumerable<Type> Overloads => _overloads;
+
+        List<Type> _overloads = new List<Type>();
+
+        internal void Add(Type type)
+        {
+            _overloads.Add(type);
+        }
+    }
+}

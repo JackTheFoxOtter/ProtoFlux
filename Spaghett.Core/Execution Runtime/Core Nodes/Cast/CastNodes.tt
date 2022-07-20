@@ -1,0 +1,38 @@
+﻿<#@ template debug="false" hostspecific="false" language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ output extension=".cs" #>
+
+using Spaghett.Core;
+
+namespace Spaghett.Runtimes.Execution.Nodes
+{
+<#
+
+var unsigned = new string[] { "byte", "ushort", "uint", "ulong" };
+var signed = new string[] { "sbyte", "short", "int", "long" };
+var floating = new string[] { "float", "double", "decimal" };
+
+var all = unsigned.Concat(signed).Concat(floating);
+
+foreach(var typeFrom in all)
+{
+	foreach(var typeTo in all)
+	{
+		#>
+
+		[NodeOverload("Core.Cast.<#=typeFrom#>_<#=typeTo#>")]
+		[ValueCast(typeof(<#=typeFrom#>), typeof(<#=typeTo#>))]
+		public class Cast_<#=typeFrom#>_<#=typeTo#> : ValueCast<<#=typeFrom#>, <#=typeTo#>>
+		{
+			protected override <#=typeTo#> Compute(ExecutionContext context) => (<#=typeTo#>)Input.ReadValue(context);
+		}
+
+		<#
+	}
+}
+
+#>
+}

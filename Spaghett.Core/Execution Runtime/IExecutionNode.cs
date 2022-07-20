@@ -1,0 +1,36 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Spaghett.Core;
+
+namespace Spaghett.Runtimes.Execution
+{
+    public interface IExecutionNode : INode
+    {
+        bool CanBeEvaluated { get; }
+        int FixedValueStackSize { get; }
+        int FixedObjectStackSize { get; }
+        int FixedLocalsCount { get; }
+        int FixedValueLocalsSize { get; }
+        int FixedObjectLocalsSize { get; }
+        int GetValueInputSize(int index);
+        int GetInputStackOffset(int index);
+        int[] GetDefaultStackLayout();
+        int GetValueOutputSize(int index);
+        ExecutionActionHandler<T> GetActionHandler<T>(int index) where T : ExecutionContext;
+        ExecutionActionHandler<T> GetDynamicActionHandler<T>(int listIndex, int index) where T : ExecutionContext;
+
+        DataClass GetLocalDataClass(int index);
+        Type GetLocalType(int index);
+        int GetValueLocalSize(int index);
+        void SetLocalOffset(int index, int offset);
+    }
+
+    public interface IExecutionNode<in C> : IExecutionNode
+        where C : ExecutionContext
+    {
+        void Evaluate(C context);
+    }
+}

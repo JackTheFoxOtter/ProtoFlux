@@ -1,0 +1,253 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{18ABF908-7FB1-40B0-A9A0-DC21CD43FF72}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Spaghett.Core</RootNamespace>
+    <AssemblyName>Spaghett.Core</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Core" />
+    <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.4\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.5.3\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="CastHelper.cs" />
+    <Compile Include="Change Tracking\ChangeListenerAttribute.cs" />
+    <Compile Include="Change Tracking\ChangeSourceAttribute.cs" />
+    <Compile Include="Change Tracking\ChangeSourceInfo.cs" />
+    <Compile Include="Change Tracking\ChangeTrackingBuildContext.cs" />
+    <Compile Include="Change Tracking\ChangeTrackingData.cs" />
+    <Compile Include="Change Tracking\ContinouslyChangingAttribute.cs" />
+    <Compile Include="Change Tracking\NodeGroup_ChangeTracking.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Action.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Buffer.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\DSP_Array_BuildContext.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Context.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Node.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Runtime.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Sequence.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\IDSP_Array_Node.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\Test Nodes\TestAddArraysNode.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\Test Nodes\TestAmplifyArrayNode.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\Test Nodes\TestConditionalCollectArrayNode.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\Test Nodes\TestNegateArrayNode.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\Test Nodes\TestRandomArrayNode.cs" />
+    <Compile Include="DSP Runtime\Array Runtime\Test Nodes\TestSequenceArrayNode.cs" />
+    <Compile Include="DSP Runtime\DSP_Action.cs" />
+    <Compile Include="DSP Runtime\DSP_Buffer.cs" />
+    <Compile Include="DSP Runtime\DSP_BuildContext.cs" />
+    <Compile Include="DSP Runtime\DSP_Context.cs" />
+    <Compile Include="DSP Runtime\DSP_Dependency.cs" />
+    <Compile Include="DSP Runtime\DSP_MetadataHelper.cs" />
+    <Compile Include="DSP Runtime\DSP_Node.cs" />
+    <Compile Include="DSP Runtime\DSP_Runtime.cs" />
+    <Compile Include="DSP Runtime\DSP_Sequence.cs" />
+    <Compile Include="DSP Runtime\IDSP_Node.cs" />
+    <Compile Include="DSP Runtime\Metadata\DSP_NodeMetadata.cs" />
+    <Compile Include="Elements\Fixed\Action.cs" />
+    <Compile Include="Elements\Dynamic\ActionList.cs" />
+    <Compile Include="ConditionalInput.cs" />
+    <Compile Include="DataClass.cs" />
+    <Compile Include="DefaultValue.cs" />
+    <Compile Include="Elements\Fixed\Reference.cs" />
+    <Compile Include="Execution Runtime\Core Interfaces\IVariable.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Cast\Cast.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Cast\CastNodes.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>CastNodes.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Execution Runtime\Core Nodes\Constant.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Demultiplex.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\For.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\If.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\ImpulseDemultiplexer.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\ImpulseMultiplexer.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\Sequence.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\While.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\LocalValue.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Multiplex.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Operators\Conditional.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Operators\NullCoalescing.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Relay.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Write.cs" />
+    <Compile Include="Execution Runtime\EvaluationAction.cs" />
+    <Compile Include="Execution Runtime\EvaluationAnalysisContext.cs" />
+    <Compile Include="Execution Runtime\EvaluationBuildContext.cs" />
+    <Compile Include="Execution Runtime\EvaluationSequence.cs" />
+    <Compile Include="Execution Runtime\Execution Control Nodes\EvaluateSequence.cs" />
+    <Compile Include="Execution Runtime\Execution Control Nodes\ExecutionControlNode.cs" />
+    <Compile Include="Execution Runtime\Execution Control Nodes\LoadFromLocal.cs" />
+    <Compile Include="Execution Runtime\Execution Control Nodes\PopToLocal.cs" />
+    <Compile Include="Execution Runtime\Execution Control Nodes\PushObject.cs" />
+    <Compile Include="Execution Runtime\Execution Control Nodes\PushValue.cs" />
+    <Compile Include="Execution Runtime\ExecutionInputAttribute.cs" />
+    <Compile Include="Execution Runtime\ExecutionHelper.cs" />
+    <Compile Include="Execution Runtime\ExecutionAction.cs" />
+    <Compile Include="Execution Runtime\ExecutionListActionWrapper.cs" />
+    <Compile Include="Execution Runtime\ExecutionNode.cs" />
+    <Compile Include="Execution Runtime\ExecutionRuntime.cs" />
+    <Compile Include="Execution Runtime\ActionSequence.cs" />
+    <Compile Include="Execution Runtime\IExecutionRuntimeInterop.cs" />
+    <Compile Include="Execution Runtime\ImpulseExportWrapper.cs" />
+    <Compile Include="Execution Runtime\Metadata\ActionExecutionMetadata.cs" />
+    <Compile Include="Execution Runtime\Metadata\ActionListExecutionMetadata.cs" />
+    <Compile Include="Execution Runtime\Metadata\InputExecutionMetadata.cs" />
+    <Compile Include="Execution Runtime\Metadata\LocalExecutionMetadata.cs" />
+    <Compile Include="Execution Runtime\Metadata\OutputExecutionMetadata.cs" />
+    <Compile Include="Execution Runtime\ObjectLocal.cs" />
+    <Compile Include="Execution Runtime\ObjectStack.cs" />
+    <Compile Include="Execution Runtime\LocalNodeData.cs" />
+    <Compile Include="Execution Runtime\Special Nodes\NestedNode.cs" />
+    <Compile Include="Execution Runtime\ValueLocal.cs" />
+    <Compile Include="Execution Runtime\ValueStack.cs" />
+    <Compile Include="Elements\IAction.cs" />
+    <Compile Include="Elements\IImpulse.cs" />
+    <Compile Include="Elements\IInput.cs" />
+    <Compile Include="Elements\Dynamic\IInputList.cs" />
+    <Compile Include="ICrossRuntimeInput.cs" />
+    <Compile Include="ImplicitImpulseAttribute.cs" />
+    <Compile Include="Elements\Fixed\Impulse.cs" />
+    <Compile Include="Elements\Dynamic\ImpulseList.cs" />
+    <Compile Include="Elements\Dynamic\ObjectInputList.cs" />
+    <Compile Include="Elements\Dynamic\ObjectOutputList.cs" />
+    <Compile Include="Elements\Dynamic\ValueInputList.cs" />
+    <Compile Include="INestedNode.cs" />
+    <Compile Include="Node Management\DataImportNode.cs" />
+    <Compile Include="Node Management\Metadata\InputMetadataBase.cs" />
+    <Compile Include="Node Management\Metadata\OutputMetadataBase.cs" />
+    <Compile Include="Node Querying\ElementPath.cs" />
+    <Compile Include="Node Querying\NodeContextPath.cs" />
+    <Compile Include="Node Querying\NodeQueryHelper.cs" />
+    <Compile Include="Node Querying\NodeQueryContext.cs" />
+    <Compile Include="Node Validation\EvaluationValidator.cs" />
+    <Compile Include="Node Validation\ImpulseValidator.cs" />
+    <Compile Include="Testing\TestChangeListener.cs" />
+    <Compile Include="Testing\TestChangeSource.cs" />
+    <Compile Include="Testing\TestContinuousChange.cs" />
+    <Compile Include="Utility\ITaskScheduler.cs" />
+    <Compile Include="Node Management\ElementRef.cs" />
+    <Compile Include="Node Management\Metadata\ActionListMetadata.cs" />
+    <Compile Include="Node Management\Metadata\IElementMetadata.cs" />
+    <Compile Include="Node Management\ImpulseExport.cs" />
+    <Compile Include="Node Management\Metadata\ImpulseListMetadata.cs" />
+    <Compile Include="Elements\Dynamic\InputList.cs" />
+    <Compile Include="Elements\Dynamic\IOutputList.cs" />
+    <Compile Include="Node Management\ImpulseMetadata.cs" />
+    <Compile Include="Node Management\Metadata\ActionMetadata.cs" />
+    <Compile Include="Node Management\Metadata\InputListMetadata.cs" />
+    <Compile Include="Node Management\Metadata\InputMetadata.cs" />
+    <Compile Include="Node Management\Metadata\NodeMetadata.cs" />
+    <Compile Include="Node Management\Metadata\NodeMetadataHelper.cs" />
+    <Compile Include="Node Management\Metadata\ReferenceMetadata.cs" />
+    <Compile Include="Node Management\NodeRuntime.cs" />
+    <Compile Include="Node Management\Metadata\OutputListMetadata.cs" />
+    <Compile Include="Node Management\Metadata\OutputMetadata.cs" />
+    <Compile Include="Node Querying\NodeQueryAcceleration.cs" />
+    <Compile Include="NodeHelper.cs" />
+    <Compile Include="Elements\Fixed\ObjectInput.cs" />
+    <Compile Include="Elements\Fixed\ObjectOutput.cs" />
+    <Compile Include="Elements\Dynamic\OutputList.cs" />
+    <Compile Include="ObjectCastAttribute.cs" />
+    <Compile Include="Overload System\NodeConnections.cs" />
+    <Compile Include="Overload System\NodeOverloadAttribute.cs" />
+    <Compile Include="Overload System\NodeOverloadCollection.cs" />
+    <Compile Include="Overload System\NodeOverloadContext.cs" />
+    <Compile Include="Overload System\NodeOverloadHelper.cs" />
+    <Compile Include="Overload System\OverloadSearchContext.cs" />
+    <Compile Include="Overload System\PassthroughNodeAttribute.cs" />
+    <Compile Include="Overload System\TypeHelper.cs" />
+    <Compile Include="Elements\Fixed\ValueInput.cs" />
+    <Compile Include="Elements\IOutput.cs" />
+    <Compile Include="Node Management\NodeGroup.cs" />
+    <Compile Include="Execution Runtime\ExecutionContext.cs" />
+    <Compile Include="Execution Runtime\IExecutionNode.cs" />
+    <Compile Include="Node Management\Node.cs" />
+    <Compile Include="OutputNode.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Execution Runtime\Metadata\ExecutionNodeMetadata.cs" />
+    <Compile Include="Output.cs" />
+    <Compile Include="Elements\Fixed\ValueOutput.cs" />
+    <Compile Include="Elements\Dynamic\ValueOutputList.cs" />
+    <Compile Include="ValueCastAttribute.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <WeaverFiles Include="$(SolutionDir)Weavers\bin\$(Configuration)\netstandard2.0\Weavers.dll" WeaverClassNames="NodeWeaver" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="FodyWeavers.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Execution Runtime\Core Nodes\Cast\CastNodes.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>CastNodes.cs</LastGenOutput>
+    </Content>
+    <Content Include="FodyWeavers.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="State Machine Runtime\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\Fody.6.6.0\build\Fody.targets" Condition="Exists('..\packages\Fody.6.6.0\build\Fody.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Fody.6.6.0\build\Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Fody.6.6.0\build\Fody.targets'))" />
+  </Target>
+</Project>

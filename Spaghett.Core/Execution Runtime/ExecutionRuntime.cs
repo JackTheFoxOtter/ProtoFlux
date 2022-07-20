@@ -1,0 +1,557 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Spaghett.Core;
+
+namespace Spaghett.Runtimes.Execution
+{
+    public interface IExecutionRuntime
+    {
+        T EvaluateValue<T>(IOutput output, ExecutionContext context) where T : unmanaged;
+        T EvaluateObject<T>(IOutput output, ExecutionContext context);
+        void SetValue<T>(IOutput output, T value, ExecutionContext context) where T : unmanaged;
+        void SetObject<T>(IOutput output, T value, ExecutionContext context);
+        void Execute(IAction action, ExecutionContext context);
+    }
+
+    public class ExecutionRuntime<C> : NodeRuntime<IExecutionNode<C>>, IExecutionRuntime
+        where C : ExecutionContext
+    {
+        // Evaluation sequences within this group
+        EvaluationSequence<C> _exportsEvaluationSequence;
+        Dictionary<IExecutionNode<C>, EvaluationSequence<C>> evaluationSequences = new Dictionary<IExecutionNode<C>, EvaluationSequence<C>>();
+        List<int> importsMapping = new List<int>();
+        Dictionary<IOutput, int> localValueMapping = new Dictionary<IOutput, int>();
+        Dictionary<IExecutionNode<C>, LocalNodeData> localNodes = new Dictionary<IExecutionNode<C>, LocalNodeData>();
+
+        Dictionary<IAction, ActionSequence<C>> actionSequences = new Dictionary<IAction, ActionSequence<C>>();
+
+        // Stack frame layout of this group
+        int _evaluationFlagsSize = 0;
+        int _localValueStackSize = 0;
+        int _localObjectStackSize = 0;
+
+        int _valueLocalsSize = 0;
+        int _objectLocalsSize = 0;
+
+        public override Type GetCompatibleNodeType(Type type)
+        {
+            // if the type accepts the execution context as generic parameter, make sure it gets instantiated
+            if (type.ContainsGenericParameters)
+            {
+                var args = type.GetGenericArguments();
+                var contextType = typeof(C);
+
+                for (int i = 0; i < args.Length; i++)
+                {
+                    if (!args[i].IsGenericParameter)
+                        continue;
+
+                    var constraints = args[i].GetGenericParameterConstraints();
+
+                    if(constraints.Length > 0 && constraints.All(c => c.IsAssignableFrom(contextType)))
+                    {
+                        args[i] = contextType;
+                        type = type.GetGenericTypeDefinition().MakeGenericType(args);
+                        break;
+                    }
+                }
+            }
+
+            return base.GetCompatibleNodeType(type);
+        }
+
+        public T EvaluateValue<T>(IOutput output, ExecutionContext context)
+            where T : unmanaged
+        {
+            Console.WriteLine($"Evaluating value {typeof(T)}");
+
+            if (output.OwnerNode is DataImportNode)
+            {
+                // it's an import
+                return context.Values.Read<T>(GetLocalValueMapping(output));
+            }
+
+            var typedContext = (C)context;
+
+            // dynamic evaluation will mark the evaluation as dirty
+            MarkEvaluationDirty(typedContext);
+
+            var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
+            return sequence.EvaluateValue<T>(output, typedContext);
+        }
+
+        public T EvaluateObject<T>(IOutput output, ExecutionContext context)
+        {
+            if (output.OwnerNode is DataImportNode)
+            {
+                // it's an import
+                return context.Objects.Read<T>(GetLocalValueMapping(output));
+            }
+
+            var typedContext = (C)context;
+
+            // dynamic evaluation will mark the evaluation as dirty
+            MarkEvaluationDirty(typedContext);
+
+            var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
+            return sequence.EvaluateObject<T>(output, typedContext);
+        }
+
+        internal void EvaluateValueToStack<T>(IOutput output, C context)
+            where T : unmanaged
+        {
+            MarkEvaluationDirty(context);
+
+            var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
+            sequence.EvaluateValueToStack<T>(output, context);
+        }
+
+        internal void EvaluateObjectToStack<T>(IOutput output, C context)
+        {
+            MarkEvaluationDirty(context);
+
+            var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
+            sequence.EvaluateObjectToStack<T>(output, context);
+        }
+
+        public void SetValue<T>(IOutput output, T value, ExecutionContext context)
+            where T : unmanaged
+        {
+            var mapping = localValueMapping[output];
+            context.Values.Write(mapping, value);
+        }
+
+        public void SetObject<T>(IOutput output, T value, ExecutionContext context)
+        {
+            var mapping = localValueMapping[output];
+            context.Objects.Write(mapping, value);
+        }
+
+        public void Execute(IAction action, ExecutionContext context)
+        {
+            ExecuteSequence(action, (C)context);
+        }
+
+        public void Rebuild()
+        {
+            // clear existing data first
+            _exportsEvaluationSequence = null;
+            evaluationSequences.Clear();
+            localValueMapping.Clear();
+            importsMapping.Clear();
+            localNodes.Clear();
+            _evaluationFlagsSize = 0;
+            _localValueStackSize = 0;
+            _localObjectStackSize = 0;
+
+            _valueLocalsSize = 0;
+            _objectLocalsSize = 0;
+
+            actionSequences.Clear();
+
+            // build action sequences
+            for(int i = 0; i < ImpulseImportsCount; i++)
+            {
+                var action = GetImpulseImport(i);
+                actionSequences.Add(action, new ActionSequence<C>(this, action));
+            }
+
+            var analysisContext = new EvaluationAnalysisContext<C>(this);
+
+            // map locals first
+            foreach (var node in Nodes)
+            {
+                for (int i = 0; i < node.FixedLocalsCount; i++)
+                {
+                    switch (node.GetLocalDataClass(i))
+                    {
+                        case DataClass.Value:
+                            var size = node.GetValueLocalSize(i);
+                            node.SetLocalOffset(i, _valueLocalsSize);
+                            _valueLocalsSize += size;
+                            break;
+
+                        case DataClass.Object:
+                            node.SetLocalOffset(i, _objectLocalsSize);
+                            _objectLocalsSize++;
+                            break;
+
+                        default:
+                            throw new NotImplementedException("Unknown data class");
+                    }
+                }
+            }
+
+            _localValueStackSize = _valueLocalsSize;
+            _localObjectStackSize = _objectLocalsSize;
+
+            // map imports
+            for (int i = 0; i < DataImportsCount; i++)
+            {
+                var import = GetImport(i);
+
+                switch(import.OutputDataClass)
+                {
+                    case DataClass.Value:
+                        var size = ExecutionHelper.SizeOf(import.OutputType);
+                        localValueMapping.Add(import, _localValueStackSize);
+                        importsMapping.Add(_localValueStackSize);
+                        _localValueStackSize += size;
+                        break;
+
+                    case DataClass.Object:
+                        localValueMapping.Add(import, _localObjectStackSize);
+                        importsMapping.Add(_localObjectStackSize);
+                        _localObjectStackSize++;
+                        break;
+                }
+            }
+
+            // Go through other runtimes and ensure local seqeuences for any entry points to execution runtime
+            foreach(var runtime in Group.Runtimes)
+            {
+                if (runtime == this)
+                    continue;
+
+                for(int i = 0; i < runtime.NodeCount; i++)
+                {
+                    var node = runtime.GetNodeGeneric(i);
+                    var metadata = node.Metadata;
+
+                    for(int j = 0; j < metadata.FixedInputCount; j++)
+                    {
+                        if (!(metadata.FixedInputs[j].CrossRuntime is ExecutionInputAttribute))
+                            continue;
+
+                        // It's entry point to the execution runtime, check the source
+                        var source = node.GetInputSource(j);
+
+                        if (source == null)
+                            continue;
+
+                        // if it doesn't belong to this runtime, ignore
+                        if (source.OwnerNode.Runtime != this)
+                            continue;
+
+                        var executionNode = (IExecutionNode<C>)source.OwnerNode;
+
+                        var sequence = EnsureSequence(executionNode);
+
+                        if (runtime is IExecutionRuntimeInterop interop && interop.InputNodesMustBeLocal)
+                        {
+                            analysisContext.MarkLocal(executionNode);
+                            sequence.MarkLocal();
+                        }
+                    }
+                }
+            }
+
+            // Go through all nodes and generate sequences for all conditional inputs
+            foreach(var node in Nodes)
+            {
+                for (int i = 0; i < node.InputCount; i++)
+                {
+                    if (!node.IsInputConditional(i))
+                        continue;
+
+                    var source = node.GetInputSource(i);
+
+                    if (source == null || source.OwnerNode is DataImportNode)
+                        continue;
+
+                    EnsureSequence((IExecutionNode<C>)source.OwnerNode);
+                }
+
+                // check if it has any explicit outputs and then mark it as local
+                for(int i = 0; i < node.OutputCount; i++)
+                    if(!node.IsOutputImplicit(i))
+                    {
+                        analysisContext.MarkLocal(node);
+                        break;
+                    }
+
+                // generate action sequences for any non-implicit impulses with targets
+                for(int i = 0; i < node.ImpulseCount; i++)
+                    if(!node.IsImpulseImplicit(i))
+                    {
+                        var target = node.GetImpulseTarget(i);
+
+                        if (target != null && !actionSequences.ContainsKey(target))
+                            actionSequences.Add(target, new ActionSequence<C>(this, target));
+                    }
+
+                // Generate explicit sequences for all inputs for impulse targets
+                if (node.ActionCount > 0)
+                { 
+                    for (int i = 0; i < node.InputCount; i++)
+                    {
+                        var target = node.GetInputSource(i);
+
+                        if (target == null || target.OwnerNode is DataImportNode)
+                            continue;
+
+                        EnsureSequence((IExecutionNode<C>)target.OwnerNode);
+                    }
+                }
+            }
+            
+            // Build evaluation roots for exports
+            _exportsEvaluationSequence = new EvaluationSequence<C>(this, DataExports.ToList());
+            analysisContext.BeginSequence(_exportsEvaluationSequence);
+            _exportsEvaluationSequence.Analyze(analysisContext);
+
+            var sequenceList = evaluationSequences.Values.ToList();
+
+            foreach(var sequence in sequenceList)
+            {
+                if(analysisContext.BeginSequence(sequence))
+                    sequence.Analyze(analysisContext);
+            }
+
+            foreach (var node in analysisContext.LocalNodes)
+                MapLocalNode(node);
+
+            int evaluationFlagCount = localNodes.Count;
+
+            // account for the global evaluation dirty flag
+            if (evaluationFlagCount > 0)
+                evaluationFlagCount++;
+
+            _evaluationFlagsSize = ((evaluationFlagCount + 31) / 32) * 4;
+
+            var buildContext = new EvaluationBuildContext<C>();
+
+            _exportsEvaluationSequence.Build(buildContext);
+
+            foreach (var sequence in evaluationSequences)
+                sequence.Value.Build(buildContext);
+
+            foreach (var sequence in actionSequences)
+                sequence.Value.Build();
+        }
+
+        void MapLocalNode(IExecutionNode<C> node)
+        {
+            int valueStart = -1;
+            int valueSize = 0;
+            int objectStart = -1;
+            int objectSize = 0;
+
+            bool isImplicit = true;
+
+            for (int i = 0; i < node.OutputCount; i++)
+            {
+                var typeClass = node.GetOutputTypeClass(i);
+                var output = node.GetOutput(i);
+
+                if (isImplicit && !node.IsOutputImplicit(i))
+                    isImplicit = false;
+
+                switch (typeClass)
+                {
+                    case DataClass.Value:
+                        var size = node.GetValueOutputSize(i);
+
+                        if (valueStart < 0)
+                            valueStart = _localValueStackSize;
+
+                        valueSize += size;
+
+                        localValueMapping.Add(output, _localValueStackSize);
+                        _localValueStackSize += size;
+
+                        break;
+
+                    case DataClass.Object:
+                        if (objectStart < 0)
+                            objectStart = _localObjectStackSize;
+
+                        objectSize++;
+
+                        localValueMapping.Add(output, _localObjectStackSize);
+                        _localObjectStackSize++;
+                        break;
+
+                    default:
+                        throw new NotImplementedException("Unsupported output type class: " + typeClass);
+                }
+            }
+
+            localNodes.Add(node, new LocalNodeData(localNodes.Count + 1, isImplicit, valueStart, valueSize, objectStart, objectSize));
+        }
+
+        internal EvaluationSequence<C> EnsureSequence(IExecutionNode<C> node)
+        {
+            if (evaluationSequences.TryGetValue(node, out var sequence))
+                return sequence;
+
+            sequence = new EvaluationSequence<C>(this, node);
+            evaluationSequences.Add(node, sequence);
+
+            return sequence;
+        }
+
+        internal EvaluationSequence<C> GetSequence(IExecutionNode<C> node)
+        {
+            evaluationSequences.TryGetValue(node, out var sequence);
+            return sequence;
+        }
+
+        internal bool IsLocalNode(IExecutionNode<C> node) => localNodes.ContainsKey(node);
+        internal int GetLocalValueMapping(IOutput output) => localValueMapping[output];
+        internal LocalNodeData GetStaticNodeMapping(IExecutionNode<C> node) => localNodes[node];
+
+        // This is used to optimize actions that do not perform any evaluations, so it doesn't have to reset
+        // them every single time
+        public bool IsEvaluationDirty(C context)
+        {
+            if (_evaluationFlagsSize == 0)
+                return false;
+
+            var flags = context.Values.Read<int>(_localValueStackSize);
+
+            return (flags & 1) != 0;
+        }
+
+        public void MarkEvaluationDirty(C context)
+        {
+            if (_evaluationFlagsSize == 0)
+                return;
+
+            var flags = context.Values.Read<int>(_localValueStackSize);
+
+            flags |= 1;
+
+            context.Values.Write<int>(_localValueStackSize, flags);
+        }
+
+        public bool IsEvaluated(IExecutionNode<C> node, C context)
+        {
+            GetEvaluationIndex(node, out var pos, out var bitIndex);
+
+            var flags = context.Values.Read<int>(pos);
+
+            return (flags & (1 << bitIndex)) != 0;
+        }
+
+        public void MarkEvaluated(IExecutionNode<C> node, C context)
+        {
+            GetEvaluationIndex(node, out var pos, out var bitIndex);
+
+            var flags = context.Values.Read<int>(pos);
+
+            flags |= (1 << bitIndex);
+
+            context.Values.Write<int>(pos, flags);
+        }
+
+        public void EnsureEvaluated(IOutput output, C context)
+        {
+            if (output.OwnerNode is DataImportNode)
+                return;
+
+            var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
+
+            if (!sequence.IsLocal)
+                throw new InvalidOperationException("Cannot ensure evaluated output on sequences that aren't local");
+
+            sequence.Evaluate(context);
+        }
+
+        public void GetEvaluationIndex(IExecutionNode<C> node, out int pos, out int bitIndex)
+        {
+            var index = localNodes[node].index;
+
+            var intIndex = index / 32;
+            bitIndex = index % 32;
+
+            pos = _localValueStackSize + intIndex * 4;
+        }
+
+        public void ExecuteImpulseImport(int index, C context) => ExecuteSequence(GetImpulseImport(index), context);
+
+        public void ExecuteSequence(IAction action, C context)
+        {
+            if (context.Continuation != null)
+                throw new InvalidOperationException("Cannot execute sequence while continuation is currently set.");
+
+            context.PinFrame();
+
+            context.Continuation = action;
+
+            while (context.Continuation != null)
+            {
+                var targetAction = context.Continuation;
+                context.Continuation = null;
+
+                actionSequences[targetAction].Execute(context);
+            }
+
+            context.UnpinFrame();
+        }
+
+        public void SetValueImport<T>(int index, T value, C context)
+            where T : unmanaged
+        {
+            context.Values.Write<T>(importsMapping[index], value);
+        }
+
+        public void SetObjectImport<T>(int index, T value, C context)
+        {
+            context.Objects.Write<T>(importsMapping[index], value);
+        }
+
+        public void SetValueImport<T>(IOutput output, T value, C context)
+            where T : unmanaged
+        {
+            context.Values.Write<T>(GetLocalValueMapping(output), value);
+        }
+
+        public void SetObjectImport<T>(IOutput output, T value, C context)
+        {
+            context.Objects.Write<T>(GetLocalValueMapping(output), value);
+        }
+
+        public void BeginStackFrame(C context)
+        {
+            context.AllocateFrame(_localValueStackSize + _evaluationFlagsSize, _localObjectStackSize, this);
+
+            if (_evaluationFlagsSize > 0)
+                ClearEvaluatedFlags(context);
+
+            if (_valueLocalsSize > 0)
+                ClearLocals(context);
+        }
+
+        public void PinStackFrame(C context) => context.PinFrame();
+        public bool ExitStackFrame(C context) => context.UnpinFrame();
+
+        internal void ClearLocals(C context)
+        {
+            context.Values.Clear((_localValueStackSize + _evaluationFlagsSize) - _valueLocalsSize, _valueLocalsSize);
+        }
+
+        internal void ClearEvaluatedFlags(C context)
+        {
+            context.Values.Clear(_localValueStackSize, _evaluationFlagsSize);
+        }
+
+        public void RunEvaluation(C context)
+        {
+            _exportsEvaluationSequence.Evaluate(context);
+        }
+
+        public void EndStackFrame(C context)
+        {
+            context.DeallocateFrame();
+        }
+
+        internal void InvokeImpulseExport(C context, int index)
+        {
+            context.InvokeImpulseExport(index);
+        }
+    }
+}

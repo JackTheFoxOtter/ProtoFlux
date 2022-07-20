@@ -1,0 +1,107 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Reflection;
+
+namespace Spaghett.Core
+{
+    public static class NodeMetadataHelper
+    {
+        static ConcurrentDictionary<Type, NodeMetadata> _metadataCache = new ConcurrentDictionary<Type, NodeMetadata>();
+
+        public static NodeMetadata GetMetadata(Type type)
+        {
+            if (_metadataCache.TryGetValue(type, out var metadata))
+                return metadata;
+
+            metadata = new NodeMetadata();
+
+            var overload = type.GetCustomAttribute<NodeOverloadAttribute>();
+
+            if (overload != null)
+                metadata.Overload = overload.OverloadName;
+
+            var fields = type.GetFields();
+
+            foreach (var field in fields)
+            {
+                var attributes = field.GetCustomAttributes(true);
+                object defaultValue = null;
+
+                foreach (var attribute in attributes)
+                    if (attribute.GetType() == typeof(DefaultValueAttribute))
+                    {
+                        defaultValue = ((DefaultValueAttribute)attribute).Value;
+                        break;
+                    }
+
+                if (typeof(IInputList).IsAssignableFrom(field.FieldType))
+                    metadata.DynamicInputs.Add(new InputListMetadata(metadata.DynamicInputCount, field));
+                else if (typeof(IOutputList).IsAssignableFrom(field.FieldType))
+                    metadata.DynamicOutputs.Add(new OutputListMetadata(metadata.DynamicOutputCount, field));
+                else if (field.FieldType.IsGenericType)
+                {
+                    var genericDefinition = field.FieldType.GetGenericTypeDefinition();
+
+                    if (genericDefinition == typeof(ValueInput<>))
+                    {
+                        if (defaultValue == null && !field.FieldType.ContainsGenericParameters)
+                            defaultValue = Activator.CreateInstance(field.FieldType.GenericTypeArguments[0]);
+
+                        metadata.FixedInputs.Add(new InputMetadata(metadata.FixedInputs.Count, field, DataClass.Value, defaultValue));
+                    }
+                    else if (genericDefinition == typeof(ObjectInput<>))
+                        metadata.FixedInputs.Add(new InputMetadata(metadata.FixedInputs.Count, field, DataClass.Object, defaultValue));
+                    else if (genericDefinition == typeof(ValueOutput<>))
+                        metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, field, DataClass.Value));
+                    else if (genericDefinition == typeof(ObjectOutput<>))
+                        metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, field, DataClass.Object));
+                    else if (genericDefinition == typeof(Reference<>))
+                        metadata.FixedReferences.Add(new ReferenceMetadata(metadata.FixedReferenceCount, field));
+                }
+                else if (field.FieldType == typeof(Impulse))
+                    metadata.FixedImpulses.Add(new ImpulseMetadata(metadata.FixedImpulseCount, field));
+                else if (field.FieldType == typeof(ImpulseList))
+                    metadata.DynamicImpulses.Add(new ImpulseListMetadata(metadata.DynamicImpulseCount, field));
+                else if (field.FieldType == typeof(Action))
+                    metadata.FixedActions.Add(new ActionMetadata(metadata.FixedActionCount, field));
+                else if (field.FieldType == typeof(ActionList))
+                    metadata.DynamicActions.Add(new ActionListMetadata(metadata.FixedActionCount, field));
+            }
+
+            // TODO!!! Can be both self-output and have additional outputs?
+            foreach (var i in type.GetInterfaces())
+            {
+                if (i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IOutput<>))
+                {
+                    var outputType = i.GenericTypeArguments[0];
+
+                    metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, i.GenericTypeArguments[0],
+                        outputType.IsValueType ? DataClass.Value : DataClass.Object));
+                }
+
+                if (i == typeof(IAction))
+                    metadata.FixedActions.Add(new ActionMetadata(metadata.FixedActionCount));
+            }
+
+            if(type.GetCustomAttribute<PassthroughNodeAttribute>() != null)
+            {
+                if (metadata.FixedInputCount != 1 && metadata.FixedOutputCount != 1 &&
+                    metadata.DynamicInputCount > 0 && metadata.DynamicOutputCount > 0)
+                    throw new Exception("Passthrough nodes must have exactly 1 input and 1 output");
+
+                metadata.IsPassthrough = true;
+            }
+
+            metadata.ListensToChanges = metadata.FixedInputs.Any(i => i.IsListeningToChanges) ||
+                metadata.DynamicInputs.Any(i => i.IsListeningToChanges);
+
+            _metadataCache.TryAdd(type, metadata);
+
+            return metadata;
+        }
+    }
+}

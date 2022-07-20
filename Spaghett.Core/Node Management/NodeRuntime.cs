@@ -1,0 +1,407 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Spaghett.Core
+{
+    public abstract class NodeRuntime
+    {
+        public NodeGroup Group { get; private set; }
+        public abstract int NodeCount { get; }
+        public abstract INode AddNode(Type type);
+        public abstract bool RemoveNode(INode node);
+        public abstract int RemoveNodes(Predicate<INode> predicate);
+        public abstract INode GetNodeGeneric(int index);
+        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
+        public abstract void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> nodeReplcements = null);
+        public abstract void TranslateReferences(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
+
+        internal void Init(NodeGroup group)
+        {
+            this.Group = group;
+
+            importNode = new DataImportNode();
+            importNode.AssignRuntime(this);
+
+            dataImports = new OutputList(importNode);
+        }
+
+        public abstract Type GetCompatibleNodeType(Type type);
+
+        DataImportNode importNode;
+        List<IOutput> dataExports = new List<IOutput>();
+        OutputList dataImports;
+        List<IAction> impulseImports = new List<IAction>();
+        List<ImpulseExport> impulseExports = new List<ImpulseExport>();
+
+        public int DataImportsCount => dataImports.Count;
+        public ValueOutput<T> AddValueImport<T>() where T : unmanaged => dataImports.AddValueOutput<T>();
+        public ObjectOutput<T> AddObjectImport<T>() => dataImports.AddObjectOutput<T>();
+        public ValueOutput<T> GetValueImport<T>(int index) where T : unmanaged => dataImports.GetValueOutput<T>(index);
+        public ObjectOutput<T> GetObjectImport<T>(int index) => dataImports.GetObjectOutput<T>(index);
+        public IOutput GetImport(int index) => dataImports.GetOutput(index);
+        public Type GetImportType(int index) => dataImports.GetOutputType(index);
+        public DataClass GetImportDataClass(int index) => dataImports.GetOutputClass(index);
+
+        public int DataExportsCount => dataExports.Count;
+        public IEnumerable<IOutput> DataExports => dataExports;
+        public IOutput GetValueExport(int index) => dataExports[index];
+        public void SetValueExport(int index, IOutput source) => dataExports[index] = source;
+
+        public void AddExport(IOutput output) => dataExports.Add(output);
+        public void RemoveExport(IOutput output) => dataExports.Remove(output);
+        public void ClearValueExports() => dataExports.Clear();
+
+        public int ImpulseImportsCount => impulseImports.Count;
+        public void AddImpulseImport(IAction action) => impulseImports.Add(action);
+        public void RemoveImpulseImport(int index) => impulseImports.RemoveAt(index);
+        public void SetImpulseImport(int index, IAction action) => impulseImports[index] = action;
+        public void ClearImpulseImports() => impulseImports.Clear();
+        public IAction GetImpulseImport(int index) => impulseImports[index];
+
+        public int ImpulseExportCount => impulseExports.Count;
+        public ImpulseExport AddImpulseExport()
+        {
+            var export = new ImpulseExport(this, impulseExports.Count);
+            impulseExports.Add(export);
+            return export;
+        }
+        public void ClearImpulseExports() => impulseExports.Clear();
+
+        public void RemapImportsAndExports(Dictionary<INode, INode> remappedNodes)
+        {
+            for (int i = 0; i < DataExportsCount; i++)
+            {
+                var export = GetValueExport(i);
+                var remapped = export.RemapOutput(remappedNodes);
+
+                if (remapped != export)
+                    SetValueExport(i, remapped);
+            }
+
+            for (int i = 0; i < ImpulseImportsCount; i++)
+            {
+                var import = GetImpulseImport(i);
+                var remapped = import.RemapTarget(remappedNodes);
+
+                if (remapped != import)
+                    SetImpulseImport(i, remapped);
+            }
+        }
+
+        public static bool CanTargetRuntime(NodeRuntime ownerRuntime, CrossRuntimeInputAttribute inputCrossRuntime, IOutput source)
+        {
+            return CanTargetRuntime(ownerRuntime, inputCrossRuntime, source.OwnerNode.Runtime);
+        }
+
+        public static bool CanTargetRuntime(NodeRuntime ownerRuntime, CrossRuntimeInputAttribute inputCrossRuntime, NodeRuntime targetRuntime)
+        {
+            if (inputCrossRuntime == null)
+                return targetRuntime == ownerRuntime;
+            else
+                return inputCrossRuntime.IsValidTargetRuntime(targetRuntime);
+        }
+
+        public override string ToString() => $"{GetType()} on {Group}";
+    }
+
+    public abstract class NodeRuntime<N> : NodeRuntime
+        where N : class, INode
+    {
+        List<N> nodes = new List<N>();
+
+        public override int NodeCount => nodes.Count;
+        public IEnumerable<N> Nodes => nodes;
+        public N GetNode(int index) => nodes[index];
+
+        public override INode GetNodeGeneric(int index) => nodes[index];
+
+        public T AddNode<T>()
+            where T : N, new()
+        {
+            var node = new T();
+            node.AssignRuntime(this);
+
+            nodes.Add(node);
+
+            return node;
+        }
+
+        public override INode AddNode(Type type)
+        {
+            type = GetCompatibleNodeType(type);
+
+            if (type == null)
+                throw new ArgumentException($"Node of type {type} is not compatible with runtime {this}");
+
+            var node = (N)Activator.CreateInstance(type);
+            node.AssignRuntime(this);
+
+            nodes.Add(node);
+            return node;
+        }
+
+        public override bool RemoveNode(INode node) => nodes.Remove((N)node);
+        public override int RemoveNodes(Predicate<INode> predicate) => nodes.RemoveAll(predicate);
+
+        public override Type GetCompatibleNodeType(Type type)
+        {
+            if (typeof(N).IsAssignableFrom(type))
+                return type;
+
+            return null;
+        }
+
+        public NodeOverloadContext ConnectInput(INode node, string inputName, IOutput source, bool overload = true)
+        {
+            var metadata = node.Metadata;
+            var inputData = metadata.GetInputByName(inputName);
+
+            return ConnectInput(node, new ElementRef(inputData.Index), source, overload);
+        }
+
+        public NodeOverloadContext ConnectListInput(INode node, string listName, int inputIndex, IOutput source, bool overload = true)
+        {
+            var metadata = node.Metadata;
+            var listData = metadata.GetInputListByName(listName);
+
+            return ConnectInput(node, new ElementRef(listData.Index, inputIndex), source, overload);
+        }
+
+        public NodeOverloadContext ConnectListInput(INode node, string listName, IOutput source, bool overload = true)
+        {
+            var metadata = node.Metadata;
+            var listData = metadata.GetInputListByName(listName);
+
+            return ConnectInput(node, new ElementRef(listData.Index, -1), source, overload);
+        }
+
+        public NodeOverloadContext ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true)
+        {
+            var metadata = node.Metadata;
+
+            Type inputType;
+            string inputName;
+            CrossRuntimeInputAttribute inputCrossRuntime;
+
+            if(input.IsDynamic)
+            {
+                var data = metadata.DynamicInputs[input.listIndex];
+
+                inputType = data.TypeConstraint;
+                inputName = data.Name;
+                inputCrossRuntime = data.CrossRuntime;
+            }
+            else
+            {
+                var data = metadata.FixedInputs[input.index];
+
+                inputType = data.InputType;
+                inputName = data.Name;
+                inputCrossRuntime = data.CrossRuntime;
+            }
+
+            if (source.OutputType == inputType && CanTargetRuntime(this, inputCrossRuntime, source))
+            {
+                node.SetInputSource(input, source);
+                return null;
+            }
+
+            if (overload)
+            {
+                // must find overload
+                var connections = NodeConnections.GetFromNode(node);
+                connections.SetInput(input, inputName, source.OutputType, source.OwnerNode.Runtime);
+
+                var overloadContext = new NodeOverloadContext(Group, this);
+
+                if (overloadContext.TryOverload(node, connections))
+                {
+                    overloadContext.SwapNodes();
+                    node = overloadContext.GetSwappedNode(node);
+                }
+
+                // Connect using name, since indexes could be different for the overload
+                if (input.IsDynamic)
+                    ConnectListInput(node, inputName, input.index, source, false);
+                else
+                    ConnectInput(node, inputName, source, false);
+
+                return overloadContext;
+            }
+            else if(TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType))
+            {
+                // try to cast
+                var castNodeType = CastHelper.GetCastNode(source.OutputType, inputType, this);
+
+                if (castNodeType != null)
+                {
+                    var castNode = AddNode(castNodeType);
+
+                    node.SetInputSource(input, (IOutput)castNode);
+                    castNode.SetInputSource(0, source);
+                }
+            }
+
+            return null;
+        }
+
+        public NodeOverloadContext SetReference(INode node, string referenceName, INode target, bool overload = true)
+        {
+            var metadata = node.Metadata;
+            var referenceData = metadata.GetReferenceByName(referenceName);
+
+            return SetReference(node, referenceData.Index, target, overload);
+        }
+
+        public NodeOverloadContext SetReference(INode node, int referenceIndex, INode target, bool overload = true)
+        {
+            var metadata = node.Metadata;
+            var referenceData = metadata.FixedReferences[referenceIndex];
+
+            if (node.TrySetReferenceTarget(referenceIndex, target))
+                return null;
+
+            if(overload)
+            {
+                var connections = NodeConnections.GetFromNode(node);
+                connections.SetReference(referenceData.Name, target.GetType(), target.Runtime);
+
+                var overloadContext = new NodeOverloadContext(Group, this);
+
+                if(overloadContext.TryOverload(node, connections))
+                {
+                    overloadContext.SwapNodes();
+                    node = overloadContext.GetSwappedNode(node);
+                }
+
+                SetReference(node, referenceData.Name, target, false);
+
+                return overloadContext;
+            }
+
+            return null;
+        }
+
+        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null)
+        {
+            var sourceMetadata = source.Metadata;
+            var targetMetadata = target.Metadata;
+
+            for(int i = 0; i < sourceMetadata.FixedInputCount; i++)
+            {
+                var inputSource = source.GetInputSource(i);
+
+                if (inputSource == null)
+                    continue;
+
+                var inputName = sourceMetadata.FixedInputs[i].Name;
+                var targetInput = targetMetadata.GetInputByName(inputName);
+
+                if (targetInput == null)
+                    continue;
+
+                inputSource = inputSource.RemapOutput(remappedNodes);
+
+                ConnectInput(target, new ElementRef(targetInput.Index), inputSource, false);
+            }
+
+            for(int i = 0; i < sourceMetadata.DynamicInputCount; i++)
+            {
+                var sourceList = source.GetInputList(i);
+                var sourceListName = source.GetInputListName(i);
+
+                var targetListData = targetMetadata.GetInputListByName(sourceListName);
+
+                // there's no matching list, skip
+                if (targetListData == null)
+                    continue;
+
+                var targetList = target.GetInputList(targetListData.Index);
+
+                targetList.Clear();
+
+                for(int j = 0; j < sourceList.Count; j++)
+                {
+                    var inputSource = sourceList.GetInputSource(j);
+
+                    inputSource = inputSource.RemapOutput(remappedNodes);
+
+                    ConnectInput(target, new ElementRef(targetListData.Index, -1), inputSource, false);
+                }
+            }
+        }
+
+        public override void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> remappedNodes = null)
+        {
+            var sourceMetadata = source.Metadata;
+            var targetMetadata = target.Metadata;
+
+            for(int i = 0; i < source.FixedImpulseCount; i++)
+            {
+                var impulseTarget = source.GetImpulseTarget(i);
+
+                if (impulseTarget == null)
+                    continue;
+
+                var impulseName = sourceMetadata.FixedImpulses[i].Name;
+                var targetImpulse = targetMetadata.GetImpulseByName(impulseName);
+
+                if (targetImpulse == null)
+                    continue;
+
+                impulseTarget = impulseTarget.RemapTarget(remappedNodes);
+
+                target.SetImpulseTarget(targetImpulse.Index, impulseTarget);
+            }
+
+            for(int i = 0; i < source.DynamicImpulseCount; i++)
+            {
+                var sourceList = source.GetImpulseList(i);
+                var sourceListName = source.GetImpulseListName(i);
+
+                var targetListData = targetMetadata.GetImpulseListByName(sourceListName);
+
+                // there's no matching list, skip
+                if (targetListData == null)
+                    continue;
+
+                var targetList = target.GetImpulseList(targetListData.Index);
+
+                targetList.Clear();
+
+                for(int j = 0; j < sourceList.Count; j++)
+                {
+                    var sourceTarget = sourceList.GetImpulseTarget(j);
+
+                    sourceTarget = sourceTarget.RemapTarget(remappedNodes);
+
+                    targetList.AddImpulse(sourceTarget);
+                }
+            }
+        }
+
+        public override void TranslateReferences(INode target, INode source, Dictionary<INode, INode> remappedNodes = null)
+        {
+            var targetMetadata = target.Metadata;
+
+            for(int i = 0; i < source.FixedReferenceCount; i++)
+            {
+                var referenceTarget = source.GetReferenceTarget(i);
+
+                if (referenceTarget == null)
+                    continue;
+
+                var referenceName = source.GetReferenceName(i);
+                var targetReference = targetMetadata.GetReferenceByName(referenceName);
+
+                if (remappedNodes != null && remappedNodes.TryGetValue(referenceTarget, out var replacement))
+                    referenceTarget = replacement;
+
+                target.TrySetReferenceTarget(targetReference.Index, referenceTarget);
+            }
+        }
+    }
+}

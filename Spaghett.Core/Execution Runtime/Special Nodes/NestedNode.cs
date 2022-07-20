@@ -1,0 +1,362 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Spaghett.Core;
+
+namespace Spaghett.Runtimes.Execution
+{
+    [NodeOverload("Core.Nest")]
+    public class NestedNode<C> : VoidNode<C>, INestedNode
+        where C : ExecutionContext
+    {
+        static readonly Type _valueInputMapping = typeof(ValueInputMapping<>);
+        static readonly Type _objectInputMapping = typeof(ObjectInputMapping<>);
+        static readonly Type _valueOutputMapping = typeof(ValueOutputMapping<>);
+        static readonly Type _objectOutputMapping = typeof(ObjectOutputMapping<>);
+
+        abstract class InputMapping
+        {
+            public abstract void Map(InputList inputList, IOutput output);
+            public abstract void SetImport(int index, ExecutionRuntime<C> group, C context, int valueOffset, int objectOffset);
+            public abstract void EvaluateInput(ExecutionRuntime<C> group, C context);
+            public abstract void SetFromStack(int index, ExecutionRuntime<C> group, C context);
+        }
+
+        abstract class OutputMapping
+        {
+            public abstract void Map(OutputList outputList, IOutput output);
+            public abstract void ExtractExport(int index, ExecutionRuntime<C> runtime, C context);
+        }
+
+        abstract class InputMapping<T> : InputMapping
+        {
+
+        }
+
+        abstract class OutputMapping<T> : OutputMapping
+        {
+
+        }
+
+        class ValueInputMapping<T> : InputMapping<T>
+            where T : unmanaged
+        {
+            IInput<T> input;
+            ValueOutput<T> import;
+
+            public override void Map(InputList inputList, IOutput output)
+            {
+                input = inputList.AddInput<T>();
+                import = (ValueOutput<T>)output;
+            }
+
+            public override void SetImport(int index, ExecutionRuntime<C> group, C context, int valueOffset, int objectOffset)
+            {
+                group.SetValueImport<T>(index, context.ReadValue<T>(index, valueOffset), context);
+            }
+
+            public override void EvaluateInput(ExecutionRuntime<C> group, C context)
+            {
+                if (input.Source == null)
+                    context.Values.Push<T>(default(T));
+                else
+                    group.EvaluateValueToStack<T>(input.Source, context);
+            }
+
+            public override void SetFromStack(int index, ExecutionRuntime<C> group, C context)
+            {
+                group.SetValueImport<T>(index, context.Values.Pop<T>(), context);
+            }
+        }
+
+        class ObjectInputMapping<T> : InputMapping<T>
+        {
+            IInput<T> input;
+            ObjectOutput<T> import;
+
+            public override void Map(InputList inputList, IOutput output)
+            {
+                input = inputList.AddInput<T>();
+                import = (ObjectOutput<T>)output;
+            }
+
+            public override void SetImport(int index, ExecutionRuntime<C> group, C context, int valueOffset, int objectOffset)
+            {
+                group.SetObjectImport<T>(index, context.ReadObject<T>(index, objectOffset), context);
+            }
+
+            public override void EvaluateInput(ExecutionRuntime<C> group, C context)
+            {
+                if(input.Source == null)
+                    context.Objects.Push<T>((default(T)));
+                else
+                    group.EvaluateObjectToStack<T>(input.Source, context);
+            }
+
+            public override void SetFromStack(int index, ExecutionRuntime<C> group, C context)
+            {
+                group.SetObjectImport<T>(index, context.Objects.Pop<T>(), context);
+            }
+        }
+
+        class ValueOutputMapping<T> : OutputMapping<T>
+            where T : unmanaged
+        {
+            ValueOutput<T> output;
+            IOutput export;
+
+            public override void Map(OutputList outputList, IOutput output)
+            {
+                this.output = outputList.AddValueOutput<T>();
+                this.export = output;
+            }
+
+            public override void ExtractExport(int index, ExecutionRuntime<C> runtime, C context)
+            {
+                runtime.SetValue<T>(output, context.Values.Pop<T>(), context);
+            }
+        }
+
+        class ObjectOutputMapping<T> : OutputMapping<T>
+        {
+            ObjectOutput<T> output;
+            IOutput export;
+
+            public override void Map(OutputList outputList, IOutput output)
+            {
+                this.output = outputList.AddObjectOutput<T>();
+                this.export = output;
+            }
+
+            public override void ExtractExport(int index, ExecutionRuntime<C> runtime, C context)
+            {
+                runtime.SetObject<T>(output, context.Objects.Pop<T>(), context);
+            }
+        }
+
+        public ExecutionRuntime<C> Target;
+
+        NodeGroup INestedNode.TargetGroup => Target?.Group;
+        NodeRuntime INestedNode.TargetRuntime => Target;
+
+        public override bool CanBeEvaluated => Actions.Count == 0 && Impulses.Count == 0;
+
+        // If it has no impulses at all, it can be used purely in evaluation sequence, with all the inputs
+        // pre-evaluated. Otherwise it will have to evaluate its inputs dynamically, because its outputs might be
+        // evaluated from within an impulse that it fired, as well as just direct evaluation
+        public override bool IsInputConditional(int index) => !CanBeEvaluated;
+
+        public readonly InputList Inputs;
+        public readonly OutputList Outputs;
+        public readonly ActionList Actions;
+        public readonly ImpulseList Impulses;
+
+        public IOutput GetTargetExport(IOutput output)
+        {
+            if (Target == null)
+                throw new InvalidOperationException("Cannot get exports when there's no target node group");
+
+            var listOutput = (IListOutput)output;
+
+            return Target.GetValueExport(listOutput.Index);
+        }
+
+        public IOutput GetImportSource(IOutput import)
+        {
+            if (Target == null)
+                throw new InvalidOperationException("Cannot get imports when there's no target node group");
+
+            var listOutput = (IListOutput)import;
+
+            return Inputs.GetInputSource(listOutput.Index);
+        }
+
+        List<InputMapping> _inputMappings = new List<InputMapping>();
+        List<OutputMapping> _outputMappings = new List<OutputMapping>();
+
+        public void MapTarget()
+        {
+            if (Target == null)
+                throw new ArgumentNullException(nameof(Target));
+
+            Inputs.Clear();
+            Outputs.Clear();
+            Impulses.Clear();
+            Actions.Clear();
+
+            _inputMappings.Clear();
+            _outputMappings.Clear();
+
+            for (int i = 0; i < Target.DataImportsCount; i++)
+            {
+                var import = Target.GetImport(i);
+                Type mappingType;
+                Type importType = Target.GetImportType(i);
+
+                switch (Target.GetImportDataClass(i))
+                {
+                    case DataClass.Value:
+                        mappingType = _valueInputMapping.MakeGenericType(typeof(C), importType);
+                        break;
+
+                    case DataClass.Object:
+                        mappingType = _objectInputMapping.MakeGenericType(typeof(C), importType);
+                        break;
+
+                    default:
+                        throw new NotImplementedException("Unsupported data class");
+                }
+
+                var mapping = (InputMapping)Activator.CreateInstance(mappingType);
+                mapping.Map(Inputs, import);
+                _inputMappings.Add(mapping);
+            }
+
+            for (int i = 0; i < Target.DataExportsCount; i++)
+            {
+                var export = Target.GetValueExport(i);
+                Type mappingType;
+
+                switch (export.OutputDataClass)
+                {
+                    case DataClass.Value:
+                        mappingType = _valueOutputMapping.MakeGenericType(typeof(C), export.OutputType);
+                        break;
+
+                    case DataClass.Object:
+                        mappingType = _objectOutputMapping.MakeGenericType(typeof(C), export.OutputType);
+                        break;
+
+                    default:
+                        throw new NotImplementedException("Unsupported data class");
+                }
+
+                var mapping = (OutputMapping)Activator.CreateInstance(mappingType);
+                mapping.Map(Outputs, export);
+                _outputMappings.Add(mapping);
+            }
+
+            for (int i = 0; i < Target.ImpulseExportCount; i++)
+            {
+                Impulses.AddImpulse();
+            }
+
+            for (int i = 0; i < Target.ImpulseImportsCount; i++)
+            {
+                Actions.AddAction();
+            }
+        }
+
+        protected void DoActions(C context, int index)
+        {
+            Console.WriteLine("DoAction: " + index);
+
+            var selfRuntime = (ExecutionRuntime<C>)context.CurrentRuntime;
+
+            // Evaluate all the imports
+            for (int i = 0; i < _inputMappings.Count; i++)
+                _inputMappings[i].EvaluateInput(selfRuntime, context);
+
+            Target.BeginStackFrame(context);
+
+            // Assign all the imports
+            for (int i = _inputMappings.Count - 1; i >= 0; i--)
+                _inputMappings[i].SetFromStack(i, Target, context);
+
+            context.PushImpulseExportHandler(OnImpulseExport);
+            Target.ExecuteSequence(Target.GetImpulseImport(index), context);
+            context.PopImpulseExportHandler();
+
+            Target.RunEvaluation(context);
+
+            FinishNestedFrame(context);
+
+            if(context.ImpulseExport >= 0)
+            {
+                Console.WriteLine($"Continuation from impulse export: " + context.ImpulseExport);
+
+                context.Continuation = Impulses.GetImpulse(context.ImpulseExport).Target;
+
+                context.ImpulseExport = -1;
+            }
+        }
+
+        void OnImpulseExport(ExecutionContext context, int index)
+        {
+            var typedContext = (C)context;
+
+            // Run all the valuations at this point
+            Target.RunEvaluation(typedContext);
+
+            ExtractExports(typedContext);
+
+            var previousFrame = context.ReturnToPreviousFrame();
+            context.PopImpulseExportHandler();
+
+            // Run the exported impulse
+            Impulses.GetImpulse(index).Execute(context);
+
+            // Step back into the frame and continue execution from there
+            context.PushImpulseExportHandler(OnImpulseExport);
+            context.StepIntoFrame(previousFrame);
+        }
+
+        protected override void Compute(C context)
+        {
+            Console.WriteLine("Entering nested evaluation");
+
+            EnterNestedFrame(context);
+
+            Target.RunEvaluation(context);
+
+            FinishNestedFrame(context);
+
+            Console.WriteLine("Exiting nested evaluation");
+        }
+
+        void EnterNestedFrame(C context)
+        {
+            var _prevValueBottom = context.Values.Bottom;
+            var _prevObjectBottom = context.Objects.Bottom;
+
+            Target.BeginStackFrame(context);
+
+            var valueDelta = context.Values.Bottom - _prevValueBottom;
+            var objectDelta = context.Objects.Bottom - _prevObjectBottom;
+
+            for (int i = 0; i < _inputMappings.Count; i++)
+                _inputMappings[i].SetImport(i, Target, context, valueDelta, objectDelta);
+        }
+
+        void FinishNestedFrame(C context)
+        {
+            Target.EndStackFrame(context);
+
+            ExtractExports(context);
+        }
+
+        void ExtractExports(C context)
+        {
+            var selfRuntime = (ExecutionRuntime<C>)context.CurrentRuntime;
+
+            for (int i = _outputMappings.Count - 1; i >= 0; i--)
+                _outputMappings[i].ExtractExport(i, selfRuntime, context);
+        }
+
+        public override string ToString() => $"Nested Node (Target: {Target?.Group?.Name}, Instance: {GetHashCode()})";
+    }
+
+    public static class NestedNodeHelper
+    {
+        public static NestedNode<C> AddNestedNode<C>(this ExecutionRuntime<C> runtime, ExecutionRuntime<C> target)
+            where C : ExecutionContext
+        {
+            var node = runtime.AddNode<NestedNode<C>>();
+            node.Target = target;
+            node.MapTarget();
+            return node;
+        }
+    }
+}

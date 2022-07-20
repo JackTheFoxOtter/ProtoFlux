@@ -1,0 +1,200 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Spaghett.Core
+{
+    public class NodeOverloadContext
+    {
+        public NodeGroup Group { get; private set; }
+        public NodeRuntime Runtime { get; private set; }
+
+        Dictionary<INode, Type> overloads = new Dictionary<INode, Type>();
+        Dictionary<INode, INode> swappedNodes = new Dictionary<INode, INode>();
+        HashSet<INode> affectedEvaluatingNodes = new HashSet<INode>();
+        HashSet<INode> affectedImpulsingNodes = new HashSet<INode>();
+        NodeQueryAcceleration query;
+
+        public IEnumerable<KeyValuePair<INode, Type>> Overloads => overloads;
+
+        public INode GetSwappedNode(INode sourceNode) => swappedNodes[sourceNode];
+
+        public NodeOverloadContext(NodeGroup group, NodeRuntime runtime)
+        {
+            this.Group = group;
+            this.Runtime = runtime;
+        }
+
+        public bool TryOverload(INode node, NodeConnections connections)
+        {
+            var context = new OverloadSearchContext(connections, Runtime);
+            var overload = NodeOverloadHelper.FindOverload(node.Overload, context);
+
+            if (overload == null)
+                return false;
+
+            // Overload is the same as current type, no need to swap
+            if (overload == node.GetType())
+                return true;
+
+            // Overload found! Register it and then figure out which nodes are affected by this recursively
+            overloads[node] = overload;
+
+            if (query == null)
+                query = new NodeQueryAcceleration(Group);
+
+            foreach(var referencingNode in query.GetEvaluatingNodes(node))
+            {
+                var modifiedConnections = GetModifiedConnections(referencingNode);
+
+                if (modifiedConnections == null)
+                {
+                    // we still need to update the inputs on this node to the new overload afterwards
+                    affectedEvaluatingNodes.Add(referencingNode);
+                    continue;
+                }
+
+                if (!TryOverload(referencingNode, modifiedConnections))
+                    return false;
+            }
+
+            // managed to overload all nested stuff successfully
+            return true;
+        }
+
+        public void SwapNodes()
+        {
+            // Add all the nodes first, it's necessary to remap other nodes
+            foreach(var overload in Overloads)
+            {
+                var node = Runtime.AddNode(overload.Value);
+                swappedNodes.Add(overload.Key, node);
+
+                // copy the layout for dynamic structures of the node
+                node.CopyDynamicOutputLayout(overload.Key);
+                node.CopyDynamicActionLayout(overload.Key);
+            }
+
+            // Remap all the inputs and outputs
+            foreach (var pair in swappedNodes)
+            {
+                Runtime.TranslateInputs(pair.Value, pair.Key, swappedNodes);
+                Runtime.TranslateImpulses(pair.Value, pair.Key, swappedNodes);
+                Runtime.TranslateReferences(pair.Value, pair.Key, swappedNodes);
+
+                foreach(var impulsingNode in query.GetImpulsingNodes(pair.Key))
+                {
+                    if (swappedNodes.ContainsKey(impulsingNode))
+                        continue;
+
+                    affectedImpulsingNodes.Add(impulsingNode);
+                }
+            }
+
+            affectedEvaluatingNodes.RemoveWhere(n => swappedNodes.ContainsKey(n));
+
+            // Update any other affected nodes that are evaluating any nodes that were swapped
+            foreach(var node in affectedEvaluatingNodes)
+            {
+                for(int i = 0; i < node.InputCount; i++)
+                {
+                    var source = node.GetInputSource(i);
+                    var remapped = source.RemapOutput(swappedNodes);
+
+                    if (remapped != source)
+                        node.SetInputSource(i, remapped);
+                }
+            }
+
+            // Update any nodes that are impulsing any of the swapped nodes
+            foreach(var node in affectedImpulsingNodes)
+            {
+                for(int i = 0; i < node.ImpulseCount; i++)
+                {
+                    var source = node.GetImpulseTarget(i);
+                    var remapped = source.RemapTarget(swappedNodes);
+
+                    if (remapped != source)
+                        node.SetImpulseTarget(i, remapped);
+                }
+            }
+
+            // Remap exports and imports
+            Runtime.RemapImportsAndExports(swappedNodes);
+
+            // Delete original nodes
+            Runtime.RemoveNodes(n => swappedNodes.ContainsKey(n));
+        }
+
+        NodeConnections GetModifiedConnections(INode node)
+        {
+            var connections = NodeConnections.GetFromNode(node);
+
+            bool connectionsModified = false;
+
+            // modify the connections based on the overloads
+            for(int i = 0; i < node.FixedInputCount; i++)
+            {
+                var source = node.GetInputSource(i);
+
+                if (source == null || source.OwnerNode is DataImportNode)
+                    continue;
+
+                // if the source is one of the nodes that got overloaded, swap the types appropriatelly
+                var overloadedType = GetOverloadedType(source);
+
+                if (overloadedType == null)
+                    continue;
+
+                if (connections.SetInput(node.GetInputName(i), overloadedType, source.OwnerNode.Runtime))
+                    connectionsModified = true;
+            }
+
+            for(int i = 0; i < node.DynamicInputCount; i++)
+            {
+                var list = node.GetInputList(i);
+
+                for(int j = 0; j < list.Count; j++)
+                {
+                    var source = list.GetInputSource(j);
+
+                    if (source == null || source.OwnerNode is DataImportNode)
+                        continue;
+
+                    var overloadedType = GetOverloadedType(source);
+
+                    if (overloadedType == null)
+                        continue;
+
+                    if (connections.SetListInput(node.GetInputListName(i), j, overloadedType, source.OwnerNode.Runtime))
+                        connectionsModified = true;
+                }
+            }
+
+            // nothing was modified
+            if (!connectionsModified)
+                return null;
+
+            return connections;
+        }
+
+        Type GetOverloadedType(IOutput source)
+        {
+            if (overloads.TryGetValue(source.OwnerNode, out var overload))
+            {
+                var metadata = NodeMetadataHelper.GetMetadata(overload);
+
+                source.FindOutputIndex(out var index, out var listIndex);
+
+                if (listIndex < 0)
+                    return metadata.FixedOutputs[index].OutputType;
+                else
+                    return metadata.DynamicOutputs[listIndex].TypeConstraint;
+            }
+
+            return null;
+        }
+    }
+}

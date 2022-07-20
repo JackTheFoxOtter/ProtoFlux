@@ -1,0 +1,164 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Spaghett.Core
+{
+    public static class NodeHelper
+    {
+        public static int FindLinearOutputIndex(this IOutput output)
+        {
+            output.FindOutputIndex(out int index, out int listIndex);
+
+            if (listIndex < 0)
+                return index;
+
+            for (int i = 0; i < listIndex; i++)
+                index += output.OwnerNode.GetOutputList(i).Count;
+
+            return index;
+        }
+
+        public static void FindOutputIndex(this IOutput output, out int index, out int listIndex)
+        {
+            var node = output.OwnerNode;
+
+            for (int i = 0; i < node.FixedOutputCount; i++)
+            {
+                if (node.GetOutput(i) == output)
+                {
+                    index = i;
+                    listIndex = -1;
+                    return;
+                }
+            }
+
+            // list
+            var listOutput = (IListOutput)(output);
+
+            for(int i = 0; i < node.DynamicOutputCount; i++)
+            {
+                if(node.GetOutputList(i) == listOutput.List)
+                {
+                    index = listOutput.Index;
+                    listIndex = i;
+                    return;
+                }
+            }
+
+            throw new NotImplementedException("Unsuported output type: " + output);
+        }
+
+        public static void FindActionIndex(this IAction action, out int index, out int listIndex)
+        {
+            var node = action.OwnerNode;            
+
+            for(int i = 0; i < node.FixedActionCount; i++)
+            {
+                if(node.GetAction(i) == action)
+                {
+                    index = i;
+                    listIndex = -1;
+                    return;
+                }    
+            }
+
+            // list
+            var listAction = (ActionList.Action)action;
+
+            for(int i = 0; i < node.DynamicActionCount; i++)
+            {
+                if(node.GetActionList(i) == listAction.List)
+                {
+                    index = listAction.Index;
+                    listIndex = i;
+                    return;
+                }
+            }
+
+            throw new NotImplementedException("Unsupported action type: " + action);
+        }
+
+        public static IOutput RemapOutput(this IOutput output, Dictionary<INode, INode> remappedNodes = null)
+        {
+            if (output == null)
+                return null;
+
+            if(remappedNodes != null && output.OwnerNode != null 
+                && remappedNodes.TryGetValue(output.OwnerNode, out var replacement))
+            {
+                // the source node has been replaced, must also replace the input source
+                output.FindOutputIndex(out var index, out var listIndex);
+
+                var replacementMetadata = replacement.Metadata;
+                var ownerMetadata = output.OwnerNode.Metadata;
+
+                if (listIndex < 0)
+                {
+                    var replacementOutput = replacementMetadata.GetOutputByName(ownerMetadata.FixedOutputs[index].Name);
+
+                    if (replacementOutput == null)
+                        return null;
+                    else
+                        return replacement.GetOutput(replacementOutput.Index);
+                }
+                else
+                {
+                    var replacementList = replacementMetadata.GetOutputListByName(ownerMetadata.DynamicOutputs[listIndex].Name);
+
+                    if (replacementList == null)
+                        return null;
+
+                    var list = replacement.GetOutputList(replacementList.Index);
+
+                    if (index >= list.Count)
+                        return null;
+
+                    return list.GetOutput(index);
+                }
+            }
+
+            return output;
+        }
+
+        public static IAction RemapTarget(this IAction target, Dictionary<INode, INode> remappedNodes = null)
+        {
+            if(remappedNodes != null && target.OwnerNode != null 
+                && remappedNodes.TryGetValue(target.OwnerNode, out var replacement))
+            {
+                target.FindActionIndex(out var index, out var listIndex);
+
+                var replacementMetadata = replacement.Metadata;
+                var ownerMetadata = target.OwnerNode.Metadata;
+
+                if(listIndex < 0)
+                {
+                    var replacementAction = replacementMetadata.GetActionByName(ownerMetadata.FixedActions[index].Name);
+
+                    if (replacementAction == null)
+                        return null;
+                    else
+                        return replacement.GetAction(replacementAction.Index);
+                }
+                else
+                {
+                    var replacementList = replacementMetadata.GetActionByName(ownerMetadata.DynamicOutputs[listIndex].Name);
+
+                    if (replacementList == null)
+                        return null;
+
+                    var list = replacement.GetActionList(replacementList.Index);
+
+                    if (index >= list.Count)
+                        return null;
+
+                    return list.GetAction(index);
+                }
+            }
+
+            return target;
+        }
+    }
+}
