@@ -13,11 +13,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public T Value;
 
-        protected override T Compute(ExecutionContext context)
-        {
-            Console.WriteLine("Evaluating ValueConstant: " + Value);
-            return Value;
-        }
+        protected override T Compute(ExecutionContext context) => Value;
     }
 
     [NodeOverload("Core.Constant")]
