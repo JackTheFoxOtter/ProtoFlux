@@ -13,8 +13,8 @@ namespace Spaghett.Core
         public DataClass DataClass { get; private set; }
         public bool IsImplicit { get; private set; }
 
-        public OutputMetadata(int index, Type outputType, DataClass dataClass)
-            : base(index, null)
+        public OutputMetadata(int index, Type ownerType, Type outputType, DataClass dataClass)
+            : base(index, ownerType, null)
         {
             OutputType = outputType;
             DataClass = dataClass;
@@ -22,7 +22,7 @@ namespace Spaghett.Core
         }
 
         public OutputMetadata(int index, FieldInfo field, DataClass dataClass)
-            : base(index, field)
+            : base(index, field.DeclaringType, field)
         {
             OutputType = field.FieldType.GenericTypeArguments[0];
             DataClass = dataClass;

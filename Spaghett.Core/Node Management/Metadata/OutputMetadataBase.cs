@@ -24,7 +24,7 @@ namespace Spaghett.Core
         public FieldInfo Field { get; private set; }
         public OutputChangeSource ChangeType { get; private set; }
 
-        public OutputMetadataBase(int index, FieldInfo field)
+        public OutputMetadataBase(int index, Type ownerType, FieldInfo field)
         {
             Index = index;
             Name = field?.Name ?? "*";
@@ -32,10 +32,21 @@ namespace Spaghett.Core
 
             ChangeType = OutputChangeSource.Passthrough;
 
-            if (field.GetCustomAttribute<ContinouslyChangingAttribute>() != null)
-                ChangeType = OutputChangeSource.Continuous;
-            else if(field.GetCustomAttribute<ChangeSourceAttribute>() != null)
-                ChangeType = OutputChangeSource.Individual;
+            if (field != null)
+            {
+                if (field.GetCustomAttribute<ContinouslyChangingAttribute>() != null)
+                    ChangeType = OutputChangeSource.Continuous;
+                else if (field.GetCustomAttribute<ChangeSourceAttribute>() != null)
+                    ChangeType = OutputChangeSource.Individual;
+            }
+            else
+            {
+                // It's an implicit output
+                if (ownerType.GetCustomAttribute<ContinouslyChangingAttribute>() != null)
+                    ChangeType = OutputChangeSource.Continuous;
+                else if (ownerType.GetCustomAttribute<ChangeSourceAttribute>() != null)
+                    ChangeType = OutputChangeSource.Individual;
+            }
         }
     }
 }

@@ -14,7 +14,7 @@ namespace Spaghett.Core
 
 
         public OutputListMetadata(int index, FieldInfo field)
-            : base(index, field)
+            : base(index, field.DeclaringType, field)
         {
             if (field.FieldType.IsGenericType)
             {

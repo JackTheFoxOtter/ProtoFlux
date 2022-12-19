@@ -79,7 +79,7 @@ namespace Spaghett.Core
                 {
                     var outputType = i.GenericTypeArguments[0];
 
-                    metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, i.GenericTypeArguments[0],
+                    metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, type, i.GenericTypeArguments[0],
                         outputType.IsValueType ? DataClass.Value : DataClass.Object));
                 }
 
