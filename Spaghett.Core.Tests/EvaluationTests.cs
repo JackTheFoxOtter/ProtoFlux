@@ -39,39 +39,121 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public void TestAddition()
         {
-            const float VALUE_A = 12.345f;
-            const float VALUE_B = -0.345f;
+            const float A_VALUE = 12.345f;
+            const float B_VALUE = -0.345f;
 
+            TestAddition(A_VALUE, B_VALUE, runtime =>
+            {
+                var a = runtime.AddValueImport<float>();
+                var b = runtime.AddValueImport<float>();
+
+                var add = runtime.AddNode<TestAddNode>();
+
+                add.A.Source = a;
+                add.B.Source = b;
+
+                var relay = runtime.AddNode<ValueRelay<float>>();
+
+                relay.Input.Source = add;
+
+                runtime.AddExport(relay);
+            },
+            (runtime, context) =>
+            {
+                runtime.SetValueImport<float>(0, A_VALUE, context);
+                runtime.SetValueImport<float>(1, B_VALUE, context);
+            });
+        }
+
+        [TestMethod]
+        public void TestAdditionDefaultA()
+        {
+            const float B_VALUE = -0.345f;
+
+            TestAddition(TestAddNode.DEFAULT_A_VALUE, B_VALUE, runtime =>
+            {
+                var b = runtime.AddValueImport<float>();
+
+                var add = runtime.AddNode<TestAddNode>();
+
+                add.B.Source = b;
+
+                var relay = runtime.AddNode<ValueRelay<float>>();
+
+                relay.Input.Source = add;
+
+                runtime.AddExport(relay);
+            },
+            (runtime, context) =>
+            {
+                runtime.SetValueImport<float>(0, B_VALUE, context);
+            });
+        }
+
+        [TestMethod]
+        public void TestAdditionDefaultB()
+        {
+            const float A_VALUE = 12.345f;
+
+            TestAddition(A_VALUE, 0f, runtime =>
+            {
+                var a = runtime.AddValueImport<float>();
+
+                var add = runtime.AddNode<TestAddNode>();
+
+                add.A.Source = a;
+
+                var relay = runtime.AddNode<ValueRelay<float>>();
+
+                relay.Input.Source = add;
+
+                runtime.AddExport(relay);
+            },
+            (runtime, context) =>
+            {
+                runtime.SetValueImport<float>(0, A_VALUE, context);
+            });
+        }
+
+        [TestMethod]
+        public void TestAdditionDefaultAB()
+        {
+            TestAddition(TestAddNode.DEFAULT_A_VALUE, 0f, runtime =>
+            {
+                var add = runtime.AddNode<TestAddNode>();
+
+                var relay = runtime.AddNode<ValueRelay<float>>();
+
+                relay.Input.Source = add;
+
+                runtime.AddExport(relay);
+            },
+            (runtime, context) =>
+            {
+            });
+        }
+
+        void TestAddition(float a, float b, 
+            Action<ExecutionRuntime<ExecutionContext>> setupNodes,
+            Action<ExecutionRuntime<ExecutionContext>, ExecutionContext> setupContext)
+        {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var a = runtime.AddValueImport<float>();
-            var b = runtime.AddValueImport<float>();
-
-            var add = runtime.AddNode<TestAddNode>();
-
-            add.A.Source = a;
-            add.B.Source = b;
-
-            var relay = runtime.AddNode<ValueRelay<float>>();
-
-            relay.Input.Source = add;
-
-            runtime.AddExport(relay);
+            setupNodes(runtime);
 
             runtime.Rebuild();
 
             var context = new ExecutionContext();
 
             runtime.BeginStackFrame(context);
-            runtime.SetValueImport<float>(a, VALUE_A, context);
-            runtime.SetValueImport<float>(b, VALUE_B, context);
+            setupContext(runtime, context);
             runtime.RunEvaluation(context);
             runtime.EndStackFrame(context);
 
             var result = context.Values.Pop<float>();
 
-            Assert.AreEqual(result, VALUE_A + VALUE_B);
+            Assert.AreEqual(result, a + b);
         }
     }
 }

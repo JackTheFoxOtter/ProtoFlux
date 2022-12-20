@@ -10,6 +10,9 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestAddNode : ValueFunctionNode<ExecutionContext, float>
     {
+        public const float DEFAULT_A_VALUE = 7.7f;
+
+        [DefaultValue(DEFAULT_A_VALUE)]
         public ValueInput<float> A;
         public ValueInput<float> B;
 
