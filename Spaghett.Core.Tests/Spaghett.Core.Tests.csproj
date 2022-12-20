@@ -16,7 +16,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Spaghett.Core.TestNodes\Spaghett.Core.TestNodes.csproj" />
     <ProjectReference Include="..\Spaghett.Core\Spaghett.Core.csproj" />
+    <ProjectReference Include="..\Weavers\Weavers.csproj" />
   </ItemGroup>
 
 </Project>

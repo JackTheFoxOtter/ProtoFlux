@@ -147,8 +147,8 @@ namespace Weavers
                                 il.Replace(i - 2, Instruction.Create(OpCodes.Ldc_I4, data.index));
 
                                 var extensions = targetMethod.DeclaringType.Resolve();
-                                var replacementMethod = extensions.Methods.First(m => m.Name == targetMethod.Name &&
-                                    m.Parameters.Count > 0 && m.Parameters[0].ParameterType.Name.Contains("Int"));
+                                var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
+                                    m.Parameters.Count > 0 && m.Parameters[0].ParameterType.Name.Contains("Int")));
 
                                 var generic = new GenericInstanceMethod(replacementMethod);
                                 generic.GenericArguments.Add(targetMethod.GenericArguments[0]);

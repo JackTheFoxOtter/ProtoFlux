@@ -12,7 +12,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Spaghett.Workbench", "Spagh
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Weavers", "Weavers\Weavers.csproj", "{BC9C499B-7B4E-44C5-A1ED-73560EE61AC8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spaghett.Core.Tests", "Spaghett.Core.Tests\Spaghett.Core.Tests.csproj", "{A3372D9E-344A-4A41-BA6C-C786136B6FE8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Spaghett.Core.Tests", "Spaghett.Core.Tests\Spaghett.Core.Tests.csproj", "{A3372D9E-344A-4A41-BA6C-C786136B6FE8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spaghett.Core.TestNodes", "Spaghett.Core.TestNodes\Spaghett.Core.TestNodes.csproj", "{F4748A8D-A8FD-46A0-B9FB-EA5238274555}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -36,6 +38,10 @@ Global
 		{A3372D9E-344A-4A41-BA6C-C786136B6FE8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A3372D9E-344A-4A41-BA6C-C786136B6FE8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A3372D9E-344A-4A41-BA6C-C786136B6FE8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4748A8D-A8FD-46A0-B9FB-EA5238274555}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4748A8D-A8FD-46A0-B9FB-EA5238274555}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4748A8D-A8FD-46A0-B9FB-EA5238274555}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4748A8D-A8FD-46A0-B9FB-EA5238274555}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
