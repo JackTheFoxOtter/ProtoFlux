@@ -196,6 +196,17 @@ namespace Spaghett.Core.Tests
             result = context.Values.Pop<float>();
 
             Assert.AreEqual(result, A_VALUE);
+
+            runtime.BeginStackFrame(context);
+            runtime.SetValueImport<float>(a, A_VALUE, context);
+            runtime.SetValueImport<float>(b, B_VALUE, context);
+            runtime.SetValueImport<bool>(condition, false, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            result = context.Values.Pop<float>();
+
+            Assert.AreEqual(result, B_VALUE);
         }
 
         void TestAddition(float a, float b, 
