@@ -66,8 +66,6 @@ namespace Spaghett.Runtimes.Execution
         public T EvaluateValue<T>(IOutput output, ExecutionContext context)
             where T : unmanaged
         {
-            Console.WriteLine($"Evaluating value {typeof(T)}");
-
             if (output.OwnerNode is DataImportNode)
             {
                 // it's an import

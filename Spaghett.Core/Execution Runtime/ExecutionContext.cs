@@ -128,8 +128,6 @@ namespace Spaghett.Runtimes.Execution
             _currentFrameIndex = _allocatedFrames;
 
             _allocatedFrames++;
-
-            Console.WriteLine($"AllocateFrame()");
         }
 
         public void DeallocateFrame()
@@ -150,14 +148,10 @@ namespace Spaghett.Runtimes.Execution
 
             if(_allocatedFrames > 0)
                 StepIntoFrame(frame.sourceFrame);
-
-            Console.WriteLine($"DeallocateFrame()");
         }
 
         public void PinFrame()
         {
-            Console.WriteLine("PinFrame " + _currentFrameIndex);
-
             ref var frame = ref _frames[_currentFrameIndex];
             frame.pinCount++;
         }
@@ -185,8 +179,6 @@ namespace Spaghett.Runtimes.Execution
 
         public bool UnpinFrame()
         {
-            Console.WriteLine("UnpinFrame " + _currentFrameIndex);
-
             ref var frame = ref _frames[_currentFrameIndex];
 
             frame.pinCount--;
@@ -239,8 +231,6 @@ namespace Spaghett.Runtimes.Execution
 
         internal void InvokeImpulseExport(int index)
         {
-            Console.WriteLine("Impulse export: " + index);
-
             if (_impulseExportHandlers.Count == 0)
                 return;
 
