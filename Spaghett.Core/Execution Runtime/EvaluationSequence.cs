@@ -105,6 +105,9 @@ namespace Spaghett.Runtimes.Execution
                     {
                         var output = outputs[i];
 
+                        if (output.OwnerNode != node)
+                            continue;
+
                         switch(output.OutputDataClass)
                         {
                             case DataClass.Value:
