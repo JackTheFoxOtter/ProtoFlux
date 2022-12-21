@@ -349,5 +349,54 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
         }
+
+        [TestMethod]
+        public void TestMultiInput()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var multiInput = runtime.AddNode<TestMultiInputNode>();
+
+            var source0 = runtime.AddNode<ValueConstant<float>>();
+            var source1 = runtime.AddNode<ValueConstant<float>>();
+            var source2 = runtime.AddNode<ValueConstant<float>>();
+            var source3 = runtime.AddNode<ValueConstant<float>>();
+            var testSource0 = runtime.AddNode<ValueConstant<bool>>();
+            var testSource1 = runtime.AddNode<ValueConstant<bool>>();
+
+            source0.Value = 1f;
+            source1.Value = 2f;
+            source2.Value = 3f;
+            source3.Value = 4f;
+            testSource0.Value = true;
+
+            // These inputs don't do anything to affect computation, but add them as a test
+            multiInput.EvenMoreInputs.AddInput<float>(source0);
+            multiInput.EvenMoreInputs.AddInput<float>(source0);
+            multiInput.EvenMoreInputs.AddInput<float>(source3);
+
+            var input0 = multiInput.Inputs.AddInput<float>(source0);
+            var input1 = multiInput.Inputs.AddInput<float>(source1);
+            var input2 = multiInput.Inputs.AddInput<float>(source2);
+            var input3 = multiInput.Inputs.AddInput<float>(source3);
+            var testInput0 = multiInput.MoreInputs.AddInput<bool>(testSource0);
+            var testInput1 = multiInput.MoreInputs.AddInput<bool>(testSource1);
+
+            for (int i = 0; i < multiInput.InputCount; i++)
+                Console.WriteLine(multiInput.GetInputSource(i));
+
+            runtime.AddExport(multiInput);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual((1f + 2f + 3f + 4f) * -1f, context.Values.Pop<float>());
+        }
     }
 }
