@@ -383,9 +383,6 @@ namespace Spaghett.Core.Tests
             var testInput0 = multiInput.MoreInputs.AddInput<bool>(testSource0);
             var testInput1 = multiInput.MoreInputs.AddInput<bool>(testSource1);
 
-            for (int i = 0; i < multiInput.InputCount; i++)
-                Console.WriteLine(multiInput.GetInputSource(i));
-
             runtime.AddExport(multiInput);
 
             runtime.Rebuild();
@@ -397,6 +394,62 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual((1f + 2f + 3f + 4f) * -1f, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void TestDynamicOutput()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var multiInput = runtime.AddNode<TestMultiInputNode>();
+            var multiOutput = runtime.AddNode<TestDynamicOutputNode>();
+
+            runtime.AddExport(multiInput);
+
+            var output0 = multiOutput.OutputList.AddValueOutput<float>();
+            var output1 = multiOutput.OutputList.AddValueOutput<float>();
+            var output2 = multiOutput.OutputList.AddValueOutput<float>();
+            var output3 = multiOutput.OutputList.AddValueOutput<float>();
+
+            multiInput.Inputs.AddInput(output0);
+            multiInput.Inputs.AddInput(output1);
+            multiInput.Inputs.AddInput(output2);
+            multiInput.Inputs.AddInput(output3);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            float result = 0f;
+
+            for (int i = 0; i < multiOutput.OutputList.Count; i++)
+                result += i * TestDynamicOutputNode.OUTPUT_FACTOR;
+
+            Assert.AreEqual(result, context.Values.Pop<float>());
+
+            var output4 = multiOutput.OutputList.AddValueOutput<float>();
+            var output5 = multiOutput.OutputList.AddValueOutput<float>();
+
+            multiInput.Inputs.AddInput(output4);
+            multiInput.Inputs.AddInput(output5);
+
+            runtime.Rebuild();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            result = 0f;
+
+            for (int i = 0; i < multiOutput.OutputList.Count; i++)
+                result += i * TestDynamicOutputNode.OUTPUT_FACTOR;
+
+            Assert.AreEqual(result, context.Values.Pop<float>());
         }
     }
 }

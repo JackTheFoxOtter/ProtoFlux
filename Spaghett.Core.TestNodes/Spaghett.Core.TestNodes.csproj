@@ -46,6 +46,7 @@
     <Compile Include="TestAddNode.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TestConditionalNode.cs" />
+    <Compile Include="TestDynamicOutputNode.cs" />
     <Compile Include="TestMultiInputNode.cs" />
     <Compile Include="TestMultiOutputNode.cs" />
   </ItemGroup>
