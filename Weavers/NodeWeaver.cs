@@ -123,7 +123,6 @@ namespace Weavers
                     if (!method.HasBody)
                         continue;
 
-                    WriteWarning($"\tMethod: {method.Name}");
 
                     var il = method.Body.GetILProcessor();
 
@@ -136,9 +135,6 @@ namespace Weavers
                             && IsIndexReplacementMethod(targetMethod))
                         {
                             var op2 = il.Body.Instructions[i - 2];
-
-                            WriteWarning("\t\tPatching: " + targetMethod.Name
-                                + " - " + op2.OpCode);
 
                             // Single field
                             if (op2.OpCode == OpCodes.Ldfld)
@@ -261,8 +257,6 @@ namespace Weavers
 
             var paramType = method.Parameters[0].ParameterType.Name;
 
-            WriteWarning($"\t\tCheck Index: {method.Name} - {paramType}");
-
             if (!paramType.Contains("ValueInput") &&
                 !paramType.Contains("ValueOutput") &&
                 !paramType.Contains("ObjectInput") &&
@@ -288,8 +282,6 @@ namespace Weavers
         bool IsInputList(GenericInstanceMethod method)
         {
             var name = method.Parameters[0].ParameterType.Name;
-
-            WriteWarning($"\t\tChecking IsInputList: {method.Name} - {name}");
 
             if (name.Contains("IInputList"))
                 return true;
