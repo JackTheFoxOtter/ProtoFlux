@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Spaghett.Runtimes.Execution;
+using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
+
+namespace Spaghett.Core.TestNodes
+{
+    public class TestMultiOutputNode : VoidNode<ExecutionContext>
+    {
+        public const float A_FACTOR = 0.5f;
+        public const float B_FACTOR = 2f;
+
+        public ValueInput<float> N;
+
+        public readonly ValueOutput<float> A;
+        public readonly ValueOutput<float> B;
+
+        public override void Evaluate(ExecutionContext context)
+        {
+            var input = N.ReadValue(context);
+
+            A.Write(input * A_FACTOR, context);
+            B.Write(input * B_FACTOR, context);
+        }
+    }
+}

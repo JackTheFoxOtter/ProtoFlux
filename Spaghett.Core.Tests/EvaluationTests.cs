@@ -271,5 +271,33 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
             Assert.AreEqual(A_VALUE + C_VALUE, context.Values.Pop<float>());
         }
+
+        [TestMethod]
+        public void TestMultiOutput()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var v = runtime.AddNode<ValueConstant<float>>();
+            var node = runtime.AddNode<TestMultiOutputNode>();
+
+            v.Value = A_VALUE;
+            node.N.Source = v;
+
+            runtime.AddExport(node.A);
+            runtime.AddExport(node.B);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            // Remember that values are on stack, so they need to be popped in the opposite order
+            Assert.AreEqual(A_VALUE * TestMultiOutputNode.B_FACTOR, context.Values.Pop<float>());
+            Assert.AreEqual(A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
+        }
     }
 }
