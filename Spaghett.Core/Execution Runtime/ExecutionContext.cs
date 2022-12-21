@@ -240,12 +240,14 @@ namespace Spaghett.Runtimes.Execution
 
     public static class ExecutionContextExtensions
     {
-        public static T ReadValue<T>(this ValueInput<T> input, ExecutionContext context) where T : unmanaged => throw new NotImplementedException();
-        public static T ReadObject<T>(this ObjectInput<T> input, ExecutionContext context) => throw new NotImplementedException();
-        public static T ReadValue<T>(this IInputList list, int index, ExecutionContext context) where T : unmanaged => throw new NotImplementedException();
-        public static T ReadObject<T>(this IInputList list, int index, ExecutionContext context) => throw new NotImplementedException();
-        public static T ReadValue<T>(this ValueInputList<T> list, int index, ExecutionContext context) where T : unmanaged => throw new NotImplementedException();
-        public static T ReadObject<T>(this ObjectInputList<T> list, int index, ExecutionContext context) => throw new NotImplementedException();
+        static NotImplementedException Exception() => new NotImplementedException("This method must be replaced by NodeWeaver");
+
+        public static T ReadValue<T>(this ValueInput<T> input, ExecutionContext context) where T : unmanaged => throw Exception();
+        public static T ReadObject<T>(this ObjectInput<T> input, ExecutionContext context) => throw Exception();
+        public static T ReadValue<T>(this IInputList list, int index, ExecutionContext context) where T : unmanaged => throw Exception();
+        public static T ReadObject<T>(this IInputList list, int index, ExecutionContext context) => throw Exception();
+        public static T ReadValue<T>(this ValueInputList<T> list, int index, ExecutionContext context) where T : unmanaged => throw Exception();
+        public static T ReadObject<T>(this ObjectInputList<T> list, int index, ExecutionContext context) => throw Exception();
 
         // It's not recommended to actually use these directly, they're just there to make weaving easier
         public static T ReadValue<T>(this int index, ExecutionContext context) where T : unmanaged => context.ReadValue<T>(index);
