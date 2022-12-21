@@ -90,5 +90,49 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(true, sequence[1]);
             Assert.AreEqual(false, sequence[2]);
         }
+
+        [TestMethod]
+        public void TestMultiActionNode()
+        {
+            var sequence = new List<int>();
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var startStep = runtime.AddNode<TestImpulseNode>();
+            var testIf = runtime.AddNode<If>();
+            var condition = runtime.AddNode<ValueConstant<bool>>();
+            var dualAction = runtime.AddNode<TestDualActionNode>();
+
+            dualAction.OnFirst += () => sequence.Add(1);
+            dualAction.OnSecond += () => sequence.Add(2);
+
+            startStep.Next.Target = testIf;
+
+            testIf.OnTrue.Target = dualAction.First;
+            testIf.OnFalse.Target = dualAction.Second;
+            testIf.Condition.Source = condition;
+
+            runtime.AddImpulseImport(startStep);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            runtime.ExecuteImpulseImport(0, context);
+
+            condition.Value = true;
+            runtime.ExecuteImpulseImport(0, context);
+
+            condition.Value = false;
+            runtime.ExecuteImpulseImport(0, context);
+
+            Assert.AreEqual(3, sequence.Count);
+            Assert.AreEqual(2, sequence[0]);
+            Assert.AreEqual(1, sequence[1]);
+            Assert.AreEqual(2, sequence[2]);
+        }
     }
 }
