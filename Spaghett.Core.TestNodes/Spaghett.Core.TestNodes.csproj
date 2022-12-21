@@ -47,7 +47,10 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TestComparisonNode.cs" />
     <Compile Include="TestConditionalNode.cs" />
+    <Compile Include="TestDualActionNode.cs" />
     <Compile Include="TestDynamicOutputNode.cs" />
+    <Compile Include="TestImpulseNode.cs" />
+    <Compile Include="TestMultiActionNode.cs" />
     <Compile Include="TestMultiInputNode.cs" />
     <Compile Include="TestMultiOutputNode.cs" />
     <Compile Include="TestMultiplyNode.cs" />
