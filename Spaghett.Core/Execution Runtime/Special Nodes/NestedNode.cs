@@ -251,8 +251,6 @@ namespace Spaghett.Runtimes.Execution
 
         protected void DoActions(C context, int index)
         {
-            Console.WriteLine("DoAction: " + index);
-
             var selfRuntime = (ExecutionRuntime<C>)context.CurrentRuntime;
 
             // Evaluate all the imports
@@ -275,8 +273,6 @@ namespace Spaghett.Runtimes.Execution
 
             if(context.ImpulseExport >= 0)
             {
-                Console.WriteLine($"Continuation from impulse export: " + context.ImpulseExport);
-
                 context.Continuation = Impulses.GetImpulse(context.ImpulseExport).Target;
 
                 context.ImpulseExport = -1;
@@ -305,15 +301,11 @@ namespace Spaghett.Runtimes.Execution
 
         protected override void Compute(C context)
         {
-            Console.WriteLine("Entering nested evaluation");
-
             EnterNestedFrame(context);
 
             Target.RunEvaluation(context);
 
             FinishNestedFrame(context);
-
-            Console.WriteLine("Exiting nested evaluation");
         }
 
         void EnterNestedFrame(C context)

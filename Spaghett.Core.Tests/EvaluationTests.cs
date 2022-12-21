@@ -451,5 +451,67 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(result, context.Values.Pop<float>());
         }
+
+        [TestMethod]
+        public void NestedEvaluationFactorial()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var conditional = runtime.AddNode<TestConditionalNode>();
+            var one = runtime.AddNode<ValueConstant<float>>();
+            var multiply = runtime.AddNode<TestMultiplyNode>();
+            var comparison = runtime.AddNode<TestComparisonNode>();
+            var minusOne = runtime.AddNode<ValueConstant<float>>();
+            var nested = runtime.AddNode<NestedNode<ExecutionContext>>();
+            var add = runtime.AddNode<TestAddNode>();
+
+            var import = runtime.AddValueImport<float>();
+            runtime.AddExport(conditional);
+
+            nested.Target = runtime;
+            nested.MapTarget();
+
+            one.Value = 1f;
+            minusOne.Value = -1f;
+
+            conditional.False.Source = one;
+            conditional.Condition.Source = comparison;
+
+            comparison.A.Source = import;
+            comparison.B.Source = one;
+
+            conditional.True.Source = multiply;
+
+            multiply.A.Source = import;
+            multiply.B.Source = nested.Outputs.GetValueOutput<float>(0);
+
+            nested.Inputs.SetInputSource(0, add);
+
+            add.A.Source = import;
+            add.B.Source = minusOne;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            for(int i = 0; i < 20; i++)
+            {
+                runtime.BeginStackFrame(context);
+                runtime.SetValueImport(import, (float)i, context);
+                runtime.RunEvaluation(context);
+                runtime.EndStackFrame(context);
+
+                Assert.AreEqual(Factorial(i), context.Values.Pop<float>());
+            }
+        }
+
+        float Factorial(float n)
+        {
+            if (n > 1f)
+                return n * Factorial(n - 1f);
+            else
+                return 1f;
+        }
     }
 }
