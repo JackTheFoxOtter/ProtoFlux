@@ -34,12 +34,61 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
+            runtime.BeginStackFrame(context);
             runtime.ExecuteImpulseImport(0, context);
+            runtime.EndStackFrame(context);
 
             Assert.AreEqual(3, sequence.Count);
             Assert.AreEqual(0, sequence[0]);
             Assert.AreEqual(1, sequence[1]);
             Assert.AreEqual(2, sequence[2]);
+        }
+
+        [TestMethod]
+        public void TestConditionalFlow()
+        {
+            var sequence = new List<bool>();
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var startStep = runtime.AddNode<TestImpulseNode>();
+            var testIf = runtime.AddNode<If>();
+            var stepTrue = runtime.AddNode<TestImpulseNode>();
+            var stepFalse = runtime.AddNode<TestImpulseNode>();
+            var value = runtime.AddNode<ValueConstant<bool>>();
+
+            stepFalse.OnTriggered += () => sequence.Add(false);
+            stepTrue.OnTriggered += () => sequence.Add(true);
+
+            startStep.Next.Target = testIf;
+
+            testIf.OnTrue.Target = stepTrue;
+            testIf.OnFalse.Target = stepFalse;
+            testIf.Condition.Source = value;
+
+            runtime.AddImpulseImport(startStep);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            runtime.ExecuteImpulseImport(0, context);
+
+            value.Value = true;
+            runtime.ExecuteImpulseImport(0, context);
+
+            value.Value = false;
+            runtime.ExecuteImpulseImport(0, context);
+
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(3, sequence.Count);
+            Assert.AreEqual(false, sequence[0]);
+            Assert.AreEqual(true, sequence[1]);
+            Assert.AreEqual(false, sequence[2]);
         }
     }
 }
