@@ -299,5 +299,55 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(A_VALUE * TestMultiOutputNode.B_FACTOR, context.Values.Pop<float>());
             Assert.AreEqual(A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
         }
+
+        [TestMethod]
+        public void CombinedEvaluationTest()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var multi = runtime.AddNode<TestMultiOutputNode>();
+            var conditional = runtime.AddNode<TestConditionalNode>();
+            var condition = runtime.AddNode<ValueConstant<bool>>();
+            var value = runtime.AddNode<ValueConstant<float>>();
+            var add = runtime.AddNode<TestAddNode>();
+
+            runtime.AddExport(conditional);
+            runtime.AddExport(add);
+
+            multi.N.Source = value;
+            value.Value = A_VALUE;
+
+            conditional.True.Source = multi.A;
+            conditional.False.Source = multi.B;
+            conditional.Condition.Source = condition;
+
+            add.A.Source = conditional;
+            add.B.Source = multi.A;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(A_VALUE * TestMultiOutputNode.B_FACTOR +
+                A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
+
+            Assert.AreEqual(A_VALUE * TestMultiOutputNode.B_FACTOR, context.Values.Pop<float>());
+
+            condition.Value = true;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(A_VALUE * TestMultiOutputNode.A_FACTOR +
+                A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
+
+            Assert.AreEqual(A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
+        }
     }
 }
