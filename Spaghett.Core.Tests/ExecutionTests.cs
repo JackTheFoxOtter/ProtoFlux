@@ -134,5 +134,59 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(1, sequence[1]);
             Assert.AreEqual(2, sequence[2]);
         }
+
+        [TestMethod]
+        public void TestImpulseList()
+        {
+            var sequence = new List<int>();
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var startStep = runtime.AddNode<TestImpulseNode>();
+            var multiplexer = runtime.AddNode<ImpulseMultiplexer>();
+            var test0 = runtime.AddNode<TestImpulseNode>();
+            var test1 = runtime.AddNode<TestImpulseNode>();
+            var test2 = runtime.AddNode<TestImpulseNode>();
+            var input = runtime.AddNode<ValueConstant<int>>();
+
+            startStep.OnTriggered += () => sequence.Add(-1);
+            test0.OnTriggered += () => sequence.Add(0);
+            test1.OnTriggered += () => sequence.Add(1);
+            test2.OnTriggered += () => sequence.Add(2);
+
+            startStep.Next.Target = multiplexer;
+
+            multiplexer.Impulses.AddImpulse(test0);
+            multiplexer.Impulses.AddImpulse(test1);
+            multiplexer.Impulses.AddImpulse(test2);
+            multiplexer.Index.Source = input;
+
+            runtime.AddImpulseImport(startStep);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            runtime.ExecuteImpulseImport(0, context);
+
+            input.Value = 1;
+            runtime.ExecuteImpulseImport(0, context);
+
+            input.Value = 2;
+            runtime.ExecuteImpulseImport(0, context);
+
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(6, sequence.Count);
+            Assert.AreEqual(-1, sequence[0]);
+            Assert.AreEqual(0, sequence[1]);
+            Assert.AreEqual(-1, sequence[2]);
+            Assert.AreEqual(1, sequence[3]);
+            Assert.AreEqual(-1, sequence[4]);
+            Assert.AreEqual(2, sequence[5]);
+        }
     }
 }
