@@ -11,30 +11,7 @@ namespace Spaghett.Core.Tests
     {
         const float A_VALUE = 12.345f;
         const float B_VALUE = -0.345f;
-
-        [TestMethod]
-        public void TestPassthrough()
-        {
-            var group = new NodeGroup("Group");
-            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
-
-            var import = runtime.AddValueImport<int>();
-
-            runtime.AddExport(import);
-
-            runtime.Rebuild();
-
-            var context = new ExecutionContext();
-
-            runtime.BeginStackFrame(context);
-            runtime.SetValueImport<int>(import, 42, context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            var result = context.Values.Pop<int>();
-
-            Assert.AreEqual(result, 42);
-        }
+        const float C_VALUE = 1024f;
 
         [TestMethod]
         public void TestRelay()
@@ -153,6 +130,29 @@ namespace Spaghett.Core.Tests
             });
         }
 
+        void TestAddition(float a, float b,
+            Action<ExecutionRuntime<ExecutionContext>> setupNodes,
+            Action<ExecutionRuntime<ExecutionContext>, ExecutionContext> setupContext)
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            setupNodes(runtime);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            setupContext(runtime, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var result = context.Values.Pop<float>();
+
+            Assert.AreEqual(result, a + b);
+        }
+
         [TestMethod]
         public void TestConditionalEvaluation()
         {
@@ -209,27 +209,67 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(result, B_VALUE);
         }
 
-        void TestAddition(float a, float b, 
-            Action<ExecutionRuntime<ExecutionContext>> setupNodes,
-            Action<ExecutionRuntime<ExecutionContext>, ExecutionContext> setupContext)
+        [TestMethod]
+        public void TestMultiConditionalEvaluation()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            setupNodes(runtime);
+            var a = runtime.AddNode<ValueConstant<float>>();
+            var b = runtime.AddNode<ValueConstant<float>>();
+            var c = runtime.AddNode<ValueConstant<float>>();
+            var c0 = runtime.AddNode<ValueConstant<bool>>();
+            var c1 = runtime.AddNode<ValueConstant<bool>>();
+            var conditional0 = runtime.AddNode<TestConditionalNode>();
+            var conditional1 = runtime.AddNode<TestConditionalNode>();
+            var add = runtime.AddNode<TestAddNode>();
+
+            runtime.AddExport(add);
+
+            a.Value = A_VALUE;
+            b.Value = B_VALUE;
+            c.Value = C_VALUE;
+
+            conditional0.False.Source = conditional1;
+            conditional0.True.Source = b;
+            conditional0.Condition.Source = c0;
+
+            conditional1.False.Source = a;
+            conditional1.True.Source = c;
+            conditional1.Condition.Source = c1;
+
+            add.A.Source = a;
+            add.B.Source = conditional0;
 
             runtime.Rebuild();
 
             var context = new ExecutionContext();
 
             runtime.BeginStackFrame(context);
-            setupContext(runtime, context);
             runtime.RunEvaluation(context);
             runtime.EndStackFrame(context);
+            Assert.AreEqual(A_VALUE + A_VALUE, context.Values.Pop<float>());
 
-            var result = context.Values.Pop<float>();
+            c0.Value = true;
 
-            Assert.AreEqual(result, a + b);
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+            Assert.AreEqual(A_VALUE + B_VALUE, context.Values.Pop<float>());
+
+            c1.Value = true;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+            Assert.AreEqual(A_VALUE + B_VALUE, context.Values.Pop<float>());
+
+            c0.Value = false;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+            Assert.AreEqual(A_VALUE + C_VALUE, context.Values.Pop<float>());
         }
     }
 }
