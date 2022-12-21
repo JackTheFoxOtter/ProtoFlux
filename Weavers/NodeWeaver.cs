@@ -123,6 +123,8 @@ namespace Weavers
                     if (!method.HasBody)
                         continue;
 
+                    WriteWarning($"\tMethod: {method.Name}");
+
                     var il = method.Body.GetILProcessor();
 
                     // start from instruction 2, because it will always need at least 2 instructions prior
@@ -134,6 +136,9 @@ namespace Weavers
                             && IsIndexReplacementMethod(targetMethod))
                         {
                             var op2 = il.Body.Instructions[i - 2];
+
+                            WriteWarning("\t\tPatching: " + targetMethod.Name
+                                + " - " + op2.OpCode);
 
                             // Single field
                             if (op2.OpCode == OpCodes.Ldfld)
@@ -168,7 +173,8 @@ namespace Weavers
                                 var field = (FieldReference)op3.Operand;
                                 var data = elementTypes.First(d => d.field.Name == field.Name);
 
-                                il.InsertAfter(i++, Instruction.Create(OpCodes.Ldc_I4, singleInputCount));
+                                // Insert instructions to compute the total offset
+                                il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldc_I4, singleInputCount));
 
                                 for (int n = 0; n < elementTypes.Count; n++)
                                 {
@@ -180,20 +186,20 @@ namespace Weavers
                                             break;
 
                                         // Must add the number of elements dynamically
-                                        il.InsertAfter(i++, Instruction.Create(OpCodes.Ldarg_0));
-                                        il.InsertAfter(i++, Instruction.Create(OpCodes.Ldfld, elementData.field));
-                                        il.InsertAfter(i++, Instruction.Create(OpCodes.Callvirt, 
-                                            elementData.field.FieldType.Resolve().Methods.First(m => m.Name == "get_Count")));
-                                        il.InsertAfter(i++, Instruction.Create(OpCodes.Add));
+                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldarg_0));
+                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldfld, elementData.field));
+                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Callvirt, 
+                                            ModuleDefinition.ImportReference(elementData.field.FieldType.Resolve().Methods.First(m => m.Name == "get_Count"))));
+                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Add));
                                     }
                                 }
 
                                 // remap the method to the one with offset
                                 var extensions = targetMethod.DeclaringType.Resolve();
 
-                                var replacementMethod = extensions.Methods.First(m => m.Name == targetMethod.Name &&
+                                var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
                                     m.Parameters.Count > targetMethod.Parameters.Count &&
-                                    TypesMatch(m.Parameters[0].ParameterType, targetMethod.Parameters[0].ParameterType));
+                                    TypesMatch(m.Parameters[0].ParameterType, targetMethod.Parameters[0].ParameterType)));
 
                                 var generic = new GenericInstanceMethod(replacementMethod);
                                 generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
@@ -255,10 +261,13 @@ namespace Weavers
 
             var paramType = method.Parameters[0].ParameterType.Name;
 
+            WriteWarning($"\t\tCheck Index: {method.Name} - {paramType}");
+
             if (!paramType.Contains("ValueInput") &&
                 !paramType.Contains("ValueOutput") &&
                 !paramType.Contains("ObjectInput") &&
-                !paramType.Contains("ObjectOutput"))
+                !paramType.Contains("ObjectOutput") &&
+                !paramType.Contains("IInputList"))
                 return false;
 
             if (method.Name.Contains("ReadValue"))
@@ -279,6 +288,8 @@ namespace Weavers
         bool IsInputList(GenericInstanceMethod method)
         {
             var name = method.Parameters[0].ParameterType.Name;
+
+            WriteWarning($"\t\tChecking IsInputList: {method.Name} - {name}");
 
             if (name.Contains("IInputList"))
                 return true;
