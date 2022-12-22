@@ -23,7 +23,6 @@ foreach(var typeFrom in all)
 	{
 		#>
 
-		[NodeOverload("Core.Cast.<#=typeFrom#>_<#=typeTo#>")]
 		[ValueCast(typeof(<#=typeFrom#>), typeof(<#=typeTo#>))]
 		public class Cast_<#=typeFrom#>_<#=typeTo#> : ValueCast<<#=typeFrom#>, <#=typeTo#>>
 		{
