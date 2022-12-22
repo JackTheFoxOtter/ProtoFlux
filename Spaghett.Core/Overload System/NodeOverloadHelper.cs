@@ -31,6 +31,11 @@ namespace Spaghett.Core
             var _overloads = new Dictionary<string, NodeOverloadCollection>();
 
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                // We can straight up ignore system assemblies
+                if (assembly.FullName.StartsWith("System."))
+                    continue;
+
                 foreach (var type in assembly.GetTypes())
                 {
                     if (type.IsAbstract || type.IsValueType)
@@ -47,6 +52,7 @@ namespace Spaghett.Core
                         collection.Add(type);
                     }
                 }
+            }
 
             overloads = _overloads;
         }
