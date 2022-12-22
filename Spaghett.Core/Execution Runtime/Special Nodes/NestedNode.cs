@@ -283,13 +283,13 @@ namespace Spaghett.Runtimes.Execution
         {
             var typedContext = (C)context;
 
-            // Run all the valuations at this point
+            // Evaluate the exports at this point
             Target.RunEvaluation(typedContext);
-
-            ExtractExports(typedContext);
 
             var previousFrame = context.ReturnToPreviousFrame();
             context.PopImpulseExportHandler();
+
+            ExtractExports(typedContext);
 
             // Run the exported impulse
             Impulses.GetImpulse(index).Execute(context);

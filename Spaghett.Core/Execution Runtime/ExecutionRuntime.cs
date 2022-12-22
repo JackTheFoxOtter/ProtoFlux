@@ -130,7 +130,9 @@ namespace Spaghett.Runtimes.Execution
 
         public void Execute(IAction action, ExecutionContext context)
         {
-            ExecuteSequence(action, (C)context);
+            var typedContext = (C)context;
+
+            ExecuteSequence(action, typedContext);
         }
 
         public void Rebuild()
@@ -539,7 +541,12 @@ namespace Spaghett.Runtimes.Execution
 
         public void RunEvaluation(C context)
         {
+            if (IsEvaluationDirty(context))
+                ClearEvaluatedFlags(context);
+
             _exportsEvaluationSequence.Evaluate(context);
+
+            MarkEvaluationDirty(context);
         }
 
         public void EndStackFrame(C context)

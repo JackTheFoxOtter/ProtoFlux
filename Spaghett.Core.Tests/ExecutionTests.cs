@@ -360,5 +360,59 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(1, sequence.Count);
             Assert.AreEqual(0, sequence[0]);
         }
+
+        [TestMethod]
+        public void ImpulseExportWithValueExport()
+        {
+            var sequence = new List<int>();
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var startStep = runtime.AddNode<TestImpulseNode>();
+            var forNode = runtime.AddNode<For>();
+            var nested = runtime.AddNode<NestedNode<ExecutionContext>>();
+            var nestedOut = runtime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var ifNode = runtime.AddNode<If>();
+
+            var export = runtime.AddImpulseExport();
+            runtime.AddImpulseImport(startStep);
+            var iterations = runtime.AddNode<ValueConstant<int>>();
+            var condition = runtime.AddValueImport<bool>();
+            runtime.AddExport(forNode.Iteration);
+
+            iterations.Value = 4;
+
+            forNode.Count.Source = iterations;
+
+            nested.Target = runtime;
+            nested.MapTarget();
+
+            startStep.Next.Target = forNode;
+            forNode.LoopIteration.Target = ifNode;
+
+            ifNode.OnTrue.Target = nested.Actions.GetAction(0);
+            ifNode.OnFalse.Target = export;
+            ifNode.Condition.Source = condition;
+
+            nested.Impulses.GetImpulse(0).Target = nestedOut;
+            nestedOut.Value.Source = nested.Outputs.GetValueOutput<int>(0);
+
+            nestedOut.OnTriggered += value => sequence.Add(value);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.SetValueImport(condition, true, context);
+            runtime.ExecuteSequence(startStep, context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(4 * 4, sequence.Count);
+
+            for(int i = 0; i < 4*4; i++)
+                Assert.AreEqual(i % 4, sequence[i]);
+        }
     }
 }
