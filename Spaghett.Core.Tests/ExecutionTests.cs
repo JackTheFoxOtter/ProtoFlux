@@ -188,5 +188,68 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(-1, sequence[4]);
             Assert.AreEqual(2, sequence[5]);
         }
+
+        [TestMethod]
+        public void TestActionList()
+        {
+            var sequence = new List<int>();
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var startStep = runtime.AddNode<TestImpulseNode>();
+            var multiplex = runtime.AddNode<ImpulseMultiplexer>();
+            var testFirst = runtime.AddNode<TestImpulseNode>();
+            var input = runtime.AddNode<ValueConstant<int>>();
+            var demultiplex = runtime.AddNode<ImpulseDemultiplexer>();
+            var eval = runtime.AddNode<TestEvaluateOnImpulseNode<int>>();
+
+            eval.OnTriggered += value => sequence.Add(value);
+
+            startStep.Next.Target = multiplex;
+
+            multiplex.Impulses.AddImpulse(testFirst);
+            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddAction());
+            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddAction());
+            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddAction());
+            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddAction());
+            multiplex.Index.Source = input;
+
+            testFirst.OnTriggered += ()=> sequence.Add(-1);
+
+            demultiplex.OnTriggered.Target = eval;
+            eval.Value.Source = demultiplex.Index;
+
+            runtime.AddImpulseImport(startStep);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            runtime.ExecuteImpulseImport(0, context);
+
+            input.Value = 1;
+            runtime.ExecuteImpulseImport(0, context);
+
+            input.Value = 2;
+            runtime.ExecuteImpulseImport(0, context);
+
+            input.Value = 3;
+            runtime.ExecuteImpulseImport(0, context);
+
+            input.Value = 4;
+            runtime.ExecuteImpulseImport(0, context);
+
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(5, sequence.Count);
+            Assert.AreEqual(-1, sequence[0]);
+            Assert.AreEqual(0, sequence[1]);
+            Assert.AreEqual(1, sequence[2]);
+            Assert.AreEqual(2, sequence[3]);
+            Assert.AreEqual(3, sequence[4]);
+        }
     }
 }
