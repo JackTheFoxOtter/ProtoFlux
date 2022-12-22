@@ -315,5 +315,50 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(2, sequence[3]);
             Assert.AreEqual(3, sequence[4]);
         }
+
+        [TestMethod]
+        public void ImpulseExport()
+        {
+            var sequence = new List<int>();
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var startStep = runtime.AddNode<TestImpulseNode>();
+            var ifNode = runtime.AddNode<If>();
+            var comparison = runtime.AddNode<TestComparisonNode>();
+            var nested = runtime.AddNode<NestedNode<ExecutionContext>>();
+            var nestedOut = runtime.AddNode<TestImpulseNode>();
+
+            var export = runtime.AddImpulseExport();
+            runtime.AddImpulseImport(startStep);
+            var valueImport = runtime.AddValueImport<float>();
+
+            comparison.A.Source = valueImport;
+
+            nested.Target = runtime;
+            nested.MapTarget();
+
+            startStep.Next.Target = ifNode;
+            ifNode.OnTrue.Target = nested.Actions.GetAction(0);
+            ifNode.OnFalse.Target = export;
+            ifNode.Condition.Source = comparison;
+
+            nested.Impulses.GetImpulse(0).Target = nestedOut;
+
+            nestedOut.OnTriggered += () => sequence.Add(0);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.SetValueImport(valueImport, 1f, context);
+            runtime.ExecuteSequence(startStep, context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(1, sequence.Count);
+            Assert.AreEqual(0, sequence[0]);
+        }
     }
 }
