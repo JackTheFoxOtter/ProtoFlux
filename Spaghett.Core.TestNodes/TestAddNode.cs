@@ -8,7 +8,26 @@ using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 
 namespace Spaghett.Core.TestNodes
 {
-    public class TestAddNode : ValueFunctionNode<ExecutionContext, float>
+    [NodeOverload("Testing.Add")]
+    public class TestAddNodeInt : ValueFunctionNode<ExecutionContext, int>
+    {
+        public const int DEFAULT_A_VALUE = 7;
+
+        [DefaultValue(DEFAULT_A_VALUE)]
+        public ValueInput<int> A;
+        public ValueInput<int> B;
+
+        protected override int Compute(ExecutionContext context)
+        {
+            var _a = A.ReadValue(context);
+            var _b = B.ReadValue(context);
+
+            return _a + _b;
+        }
+    }
+
+    [NodeOverload("Testing.Add")]
+    public class TestAddNodeFloat : ValueFunctionNode<ExecutionContext, float>
     {
         public const float DEFAULT_A_VALUE = 7.7f;
 

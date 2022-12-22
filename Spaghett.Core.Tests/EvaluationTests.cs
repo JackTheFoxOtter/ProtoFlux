@@ -48,7 +48,7 @@ namespace Spaghett.Core.Tests
                 var a = runtime.AddValueImport<float>();
                 var b = runtime.AddValueImport<float>();
 
-                var add = runtime.AddNode<TestAddNode>();
+                var add = runtime.AddNode<TestAddNodeFloat>();
 
                 add.A.Source = a;
                 add.B.Source = b;
@@ -69,11 +69,11 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public void TestAdditionDefaultA()
         {
-            TestAddition(TestAddNode.DEFAULT_A_VALUE, B_VALUE, runtime =>
+            TestAddition(TestAddNodeFloat.DEFAULT_A_VALUE, B_VALUE, runtime =>
             {
                 var b = runtime.AddValueImport<float>();
 
-                var add = runtime.AddNode<TestAddNode>();
+                var add = runtime.AddNode<TestAddNodeFloat>();
 
                 add.B.Source = b;
 
@@ -96,7 +96,7 @@ namespace Spaghett.Core.Tests
             {
                 var a = runtime.AddValueImport<float>();
 
-                var add = runtime.AddNode<TestAddNode>();
+                var add = runtime.AddNode<TestAddNodeFloat>();
 
                 add.A.Source = a;
 
@@ -115,9 +115,9 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public void TestAdditionDefaultAB()
         {
-            TestAddition(TestAddNode.DEFAULT_A_VALUE, 0f, runtime =>
+            TestAddition(TestAddNodeFloat.DEFAULT_A_VALUE, 0f, runtime =>
             {
-                var add = runtime.AddNode<TestAddNode>();
+                var add = runtime.AddNode<TestAddNodeFloat>();
 
                 var relay = runtime.AddNode<ValueRelay<float>>();
 
@@ -222,7 +222,7 @@ namespace Spaghett.Core.Tests
             var c1 = runtime.AddNode<ValueConstant<bool>>();
             var conditional0 = runtime.AddNode<TestConditionalNode>();
             var conditional1 = runtime.AddNode<TestConditionalNode>();
-            var add = runtime.AddNode<TestAddNode>();
+            var add = runtime.AddNode<TestAddNodeFloat>();
 
             runtime.AddExport(add);
 
@@ -310,7 +310,7 @@ namespace Spaghett.Core.Tests
             var conditional = runtime.AddNode<TestConditionalNode>();
             var condition = runtime.AddNode<ValueConstant<bool>>();
             var value = runtime.AddNode<ValueConstant<float>>();
-            var add = runtime.AddNode<TestAddNode>();
+            var add = runtime.AddNode<TestAddNodeFloat>();
 
             runtime.AddExport(conditional);
             runtime.AddExport(add);
@@ -464,7 +464,7 @@ namespace Spaghett.Core.Tests
             var comparison = runtime.AddNode<TestComparisonNode>();
             var minusOne = runtime.AddNode<ValueConstant<float>>();
             var nested = runtime.AddNode<NestedNode<ExecutionContext>>();
-            var add = runtime.AddNode<TestAddNode>();
+            var add = runtime.AddNode<TestAddNodeFloat>();
 
             var import = runtime.AddValueImport<float>();
             runtime.AddExport(conditional);
