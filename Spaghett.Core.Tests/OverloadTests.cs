@@ -95,5 +95,63 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(inputFloat.Value, context.Values.Pop<float>());
         }
+
+        [TestMethod]
+        public void TestOverloadChain()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputByte = runtime.AddNode<ValueConstant<byte>>();
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputInt = runtime.AddNode<ValueConstant<int>>();
+            var intRelay = runtime.AddNode<ValueRelay<int>>();
+            var intAdd = runtime.AddNode<TestAddNodeInt>();
+
+            runtime.AddExport(intAdd);
+
+            inputByte.Value = 4;
+            inputFloat.Value = 0.42f;
+            inputInt.Value = 42;
+
+            intAdd.A.Source = intRelay;
+            intAdd.B.Source = inputInt;
+
+            var overload = runtime.ConnectInput(intRelay, nameof(intRelay.Input), inputFloat);
+
+            Assert.AreNotEqual(null, overload);
+
+            var floatRelay = overload.GetSwappedNode(intRelay);
+            var floatAdd = overload.GetSwappedNode(intAdd);
+
+            Assert.AreNotEqual(null, floatRelay);
+            Assert.AreNotEqual(null, floatAdd);
+
+            Assert.AreEqual(typeof(ValueRelay<float>), floatRelay.GetType());
+            Assert.AreEqual(typeof(TestAddNodeFloat), floatAdd.GetType());
+
+            overload = runtime.ConnectInput(floatRelay, nameof(intRelay.Input), inputByte);
+
+            Assert.AreNotEqual(null, overload);
+
+            var byteRelay = overload.GetSwappedNode(floatRelay);
+            var newIntAdd = overload.GetSwappedNode(floatAdd);
+
+            Assert.AreNotEqual(null, byteRelay);
+            Assert.AreNotEqual(null, newIntAdd);
+
+            Assert.AreEqual(typeof(ValueRelay<byte>), byteRelay.GetType());
+            Assert.AreEqual(typeof(TestAddNodeInt), newIntAdd.GetType());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputByte.Value + inputInt.Value, context.Values.Pop<int>());
+        }
     }
 }
