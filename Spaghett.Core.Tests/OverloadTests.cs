@@ -49,6 +49,40 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void ValueObjectOverloads()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputInt = runtime.AddNode<ValueConstant<int>>();
+            var inputListInt = runtime.AddNode<ObjectConstant<List<int>>>();
+            var inputString = runtime.AddNode<ObjectConstant<string>>();
+            var relay = runtime.AddNode<ValueRelay<byte>>();
+
+            var overload = runtime.ConnectInput(relay, nameof(relay.Input), inputFloat);
+            Assert.AreNotEqual(null, overload);
+            var overloadedRelay = overload.GetSwappedNode(relay);
+            Assert.AreEqual(typeof(ValueRelay<float>), overloadedRelay.GetType());
+
+            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputListInt);
+            Assert.AreNotEqual(null, overload);
+            overloadedRelay = overload.GetSwappedNode(relay);
+            Assert.AreEqual(typeof(ObjectRelay<List<int>>), overloadedRelay.GetType());
+
+            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputInt);
+            Assert.AreNotEqual(null, overload);
+            overloadedRelay = overload.GetSwappedNode(relay);
+            Assert.AreEqual(typeof(ValueRelay<int>), overloadedRelay.GetType());
+
+
+            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputString);
+            Assert.AreNotEqual(null, overload);
+            overloadedRelay = overload.GetSwappedNode(relay);
+            Assert.AreEqual(typeof(ObjectRelay<string>), overloadedRelay.GetType());
+        }
+
+        [TestMethod]
         public void GenericOverloadTest()
         {
             var group = new NodeGroup("Group");

@@ -1,34 +1,60 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
+using System.Threading;
 
 namespace Spaghett.Core
 {
     public static class NodeOverloadHelper
     {
         static Dictionary<string, NodeOverloadCollection> overloads;
+        static CancellationTokenSource generationCancellation;
+
+        static object generationLock = new object();
+
+        static NodeOverloadHelper()
+        {
+            // TODO!!! Should this be replaced by a more flexible solution? E.g. one that simply just scans
+            // the newly loaded assemblies, without forcing everything to be reloaded. It adds some oddities,
+            // as if that were to happen, the scanning might take some time and it's possible some code will not
+            // get the most up to date list of overloads, so some locking/atomic mechanism should be better
+            // perhaps just a list of already scanned assemblies and forcing scan of additional ones, but then
+            // we still have to deal with this being called in parallel from multiple threads
+            AppDomain.CurrentDomain.AssemblyLoad += CurrentDomain_AssemblyLoad;
+        }
 
         public static NodeOverloadCollection GetOverloads(string name)
         {
-            if (overloads == null)
-                SearchOverloads();
+            var _overloads = overloads;
 
-            if (overloads.TryGetValue(name, out var collection))
+            if (overloads == null)
+            {
+                lock(generationLock)
+                    _overloads = SearchOverloads();
+            }
+
+            if (_overloads.TryGetValue(name, out var collection))
                 return collection;
 
             // no overloads
             return null;
         }
 
-        public static void SearchOverloads()
+        public static Dictionary<string, NodeOverloadCollection> SearchOverloads()
         {
             if (overloads != null)
-                return;
+                return overloads;
 
             var _overloads = new Dictionary<string, NodeOverloadCollection>();
+
+            generationCancellation?.Cancel();
+            generationCancellation = new CancellationTokenSource();
+
+            var cancel = generationCancellation.Token;
 
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
@@ -36,8 +62,14 @@ namespace Spaghett.Core
                 if (assembly.FullName.StartsWith("System."))
                     continue;
 
+                if (cancel.IsCancellationRequested)
+                    break;
+
                 foreach (var type in assembly.GetTypes())
                 {
+                    if (cancel.IsCancellationRequested)
+                        break;
+
                     if (type.IsAbstract || type.IsValueType)
                         continue;
 
@@ -54,7 +86,19 @@ namespace Spaghett.Core
                 }
             }
 
+            // Re-run
+            if (cancel.IsCancellationRequested)
+                return SearchOverloads();
+
             overloads = _overloads;
+            return _overloads;
+        }
+
+        static void CurrentDomain_AssemblyLoad(object sender, AssemblyLoadEventArgs args)
+        {
+            // Invalidate the overload list, forcing it to be rescanned
+            generationCancellation?.Cancel();
+            overloads = null;
         }
 
         public static Type FindOverload(string name, OverloadSearchContext context)
