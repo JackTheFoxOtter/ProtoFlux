@@ -80,10 +80,10 @@ namespace Spaghett.Core
         {
             var connections = new NodeConnections();
 
-            for(int i = 0; i < node.FixedInputCount; i++)
+            for (int i = 0; i < node.FixedInputCount; i++)
             {
                 var source = node.GetInputSource(i);
-                var type = GetActualConnectedType(source);
+                var type = source.GetActualConnectedType();
 
                 if (type == null)
                     continue;
@@ -91,7 +91,7 @@ namespace Spaghett.Core
                 connections.fixedInputs.Add(node.GetInputName(i), new InputType(type, source.OwnerNode.Runtime));
             }
 
-            for(int i = 0; i < node.DynamicInputCount; i++)
+            for (int i = 0; i < node.DynamicInputCount; i++)
             {
                 var type = node.GetInputListTypeConstraint(i);
 
@@ -105,13 +105,13 @@ namespace Spaghett.Core
                 for (int j = 0; j < list.Count; j++)
                 {
                     var source = list.GetInputSource(j);
-                    typeList.Add(new InputType(GetActualConnectedType(source), source.OwnerNode.Runtime));
+                    typeList.Add(new InputType(source.GetActualConnectedType(), source.OwnerNode.Runtime));
                 }
 
                 connections.listInputs.Add(node.GetInputListName(i), typeList);
             }
 
-            for(int i = 0; i < node.FixedReferenceCount; i++)
+            for (int i = 0; i < node.FixedReferenceCount; i++)
             {
                 var target = node.GetReferenceTarget(i);
 
@@ -120,26 +120,6 @@ namespace Spaghett.Core
             }
 
             return connections;
-        }
-
-        public static Type GetActualConnectedType(IOutput source)
-        {
-            for(; ; )
-            {
-                // nothing is connected
-                if (source == null)
-                    return null;
-
-                if (source.OwnerNode is DataImportNode)
-                    return source.OutputType;
-
-                // not a passthrough node, can just return the type
-                if (!source.OwnerNode.IsPassthrough)
-                    return source.OutputType;
-
-                // pass through the node
-                source = source.OwnerNode.GetInputSource(0);
-            }
         }
     }
 }

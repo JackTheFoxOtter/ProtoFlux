@@ -7,17 +7,21 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution.Nodes
 {
-    public abstract class ValueCast<I,O> : ValueFunctionNode<ExecutionContext, O>
+    public abstract class ValueCast<I,O> : ValueFunctionNode<ExecutionContext, O>, ICast
         where I : unmanaged
         where O : unmanaged
     {
         public ValueInput<I> Input;
         public override bool IsPassthrough => true;
+
+        public Type InputType => typeof(I);
+
+        public bool IsImplicit => TypeHelper.CanImplicitlyConvertTo(InputType, OutputType);
     }
 
     [ObjectCast]
     [NodeOverload("Core.ObjectCast")]
-    public class ObjectCast<I, O> : ObjectFunctionNode<ExecutionContext, O>
+    public class ObjectCast<I, O> : ObjectFunctionNode<ExecutionContext, O>, ICast
         where I : class
         where O : class
     {
@@ -26,5 +30,9 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public override bool IsPassthrough => base.IsPassthrough;
 
         protected override O Compute(ExecutionContext context) => Input.ReadObject(context) as O;
+
+        public Type InputType => typeof(I);
+
+        public bool IsImplicit => TypeHelper.CanImplicitlyConvertTo(InputType, OutputType);
     }
 }

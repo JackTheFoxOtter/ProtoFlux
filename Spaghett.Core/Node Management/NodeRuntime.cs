@@ -303,7 +303,7 @@ namespace Spaghett.Core
                 if (targetInput == null)
                     continue;
 
-                inputSource = inputSource.RemapOutput(remappedNodes);
+                inputSource = inputSource.RemapOutput(remappedNodes).SkipImplicitCasts();
 
                 ConnectInput(target, new ElementRef(targetInput.Index), inputSource, false);
             }
@@ -327,7 +327,7 @@ namespace Spaghett.Core
                 {
                     var inputSource = sourceList.GetInputSource(j);
 
-                    inputSource = inputSource.RemapOutput(remappedNodes);
+                    inputSource = inputSource.RemapOutput(remappedNodes).SkipImplicitCasts();
 
                     ConnectInput(target, new ElementRef(targetListData.Index, -1), inputSource, false);
                 }

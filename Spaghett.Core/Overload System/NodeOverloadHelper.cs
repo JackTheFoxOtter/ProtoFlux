@@ -165,5 +165,56 @@ namespace Spaghett.Core
             // Pass all the tests, is valid!
             return score;
         }
+
+        public static IOutput SkipImplicitCasts(this IOutput source)
+        {
+            for(; ; )
+            {
+                if (source == null)
+                    return null;
+
+                if (source.OwnerNode is DataImportNode)
+                    return source;
+
+                if(source.OwnerNode is ICast cast)
+                {
+                    if (!cast.IsImplicit)
+                        return source;
+
+                    var castSource = source.OwnerNode.GetInputSource(0);
+
+                    if (castSource == null)
+                        return source;
+
+                    source = castSource;
+                    continue;
+                }
+
+                return source;
+            }
+        }
+
+        public static IOutput GetActualConnectedSource(this IOutput source)
+        {
+            for (; ; )
+            {
+                // nothing is connected
+                if (source == null)
+                    return null;
+
+                if (source.OwnerNode is DataImportNode)
+                    return source;
+
+                // not a passthrough node, can just return the type
+                if (!source.OwnerNode.IsPassthrough)
+                    return source;
+
+                // pass through the node
+                source = source.OwnerNode.GetInputSource(0);
+            }
+        }
+
+        public static Type GetActualConnectedType(this IOutput source) =>
+            source.GetActualConnectedSource()?.OutputType;
     }
 }
