@@ -9,6 +9,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
 {
     public class For : ActionNode<ExecutionContext>
     {
+        public override bool CanBeEvaluated => false;
+
         public ValueInput<int> Count;
         public ValueInput<bool> Reverse;
 
@@ -16,7 +18,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Impulse LoopIteration;
         public Impulse LoopEnd;
 
-        public ValueOutput<int> Iteration;
+        public readonly ValueOutput<int> Iteration;
 
         public override void Run(ExecutionContext context)
         {
