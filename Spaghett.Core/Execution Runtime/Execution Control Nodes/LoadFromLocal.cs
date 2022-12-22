@@ -14,7 +14,6 @@ namespace Spaghett.Runtimes.Execution
 
         public override void Evaluate(C context)
         {
-            Console.WriteLine("PushValueFromLocal");
             context.Values.Load(Size, Offset);
         }
 
@@ -33,7 +32,6 @@ namespace Spaghett.Runtimes.Execution
 
         public override void Evaluate(C context)
         {
-            Console.WriteLine("PushObjectFromLocal");
             context.Objects.Load(Size, Offset);
         }
 
