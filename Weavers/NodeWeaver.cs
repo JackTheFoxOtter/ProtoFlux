@@ -231,10 +231,6 @@ namespace Weavers
 
         bool RequiresInstantiation(FieldDefinition field, ElementType elementType)
         {
-            // must be readonly
-            if (!field.IsInitOnly)
-                return false;
-
             switch(elementType)
             {
                 case ElementType.Output:
@@ -243,6 +239,10 @@ namespace Weavers
                 case ElementType.ImpulseList:
                 case ElementType.ActionList:
                 case ElementType.Action:
+                    // must be readonly
+                    if (!field.IsInitOnly)
+                        throw new Exception($"Field {field.Name} on {field.DeclaringType.Name} must be marked as readonly");
+
                     return true;
 
                 default:
@@ -298,6 +298,10 @@ namespace Weavers
         ElementType ClassifyElement(FieldDefinition field)
         {
             var typename = field.FieldType.Name;
+
+            // Make sure it's in the right namespace
+            if (!field.FieldType.FullName.Contains("Spaghett"))
+                return ElementType.NONE;
 
             if (typename.Contains("InputList"))
                 return ElementType.InputList;
