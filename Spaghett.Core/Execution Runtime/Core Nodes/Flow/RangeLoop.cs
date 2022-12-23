@@ -21,7 +21,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Impulse LoopIteration;
         public Impulse LoopEnd;
 
-        public readonly ValueOutput<int> Index;
+        public readonly ValueOutput<int> Current;
 
         public override void Run(ExecutionContext context)
         {
@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
                     // reverse direction
                     while(current >= _end)
                     {
-                        Index.Write(current, context);
+                        Current.Write(current, context);
                         LoopIteration.Execute(context);
 
                         current -= _stepSize;
@@ -50,7 +50,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
                 {
                     while(current <= _end)
                     {
-                        Index.Write(current, context);
+                        Current.Write(current, context);
                         LoopIteration.Execute(context);
 
                         current += _stepSize;
