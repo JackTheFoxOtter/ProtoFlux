@@ -258,5 +258,54 @@ namespace Spaghett.Core.Tests
 
             Assert.IsFalse(context.TryOverload(node, connections));
         }
+
+        [TestMethod]
+        public void OverloadWithLists()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var multiplex = runtime.AddNode<ValueMultiplex<bool>>();
+            var demultiplex = runtime.AddNode<ValueDemultiplex<bool>>();
+            var index = runtime.AddNode<ValueConstant<int>>();
+
+            var output0 = demultiplex.ValueOutputs.AddOutput();
+            var output1 = demultiplex.ValueOutputs.AddOutput();
+            var output2 = demultiplex.ValueOutputs.AddOutput();
+            var output3 = demultiplex.ValueOutputs.AddOutput();
+
+            index.Value = 2;
+
+            demultiplex.Index.Source = index;
+            multiplex.Index.Source = index;
+
+            multiplex.Inputs.AddInput(output0);
+            multiplex.Inputs.AddInput(output1);
+            multiplex.Inputs.AddInput(output2);
+            multiplex.Inputs.AddInput(output3);
+
+            runtime.AddExport(multiplex.Output);
+            runtime.AddExport(demultiplex.ValueOutputs.GetOutput(0));
+
+            var input = runtime.AddNode<ValueConstant<float>>();
+            input.Value = 1.1f;
+
+            var overload = runtime.ConnectInput(demultiplex, nameof(demultiplex.Value), input);
+
+            Assert.AreNotEqual(null, overload);
+            Assert.AreEqual(typeof(ValueMultiplex<float>), overload.GetSwappedNode(multiplex).GetType());
+            Assert.AreEqual(typeof(ValueDemultiplex<float>), overload.GetSwappedNode(demultiplex).GetType());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(0f, context.Values.Pop<float>());
+            Assert.AreEqual(input.Value, context.Values.Pop<float>());
+        }
     }
 }
