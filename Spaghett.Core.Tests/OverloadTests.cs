@@ -307,5 +307,56 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(0f, context.Values.Pop<float>());
             Assert.AreEqual(input.Value, context.Values.Pop<float>());
         }
+
+        [TestMethod]
+        public void OverloadWithMultiGenericParams()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var intVar = runtime.AddNode<LocalValue<int>>();
+            var floatVar = runtime.AddNode<LocalValue<float>>();
+            var write = runtime.AddNode<ValueWrite<ExecutionContext, int>>();
+            var intSource = runtime.AddNode<ValueConstant<int>>();
+
+            runtime.AddImpulseImport(write);
+
+            intSource.Value = 42;
+            write.Value.Source = intSource;
+
+            runtime.AddExport(floatVar);
+            runtime.AddExport(intVar);
+
+            var overload = runtime.SetReference(write, nameof(write.Variable), intVar);
+
+            Assert.AreEqual(null, overload);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+
+            overload = runtime.SetReference(write, nameof(write.Variable), floatVar);
+
+            Assert.AreNotEqual(null, overload);
+
+            var writeFloat = overload.GetSwappedNode(write);
+
+            Assert.AreNotEqual(null, writeFloat);
+            Assert.AreEqual(typeof(ValueWrite<ExecutionContext, float>), writeFloat.GetType());
+
+            // We can technically rebuild inside of a stack frame, because we haven't
+            // added or removed any nodes that would change the stack layout
+            runtime.Rebuild();
+
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(42, context.Values.Pop<int>());
+            Assert.AreEqual((float)42, context.Values.Pop<float>());
+        }
     }
 }
