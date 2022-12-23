@@ -111,6 +111,7 @@
     <Compile Include="Execution Runtime\Core Nodes\Constant.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Demultiplex.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\For.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\RangeLoop.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\If.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\ImpulseDemultiplexer.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\ImpulseMultiplexer.cs" />
