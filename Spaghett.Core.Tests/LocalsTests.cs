@@ -3,7 +3,7 @@ using Spaghett.Runtimes.Execution;
 using Spaghett.Runtimes.Execution.Nodes;
 using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
-
+using System.Text;
 
 namespace Spaghett.Core.Tests
 {
@@ -61,6 +61,69 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(42 + 42, onWrittenValue);
             Assert.AreEqual(42 + 42, context.Values.Pop<int>());
+
+            runtime.EndStackFrame(context);
+        }
+
+        [TestMethod]
+        public void IterativeFactorialTest()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var range = runtime.AddNode<RangeLoopInt>();
+            var mul = runtime.AddNode<TestMultiplyNode>();
+            var oneInt = runtime.AddNode<ValueConstant<int>>();
+            var oneFloat = runtime.AddNode<ValueConstant<float>>();
+            var writeMul = runtime.AddNode<ValueWrite<float>>();
+            var writeOne = runtime.AddNode<ValueWrite<float>>();
+            var storage = runtime.AddNode<LocalValue<float>>();
+            var trueValue = runtime.AddNode<ValueConstant<bool>>();
+
+            var n = runtime.AddValueImport<int>();
+
+            trueValue.Value = true;
+
+            oneInt.Value = 1;
+            oneFloat.Value = 1;
+
+            writeOne.Value.Source = oneFloat;
+            writeOne.Variable.Target = storage;
+
+            writeMul.Value.Source = mul;
+            writeMul.Variable.Target = storage;
+
+            mul.A.Source = storage;
+
+            // this will put a cast in front
+            runtime.ConnectInput(mul, nameof(mul.B), range.Current, false);
+
+            range.Start.Source = n;
+            range.End.Source = oneInt;
+
+            range.LoopStart.Target = writeOne;
+            range.LoopIteration.Target = writeMul;
+
+            runtime.AddExport(storage);
+            runtime.AddImpulseImport(range);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            for(int i = 1; i < 20; i++)
+            {
+                runtime.SetValueImport(n, i, context);
+                runtime.ExecuteImpulseImport(0, context);
+                runtime.RunEvaluation(context);
+
+                var result = context.Values.Pop<float>();
+                var reference = Helper.Factorial(i);
+
+                Assert.AreEqual(reference, result, reference * 0.01f);
+            }
 
             runtime.EndStackFrame(context);
         }

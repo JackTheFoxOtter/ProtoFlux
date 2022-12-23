@@ -502,16 +502,8 @@ namespace Spaghett.Core.Tests
                 runtime.RunEvaluation(context);
                 runtime.EndStackFrame(context);
 
-                Assert.AreEqual(Factorial(i), context.Values.Pop<float>());
+                Assert.AreEqual(Helper.Factorial(i), context.Values.Pop<float>());
             }
-        }
-
-        float Factorial(float n)
-        {
-            if (n > 1f)
-                return n * Factorial(n - 1f);
-            else
-                return 1f;
         }
     }
 }
