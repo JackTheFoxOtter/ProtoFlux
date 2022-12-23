@@ -187,5 +187,76 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(inputByte.Value + inputInt.Value, context.Values.Pop<int>());
         }
+
+        [TestMethod]
+        public void TestMultiGeneric()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var node = runtime.AddNode<ValueConditional<byte>>();
+
+            var connections = NodeConnections.GetFromNode(node);
+
+            var context = new NodeOverloadContext(group, runtime);
+
+            connections.SetInput(nameof(node.OnTrue), typeof(float), runtime);
+            connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
+
+            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.AreEqual(typeof(ValueConditional<float>), context.GetOverloadedType(node));
+
+
+            context = new NodeOverloadContext(group, runtime);
+
+            connections.SetInput(nameof(node.OnTrue), typeof(ushort), runtime);
+            connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
+
+            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.AreEqual(typeof(ValueConditional<int>), context.GetOverloadedType(node));
+
+
+            context = new NodeOverloadContext(group, runtime);
+
+            connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
+            connections.SetInput(nameof(node.OnFalse), typeof(sbyte), runtime);
+
+            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.AreEqual(typeof(ValueConditional<short>), context.GetOverloadedType(node));
+
+
+            context = new NodeOverloadContext(group, runtime);
+
+            connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
+            connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
+
+            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.AreEqual(typeof(ValueConditional<int>), context.GetOverloadedType(node));
+
+
+            context = new NodeOverloadContext(group, runtime);
+
+            connections.SetInput(nameof(node.OnTrue), typeof(ulong), runtime);
+            connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
+
+            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.AreEqual(typeof(ValueConditional<float>), context.GetOverloadedType(node));
+
+
+            context = new NodeOverloadContext(group, runtime);
+
+            connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
+            connections.SetInput(nameof(node.OnFalse), typeof(bool), runtime);
+
+            Assert.IsFalse(context.TryOverload(node, connections));
+
+
+            context = new NodeOverloadContext(group, runtime);
+
+            connections.SetInput(nameof(node.OnTrue), typeof(bool), runtime);
+            connections.SetInput(nameof(node.OnFalse), typeof(string), runtime);
+
+            Assert.IsFalse(context.TryOverload(node, connections));
+        }
     }
 }

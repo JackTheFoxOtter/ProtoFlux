@@ -180,6 +180,14 @@ namespace Spaghett.Core
             return connections;
         }
 
+        public Type GetOverloadedType(INode node)
+        {
+            if (overloads.TryGetValue(node, out var type))
+                return type;
+
+            return null;
+        }
+
         Type GetOverloadedType(IOutput source)
         {
             if (overloads.TryGetValue(source.OwnerNode, out var overload))
