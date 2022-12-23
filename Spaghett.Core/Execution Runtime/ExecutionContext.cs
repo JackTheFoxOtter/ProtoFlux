@@ -290,19 +290,19 @@ namespace Spaghett.Runtimes.Execution
         }
 
         // Evaluation
-        public static T Evaluate<T>(this ValueInput<T> input, ExecutionContext context)
+        public static T Evaluate<T>(this ValueInput<T> input, ExecutionContext context, T defaultValue = default)
             where T : unmanaged
         {
             if (input.Source == null)
-                return default;
+                return defaultValue;
 
             return context.CurrentRuntime.EvaluateValue<T>(input.Source, context);
         }
 
-        public static T Evaluate<T>(this ObjectInput<T> input, ExecutionContext context)
+        public static T Evaluate<T>(this ObjectInput<T> input, ExecutionContext context, T defaultValue = default)
         {
             if (input.Source == null)
-                return default;
+                return defaultValue;
 
             return context.CurrentRuntime.EvaluateObject<T>(input.Source, context);
         }

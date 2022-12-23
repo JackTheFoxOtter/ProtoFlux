@@ -123,7 +123,6 @@ namespace Weavers
                     if (!method.HasBody)
                         continue;
 
-
                     var il = method.Body.GetILProcessor();
 
                     // start from instruction 2, because it will always need at least 2 instructions prior
@@ -131,81 +130,166 @@ namespace Weavers
                     {
                         var op = il.Body.Instructions[i];
 
-                        if (op.OpCode == OpCodes.Call && op.Operand is GenericInstanceMethod targetMethod
-                            && IsIndexReplacementMethod(targetMethod))
+                        if (op.OpCode == OpCodes.Call && op.Operand is GenericInstanceMethod targetMethod)
                         {
-                            var op2 = il.Body.Instructions[i - 2];
-
-                            // Single field
-                            if (op2.OpCode == OpCodes.Ldfld)
+                            if (IsIndexReplacementMethod(targetMethod))
                             {
-                                // Patch the ReadValue call
-                                var field = (FieldReference)op2.Operand;
+                                var op2 = il.Body.Instructions[i - 2];
 
-                                var data = elementTypes.First(d => d.field.Name == field.Name);
-
-                                // Replace the argument with the actual index
-                                il.Replace(i - 2, Instruction.Create(OpCodes.Ldc_I4, data.index));
-
-                                var extensions = targetMethod.DeclaringType.Resolve();
-                                var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
-                                    m.Parameters.Count > 0 && m.Parameters[0].ParameterType.Name.Contains("Int")));
-
-                                var generic = new GenericInstanceMethod(replacementMethod);
-                                generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
-
-                                op.Operand = generic;
-
-                                // remove loading of "this" that's needed for loading the field
-                                RemoveInstructionAndUpdateJumps(il, i - 3);
-
-                                // don't forget to adjust the index appropriatelly, since all the instructions have shifted
-                                i--;
-                            }
-                            else if(IsInputList(targetMethod))
-                            {
-                                var op3 = il.Body.Instructions[i - 3];
-
-                                var field = (FieldReference)op3.Operand;
-                                var data = elementTypes.First(d => d.field.Name == field.Name);
-
-                                // Insert instructions to compute the total offset
-                                il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldc_I4, singleInputCount));
-
-                                for (int n = 0; n < elementTypes.Count; n++)
+                                // Single field
+                                if (op2.OpCode == OpCodes.Ldfld)
                                 {
-                                    var elementData = elementTypes[n];
+                                    // Patch the ReadValue call
+                                    var field = (FieldReference)op2.Operand;
 
-                                    if(elementData.type == ElementType.InputList)
+                                    var data = elementTypes.First(d => d.field.Name == field.Name);
+
+                                    // Replace the argument with the actual index
+                                    il.Replace(i - 2, Instruction.Create(OpCodes.Ldc_I4, data.index));
+
+                                    var extensions = targetMethod.DeclaringType.Resolve();
+                                    var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
+                                        m.Parameters.Count > 0 && m.Parameters[0].ParameterType.Name.Contains("Int")));
+
+                                    var generic = new GenericInstanceMethod(replacementMethod);
+                                    generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
+
+                                    op.Operand = generic;
+
+                                    // remove loading of "this" that's needed for loading the field
+                                    RemoveInstructionAndUpdateJumps(il, i - 3);
+
+                                    // don't forget to adjust the index appropriatelly, since all the instructions have shifted
+                                    i--;
+                                }
+                                else if (IsInputList(targetMethod))
+                                {
+                                    var op3 = il.Body.Instructions[i - 3];
+
+                                    var field = (FieldReference)op3.Operand;
+                                    var data = elementTypes.First(d => d.field.Name == field.Name);
+
+                                    // Insert instructions to compute the total offset
+                                    il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldc_I4, singleInputCount));
+
+                                    for (int n = 0; n < elementTypes.Count; n++)
                                     {
-                                        if (elementData.field.Name == field.Name)
-                                            break;
+                                        var elementData = elementTypes[n];
 
-                                        // Must add the number of elements dynamically
-                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldarg_0));
-                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldfld, elementData.field));
-                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Callvirt, 
-                                            ModuleDefinition.ImportReference(elementData.field.FieldType.Resolve().Methods.First(m => m.Name == "get_Count"))));
-                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Add));
+                                        if (elementData.type == ElementType.InputList)
+                                        {
+                                            if (elementData.field.Name == field.Name)
+                                                break;
+
+                                            // Must add the number of elements dynamically
+                                            il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldarg_0));
+                                            il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldfld, elementData.field));
+                                            il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Callvirt,
+                                                ModuleDefinition.ImportReference(elementData.field.FieldType.Resolve().Methods.First(m => m.Name == "get_Count"))));
+                                            il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Add));
+                                        }
                                     }
+
+                                    // remap the method to the one with offset
+                                    var extensions = targetMethod.DeclaringType.Resolve();
+
+                                    var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
+                                        m.Parameters.Count > targetMethod.Parameters.Count &&
+                                        TypesMatch(m.Parameters[0].ParameterType, targetMethod.Parameters[0].ParameterType)));
+
+                                    var generic = new GenericInstanceMethod(replacementMethod);
+                                    generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
+
+                                    op.Operand = generic;
+                                }
+                            }
+                            else if(IsDefaultValueReplacementMethod(targetMethod))
+                            {
+                                ElementData data = null;
+
+                                // find the field
+                                // TODO!!! Replace this with more robust method that actually tracks the stack?
+                                // There could be a number of dynamic things happening to determine which field to load
+                                // That might need handling in the future
+                                for(int n = i-1; n >= 0; n--)
+                                {
+                                    var _op = il.Body.Instructions[n];
+
+                                    if (_op.OpCode != OpCodes.Ldfld)
+                                        continue;
+
+                                    var field = (FieldReference)_op.Operand;
+                                    data = elementTypes.First(d => d.field.Name == field.Name);
+
+                                    if (data != null)
+                                        break;
                                 }
 
-                                // remap the method to the one with offset
-                                var extensions = targetMethod.DeclaringType.Resolve();
+                                if (data != null)
+                                {
+                                    var defaultValue = data.field.CustomAttributes.FirstOrDefault(a => a.AttributeType.Name.StartsWith("DefaultValue"));
 
-                                var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
-                                    m.Parameters.Count > targetMethod.Parameters.Count &&
-                                    TypesMatch(m.Parameters[0].ParameterType, targetMethod.Parameters[0].ParameterType)));
+                                    if(defaultValue != null)
+                                    {
+                                        var expectedType = targetMethod.GenericArguments[0];
 
-                                var generic = new GenericInstanceMethod(replacementMethod);
-                                generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
+                                        var arg = (CustomAttributeArgument)defaultValue.ConstructorArguments[0].Value;
 
-                                op.Operand = generic;
+                                        // Make sure it actually matches the parameter type
+                                        if (arg.Type.Name == expectedType.Name)
+                                        {
+                                            // Replace the load of the default value with the one fetched from the attribute
+                                            il.Body.Instructions[i - 1] = CreateValueInstruction(arg);
+                                        }
+                                        else
+                                        {
+                                            WriteWarning($"DefaultValue type mismatch on {method.Name} on {type.Name}. " +
+                                                $"Expected: {expectedType}. Attribute: {arg.Type}");
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+
+        Instruction CreateValueInstruction(CustomAttributeArgument arg)
+        {
+            if (arg.Value is sbyte sb)
+                return Instruction.Create(OpCodes.Ldc_I4, sb);
+
+            if (arg.Value is short s)
+                return Instruction.Create(OpCodes.Ldc_I4, s);
+
+            if (arg.Value is int i)
+                return Instruction.Create(OpCodes.Ldc_I4, i);
+
+            if (arg.Value is long l)
+                return Instruction.Create(OpCodes.Ldc_I8, l);
+
+
+            if (arg.Value is byte b)
+                return Instruction.Create(OpCodes.Ldc_I4, b);
+
+            if (arg.Value is ushort us)
+                return Instruction.Create(OpCodes.Ldc_I4, us);
+
+            if (arg.Value is uint ui)
+                return Instruction.Create(OpCodes.Ldc_I4, ui);
+
+            if (arg.Value is ulong ul)
+                return Instruction.Create(OpCodes.Ldc_I8, ul);
+
+
+            if (arg.Value is float f)
+                return Instruction.Create(OpCodes.Ldc_R4, f);
+
+            if (arg.Value is double d)
+                return Instruction.Create(OpCodes.Ldc_R8, d);
+
+            throw new NotImplementedException($"Missing support for argument of type {arg.Value?.GetType()}");
         }
 
         static void RemoveInstructionAndUpdateJumps(ILProcessor il, int index)
@@ -274,6 +358,23 @@ namespace Weavers
                 return true;
 
             if (method.Name.Contains("Collect"))
+                return true;
+
+            return false;
+        }
+
+        bool IsDefaultValueReplacementMethod(GenericInstanceMethod method)
+        {
+            if (method.Parameters.Count == 0)
+                return false;
+
+            var paramType = method.Parameters[0].ParameterType.Name;
+
+            if (!paramType.Contains("ValueInput") &&
+                 !paramType.Contains("ObjectInput"))
+                return false;
+
+            if (method.Name == "Evaluate")
                 return true;
 
             return false;
