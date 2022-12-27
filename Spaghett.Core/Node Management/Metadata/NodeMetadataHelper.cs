@@ -44,6 +44,16 @@ namespace Spaghett.Core
                     metadata.DynamicOutputs.Add(new OutputListMetadata(metadata.DynamicOutputCount, field));
                 else if (field.FieldType.IsGenericType)
                 {
+                    if (defaultValue == null)
+                    {
+                        // check default value field
+                        var prop = type.GetProperty(field.Name + "Default", BindingFlags.Static |
+                            BindingFlags.Public | BindingFlags.NonPublic);
+
+                        if (prop != null && prop.PropertyType == field.FieldType.GetGenericArguments()[0])
+                            defaultValue = prop.GetValue(null);
+                    }
+
                     var genericDefinition = field.FieldType.GetGenericTypeDefinition();
 
                     if (genericDefinition == typeof(ValueInput<>))
