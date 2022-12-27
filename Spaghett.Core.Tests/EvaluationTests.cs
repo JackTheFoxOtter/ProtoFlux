@@ -164,6 +164,40 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(TestDefaultStructNode.DEFAULT * TestDefaultStructNode.MULTIPLIER, implicitResult, "Implicit result (using default)");
         }
 
+        [TestMethod]
+        public void TestDefaultStructConditional()
+        {
+            TestStruct TEST_VALUE = new TestStruct(7, -3);
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var explicitValue = runtime.AddNode<ValueConstant<TestStruct>>();
+            var explicitNode = runtime.AddNode<TestDefaultConditionalStructNode>();
+            var implicitNode = runtime.AddNode<TestDefaultConditionalStructNode>();
+
+            explicitValue.Value = TEST_VALUE;
+
+            explicitNode.Value.Source = explicitValue;
+
+            runtime.AddExport(implicitNode);
+            runtime.AddExport(explicitNode);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<TestStruct>();
+            var implicitResult = context.Values.Pop<TestStruct>();
+
+            Assert.AreEqual(TEST_VALUE * TestDefaultConditionalStructNode.MULTIPLIER, explicitResult, "Explicit result (non-default)");
+            Assert.AreEqual(TestDefaultConditionalStructNode.DEFAULT * TestDefaultConditionalStructNode.MULTIPLIER, implicitResult, "Implicit result (using default)");
+        }
+
         void TestAddition(float a, float b,
             Action<ExecutionRuntime<ExecutionContext>> setupNodes,
             Action<ExecutionRuntime<ExecutionContext>, ExecutionContext> setupContext)

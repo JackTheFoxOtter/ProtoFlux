@@ -227,12 +227,12 @@ namespace Weavers
 
                                 if (data != null)
                                 {
+                                    var expectedType = targetMethod.GenericArguments[0];
+
                                     var defaultValue = data.field.CustomAttributes.FirstOrDefault(a => a.AttributeType.Name.StartsWith("DefaultValue"));
 
                                     if(defaultValue != null)
                                     {
-                                        var expectedType = targetMethod.GenericArguments[0];
-
                                         var arg = (CustomAttributeArgument)defaultValue.ConstructorArguments[0].Value;
 
                                         // Make sure it actually matches the parameter type
@@ -245,6 +245,32 @@ namespace Weavers
                                         {
                                             WriteWarning($"DefaultValue type mismatch on {method.Name} on {type.Name}. " +
                                                 $"Expected: {expectedType}. Attribute: {arg.Type}");
+                                        }
+                                    }
+                                    else
+                                    {
+                                        var referenceName = data.field.Name + "Default";
+
+                                        // check if there is default value property
+                                        var property = type.Properties.FirstOrDefault(p =>
+                                            p.Name == referenceName &&
+                                            p.PropertyType.Name == expectedType.Name &&
+                                            p.GetMethod != null &&
+                                            !p.HasThis);
+
+                                        if (property != null)
+                                        {
+                                            if (il.Body.Instructions[i - 2].OpCode == OpCodes.Initobj)
+                                            {
+                                                // this is initializing a default value, which are three instructions:
+                                                // ldloca
+                                                // initobj
+                                                // ldloc
+
+                                                il.Body.Instructions.RemoveAt((i--) -1);
+                                                il.Body.Instructions.RemoveAt((i--) -1);
+                                                il.Body.Instructions[i - 1] = Instruction.Create(OpCodes.Call, property.GetMethod);
+                                            }
                                         }
                                     }
                                 }

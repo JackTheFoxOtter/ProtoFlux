@@ -60,4 +60,22 @@ namespace Spaghett.Core.TestNodes
             return value * MULTIPLIER;
         }
     }
+
+    public class TestDefaultConditionalStructNode : ValueFunctionNode<ExecutionContext, TestStruct>
+    {
+        public const int MULTIPLIER = 3;
+        public static TestStruct DEFAULT => new TestStruct(1, 2);
+
+        [ConditionalInput]
+        public ValueInput<TestStruct> Value;
+
+        public static TestStruct ValueDefault => DEFAULT;
+
+        protected override TestStruct Compute(ExecutionContext context)
+        {
+            var value = Value.Evaluate(context);
+
+            return value * MULTIPLIER;
+        }
+    }
 }
