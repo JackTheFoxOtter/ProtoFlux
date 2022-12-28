@@ -30,5 +30,26 @@ namespace Spaghett.Core.Tests
 
             Assert.IsFalse(group.AreEvaluationConnectionsValid());
         }
+
+        [TestMethod]
+        public void ImpulseLoop()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var relay0 = runtime.AddNode<ImpulseRelay>();
+            var relay1 = runtime.AddNode<ImpulseRelay>();
+            var export = runtime.AddImpulseExport();
+            runtime.AddImpulseImport(relay0);
+
+            relay0.Next.Target = relay1;
+            relay1.Next.Target = export;
+
+            Assert.IsTrue(group.AreImpulseConnectionsValid());
+
+            relay1.Next.Target = relay0;
+
+            Assert.IsFalse(group.AreImpulseConnectionsValid());
+        }
     }
 }
