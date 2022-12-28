@@ -25,12 +25,16 @@ namespace Spaghett.Core
             importNode = new DataImportNode();
             importNode.AssignRuntime(this);
 
+            exportNode = new ImpulseExportNode();
+            exportNode.AssignRuntime(this);
+
             dataImports = new OutputList(importNode);
         }
 
         public abstract Type GetCompatibleNodeType(Type type);
 
         DataImportNode importNode;
+        ImpulseExportNode exportNode;
         List<IOutput> dataExports = new List<IOutput>();
         OutputList dataImports;
         List<IAction> impulseImports = new List<IAction>();
@@ -64,7 +68,7 @@ namespace Spaghett.Core
         public int ImpulseExportCount => impulseExports.Count;
         public ImpulseExport AddImpulseExport()
         {
-            var export = new ImpulseExport(this, impulseExports.Count);
+            var export = new ImpulseExport(exportNode, impulseExports.Count);
             impulseExports.Add(export);
             return export;
         }

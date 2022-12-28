@@ -165,6 +165,7 @@
     <Compile Include="Elements\Dynamic\ObjectOutputList.cs" />
     <Compile Include="Elements\Dynamic\ValueInputList.cs" />
     <Compile Include="INestedNode.cs" />
+    <Compile Include="Node Management\ImpulseExportNode.cs" />
     <Compile Include="Node Management\DataImportNode.cs" />
     <Compile Include="Node Management\Metadata\InputMetadataBase.cs" />
     <Compile Include="Node Management\Metadata\OutputMetadataBase.cs" />

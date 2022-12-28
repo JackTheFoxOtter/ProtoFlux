@@ -8,13 +8,12 @@ namespace Spaghett.Core
 {
     public class ImpulseExport : IAction
     {
-        public Node OwnerNode => null;
-        public NodeRuntime Runtime { get; private set; }
+        public Node OwnerNode { get; private set; }
         public int Index { get; private set; }
 
-        public ImpulseExport(NodeRuntime runtime, int index)
+        public ImpulseExport(ImpulseExportNode node, int index)
         {
-            this.Runtime = runtime;
+            this.OwnerNode = node;
             this.Index = index;
         }
     }
