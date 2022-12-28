@@ -31,4 +31,13 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         protected override T Compute(ExecutionContext context) => Input.ReadObject(context);
     }
+
+    [NodeOverload("Core.ImpulseRelay")]
+    public class ImpulseRelay : ActionFlowNode<ExecutionContext>
+    {
+        public override void Run(ExecutionContext context)
+        {
+            // Nothing to do, it just relays the flow
+        }
+    }
 }
