@@ -158,7 +158,7 @@ namespace Spaghett.Core
             return null;
         }
 
-        public NodeOverloadContext ConnectInput(INode node, string inputName, IOutput source, bool overload = true)
+        public ConnectionResult ConnectInput(INode node, string inputName, IOutput source, bool overload = true)
         {
             var metadata = node.Metadata;
             var inputData = metadata.GetInputByName(inputName);
@@ -166,7 +166,7 @@ namespace Spaghett.Core
             return ConnectInput(node, new ElementRef(inputData.Index), source, overload);
         }
 
-        public NodeOverloadContext ConnectListInput(INode node, string listName, int inputIndex, IOutput source, bool overload = true)
+        public ConnectionResult ConnectListInput(INode node, string listName, int inputIndex, IOutput source, bool overload = true)
         {
             var metadata = node.Metadata;
             var listData = metadata.GetInputListByName(listName);
@@ -174,7 +174,7 @@ namespace Spaghett.Core
             return ConnectInput(node, new ElementRef(listData.Index, inputIndex), source, overload);
         }
 
-        public NodeOverloadContext ConnectListInput(INode node, string listName, IOutput source, bool overload = true)
+        public ConnectionResult ConnectListInput(INode node, string listName, IOutput source, bool overload = true)
         {
             var metadata = node.Metadata;
             var listData = metadata.GetInputListByName(listName);
@@ -182,7 +182,7 @@ namespace Spaghett.Core
             return ConnectInput(node, new ElementRef(listData.Index, -1), source, overload);
         }
 
-        public NodeOverloadContext ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true)
+        public ConnectionResult ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true)
         {
             var metadata = node.Metadata;
 
@@ -210,7 +210,7 @@ namespace Spaghett.Core
             if (source.OutputType == inputType && CanTargetRuntime(this, inputCrossRuntime, source))
             {
                 node.SetInputSource(input, source);
-                return null;
+                return ConnectionResult.Success;
             }
 
             if (overload)
@@ -228,12 +228,14 @@ namespace Spaghett.Core
                 }
 
                 // Connect using name, since indexes could be different for the overload
-                if (input.IsDynamic)
-                    ConnectListInput(node, inputName, input.index, source, false);
-                else
-                    ConnectInput(node, inputName, source, false);
+                ConnectionResult result;
 
-                return overloadContext;
+                if (input.IsDynamic)
+                    result = ConnectListInput(node, inputName, input.index, source, false);
+                else
+                    result = ConnectInput(node, inputName, source, false);
+
+                return result.Combine(ConnectionResult.Overload(overloadContext));
             }
             else if(TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType))
             {
@@ -246,13 +248,15 @@ namespace Spaghett.Core
 
                     node.SetInputSource(input, (IOutput)castNode);
                     castNode.SetInputSource(0, source);
+
+                    return ConnectionResult.Cast((ICast)castNode);
                 }
             }
 
-            return null;
+            return ConnectionResult.Failed;
         }
 
-        public NodeOverloadContext SetReference(INode node, string referenceName, INode target, bool overload = true)
+        public ConnectionResult SetReference(INode node, string referenceName, INode target, bool overload = true)
         {
             var metadata = node.Metadata;
             var referenceData = metadata.GetReferenceByName(referenceName);
@@ -260,13 +264,13 @@ namespace Spaghett.Core
             return SetReference(node, referenceData.Index, target, overload);
         }
 
-        public NodeOverloadContext SetReference(INode node, int referenceIndex, INode target, bool overload = true)
+        public ConnectionResult SetReference(INode node, int referenceIndex, INode target, bool overload = true)
         {
             var metadata = node.Metadata;
             var referenceData = metadata.FixedReferences[referenceIndex];
 
             if (node.TrySetReferenceTarget(referenceIndex, target))
-                return null;
+                return ConnectionResult.Success;
 
             if(overload)
             {
@@ -281,12 +285,12 @@ namespace Spaghett.Core
                     node = overloadContext.GetSwappedNode(node);
                 }
 
-                SetReference(node, referenceData.Name, target, false);
+                var result = SetReference(node, referenceData.Name, target, false);
 
-                return overloadContext;
+                return result.Combine(ConnectionResult.Overload(overloadContext));
             }
 
-            return null;
+            return ConnectionResult.Failed;
         }
 
         public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null)

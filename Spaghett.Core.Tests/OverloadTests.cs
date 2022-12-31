@@ -3,6 +3,7 @@ using Spaghett.Runtimes.Execution;
 using Spaghett.Runtimes.Execution.Nodes;
 using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
+using NuGet.Frameworks;
 
 namespace Spaghett.Core.Tests
 {
@@ -24,15 +25,17 @@ namespace Spaghett.Core.Tests
             inputFloat.Value = 0.42f;
             inputInt.Value = 42;
 
-            var overload = runtime.ConnectInput(addInt, nameof(addInt.A), inputInt);
+            var result = runtime.ConnectInput(addInt, nameof(addInt.A), inputInt);
 
-            Assert.AreEqual(null, overload);
+            Assert.IsTrue(result.connected);
+            Assert.AreEqual(null, result.overload);
 
-            overload = runtime.ConnectInput(addInt, nameof(addInt.B), inputFloat);
+            result = runtime.ConnectInput(addInt, nameof(addInt.B), inputFloat);
 
-            Assert.AreNotEqual(null, overload);
+            Assert.IsTrue(result.connected);
+            Assert.AreNotEqual(null, result.overload);
 
-            var addFloat = overload.GetSwappedNode(addInt);
+            var addFloat = result.overload.GetSwappedNode(addInt);
 
             Assert.AreNotEqual(addInt, addFloat);
             Assert.AreEqual(typeof(TestAddNodeFloat), addFloat.GetType());
@@ -60,23 +63,23 @@ namespace Spaghett.Core.Tests
             var inputString = runtime.AddNode<ObjectConstant<string>>();
             var relay = runtime.AddNode<ValueRelay<byte>>();
 
-            var overload = runtime.ConnectInput(relay, nameof(relay.Input), inputFloat);
+            var overload = runtime.ConnectInput(relay, nameof(relay.Input), inputFloat).overload;
             Assert.AreNotEqual(null, overload);
             var overloadedRelay = overload.GetSwappedNode(relay);
             Assert.AreEqual(typeof(ValueRelay<float>), overloadedRelay.GetType());
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputListInt);
+            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputListInt).overload;
             Assert.AreNotEqual(null, overload);
             overloadedRelay = overload.GetSwappedNode(relay);
             Assert.AreEqual(typeof(ObjectRelay<List<int>>), overloadedRelay.GetType());
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputInt);
+            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputInt).overload;
             Assert.AreNotEqual(null, overload);
             overloadedRelay = overload.GetSwappedNode(relay);
             Assert.AreEqual(typeof(ValueRelay<int>), overloadedRelay.GetType());
 
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputString);
+            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputString).overload;
             Assert.AreNotEqual(null, overload);
             overloadedRelay = overload.GetSwappedNode(relay);
             Assert.AreEqual(typeof(ObjectRelay<string>), overloadedRelay.GetType());
@@ -99,11 +102,11 @@ namespace Spaghett.Core.Tests
             inputFloat.Value = 0.42f;
             inputInt.Value = 42;
 
-            var overload = runtime.ConnectInput(intRelay, nameof(intRelay.Input), inputInt);
+            var overload = runtime.ConnectInput(intRelay, nameof(intRelay.Input), inputInt).overload;
 
             Assert.AreEqual(null, overload);
 
-            overload = runtime.ConnectInput(intRelay, nameof(intRelay.Input), inputByte);
+            overload = runtime.ConnectInput(intRelay, nameof(intRelay.Input), inputByte).overload;
 
             Assert.AreNotEqual(null, overload);
 
@@ -111,7 +114,7 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(typeof(ValueRelay<byte>), byteRelay.GetType());
 
-            overload = runtime.ConnectInput(byteRelay, nameof(intRelay.Input), inputFloat);
+            overload = runtime.ConnectInput(byteRelay, nameof(intRelay.Input), inputFloat).overload;
 
             Assert.AreNotEqual(null, overload);
 
@@ -151,7 +154,7 @@ namespace Spaghett.Core.Tests
             intAdd.A.Source = intRelay;
             intAdd.B.Source = inputInt;
 
-            var overload = runtime.ConnectInput(intRelay, nameof(intRelay.Input), inputFloat);
+            var overload = runtime.ConnectInput(intRelay, nameof(intRelay.Input), inputFloat).overload;
 
             Assert.AreNotEqual(null, overload);
 
@@ -164,7 +167,7 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(typeof(ValueRelay<float>), floatRelay.GetType());
             Assert.AreEqual(typeof(TestAddNodeFloat), floatAdd.GetType());
 
-            overload = runtime.ConnectInput(floatRelay, nameof(intRelay.Input), inputByte);
+            overload = runtime.ConnectInput(floatRelay, nameof(intRelay.Input), inputByte).overload;
 
             Assert.AreNotEqual(null, overload);
 
@@ -290,7 +293,7 @@ namespace Spaghett.Core.Tests
             var input = runtime.AddNode<ValueConstant<float>>();
             input.Value = 1.1f;
 
-            var overload = runtime.ConnectInput(demultiplex, nameof(demultiplex.Value), input);
+            var overload = runtime.ConnectInput(demultiplex, nameof(demultiplex.Value), input).overload;
 
             Assert.AreNotEqual(null, overload);
             Assert.AreEqual(typeof(ValueMultiplex<float>), overload.GetSwappedNode(multiplex).GetType());
@@ -327,7 +330,7 @@ namespace Spaghett.Core.Tests
             runtime.AddExport(floatVar);
             runtime.AddExport(intVar);
 
-            var overload = runtime.SetReference(write, nameof(write.Variable), intVar);
+            var overload = runtime.SetReference(write, nameof(write.Variable), intVar).overload;
 
             Assert.AreEqual(null, overload);
 
@@ -338,7 +341,7 @@ namespace Spaghett.Core.Tests
             runtime.BeginStackFrame(context);
             runtime.ExecuteImpulseImport(0, context);
 
-            overload = runtime.SetReference(write, nameof(write.Variable), floatVar);
+            overload = runtime.SetReference(write, nameof(write.Variable), floatVar).overload;
 
             Assert.AreNotEqual(null, overload);
 

@@ -175,6 +175,7 @@
     <Compile Include="Node Querying\NodeQueryContext.cs" />
     <Compile Include="Node Validation\EvaluationValidator.cs" />
     <Compile Include="Node Validation\ImpulseValidator.cs" />
+    <Compile Include="Overload System\ConnectionResult.cs" />
     <Compile Include="Overload System\ICastNode.cs" />
     <Compile Include="Testing\TestChangeListener.cs" />
     <Compile Include="Testing\TestChangeSource.cs" />
