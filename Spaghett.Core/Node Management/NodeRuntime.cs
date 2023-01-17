@@ -116,6 +116,8 @@ namespace Spaghett.Core
     {
         List<N> nodes = new List<N>();
 
+        public static bool IsCompatibleNodeType(Type type) => typeof(N).IsAssignableFrom(type);
+
         public override int NodeCount => nodes.Count;
         public IEnumerable<N> Nodes => nodes;
         public N GetNode(int index) => nodes[index];
@@ -152,7 +154,7 @@ namespace Spaghett.Core
 
         public override Type GetCompatibleNodeType(Type type)
         {
-            if (typeof(N).IsAssignableFrom(type))
+            if (IsCompatibleNodeType(type))
                 return type;
 
             return null;
