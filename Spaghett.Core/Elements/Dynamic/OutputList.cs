@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public interface IListOutput
+    public interface IListOutput : IOutput
     {
         int Index { get; }
         IOutputList List { get; }
