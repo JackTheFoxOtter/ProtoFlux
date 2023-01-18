@@ -124,13 +124,22 @@ namespace Spaghett.Core
 
         public override INode GetNodeGeneric(int index) => nodes[index];
 
+        public void AddNode(N node)
+        {
+            if (node.Runtime != null)
+                throw new InvalidOperationException("Node already belongs to a runtime and cannot be added");
+
+            node.AssignRuntime(this);
+
+            nodes.Add(node);
+        }
+
         public T AddNode<T>()
             where T : N, new()
         {
             var node = new T();
-            node.AssignRuntime(this);
 
-            nodes.Add(node);
+            AddNode(node);
 
             return node;
         }
