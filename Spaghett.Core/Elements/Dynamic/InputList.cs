@@ -48,7 +48,7 @@ namespace Spaghett.Core
             return input;
         }
 
-        public void RemoveInput(int index) => _inputs.RemoveAt(index);
+        public void RemoveInput() => _inputs.RemoveAt(_inputs.Count - 1);
         public void Clear() => _inputs.Clear();
 
         public IOutput GetInputSource(int index) => _inputs[index].GenericSource;

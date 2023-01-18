@@ -13,6 +13,7 @@ namespace Spaghett.Core
         IOutput GetInputSource(int index);
         void AddInput(IOutput source);
         void SetInputSource(int index, IOutput source);
+        void RemoveInput();
         void Clear();
         Type GetInputType(int index);
         DataClass GetDataClass(int index);
