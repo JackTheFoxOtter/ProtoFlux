@@ -67,6 +67,58 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void TestExplicitEvaluation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var import = runtime.AddValueImport<int>();
+            var relay0 = runtime.AddNode<ValueRelay<int>>();
+            var add0 = runtime.AddNode<TestAddNodeInt>();
+            var add1 = runtime.AddNode<TestAddNodeInt>();
+            var relay1 = runtime.AddNode<ValueRelay<int>>();
+
+            var evalPoint0 = runtime.AddNode<ValueEvaluationPoint<int>>();
+            var evalPoint1 = runtime.AddNode<ValueEvaluationPoint<int>>();
+            var evalPoint2 = runtime.AddNode<ValueEvaluationPoint<int>>();
+
+            evalPoint0.Input.Source = add0;
+            evalPoint1.Input.Source = add1;
+            evalPoint2.Input.Source = relay0;
+
+            relay0.Input.Source = import;
+            add0.A.Source = relay0;
+            add0.B.Source = relay0;
+            add1.A.Source = add0;
+            add1.B.Source = relay0;
+            relay1.Input.Source = add1;
+
+            runtime.AddExport(add0);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.SetValueImport<int>(import, 1, context);
+            runtime.RunEvaluation(context);
+
+            int result;
+
+            result = context.Values.Pop<int>();
+            Assert.AreEqual(2, result, "Implicit evaluation");
+
+            result = runtime.EvaluateValue<int>(add0, context);
+            Assert.AreEqual(2, result, "Explicit evaluation - first add");
+
+            result = runtime.EvaluateValue<int>(add1, context);
+            Assert.AreEqual(3, result, "Explicit evaluation - second add");
+
+            result = runtime.EvaluateValue<int>(relay0, context);
+            Assert.AreEqual(1, result, "Explicit evaluation - relay");
+        }
+
+        [TestMethod]
         public void TestAdditionDefaultA()
         {
             TestAddition(TestAddNodeFloat.DEFAULT_A_VALUE, B_VALUE, runtime =>
