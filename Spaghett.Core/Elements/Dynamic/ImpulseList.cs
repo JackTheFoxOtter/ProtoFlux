@@ -25,7 +25,7 @@ namespace Spaghett.Core
             return impulse;
         }
 
-        public void RemoveImpulse(int index) => impulses.RemoveAt(index);
+        public void RemoveImpulse() => impulses.RemoveAt(impulses.Count - 1);
         public void Clear() => impulses.Clear();
 
         public IImpulse GetImpulse(int index) => impulses[index];
