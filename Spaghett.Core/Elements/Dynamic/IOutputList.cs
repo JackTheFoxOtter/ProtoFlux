@@ -14,6 +14,7 @@ namespace Spaghett.Core
         Type GetOutputType(int index);
         DataClass GetOutputClass(int index);
         IListOutput AddOutput();
+        void RemoveOutput();
         void Clear();
     }
 }

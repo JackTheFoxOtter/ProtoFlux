@@ -31,6 +31,8 @@ namespace Spaghett.Core
 
         IListOutput IOutputList.AddOutput() => AddOutput();
 
+        public void RemoveOutput() => _outputs.RemoveAt(_outputs.Count - 1);
+
         public ValueOutputList(Node owner)
         {
             Owner = owner;

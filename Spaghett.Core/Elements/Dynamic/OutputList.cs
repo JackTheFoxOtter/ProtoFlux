@@ -28,7 +28,7 @@ namespace Spaghett.Core
     public class ListObjectOutput<T> : ObjectOutput<T>, IListOutput
     {
         public IOutputList List { get; private set; }
-        public int Index { get; private set; }
+        public int Index { get; internal set; }
 
         public ListObjectOutput(int index, IOutputList list) : base(list.Owner)
         {
@@ -79,7 +79,7 @@ namespace Spaghett.Core
         public ListValueOutput<T> GetValueOutput<T>(int index) where T : unmanaged => (ListValueOutput<T>)_outputs[index];
         public ListObjectOutput<T> GetObjectOutput<T>(int index) => (ListObjectOutput<T>)_outputs[index];
 
-        public void RemoveOutput(int index) => _outputs.RemoveAt(index);
+        public void RemoveOutput() => _outputs.RemoveAt(_outputs.Count - 1);
 
         public void Clear() => _outputs.Clear();
 
