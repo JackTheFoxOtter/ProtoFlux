@@ -336,7 +336,7 @@ namespace Spaghett.Runtimes.Execution
 
         internal void Evaluate(C context)
         {
-            if (IsLocal)
+            if (IsLocal && !isRoot)
             {
                 // already been evaluated, result is stored, so nothing more to do
                 if (Runtime.IsEvaluated(rootNodes.First(), context))
