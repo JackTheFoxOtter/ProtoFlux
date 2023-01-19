@@ -12,6 +12,8 @@ namespace Spaghett.Core
         public IEnumerable<NodeRuntime> Runtimes => runtimes;
         public NodeRuntime GetRuntime(int index) => runtimes[index];
 
+        public int TotalNodeCount => runtimes.Sum(r => r.NodeCount);
+
         public NodeGroup(string name)
         {
             Name = name;
