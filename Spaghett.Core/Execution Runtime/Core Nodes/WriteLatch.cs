@@ -21,8 +21,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Impulse OnReset;
         public Impulse OnFail;
 
-        public Spaghett.Core.Action Set;
-        public Spaghett.Core.Action Reset;
+        public readonly Spaghett.Core.Action Set;
+        public readonly Spaghett.Core.Action Reset;
 
         public void DoSet(C context)
         {
@@ -60,8 +60,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Impulse OnReset;
         public Impulse OnFail;
 
-        public Spaghett.Core.Action Set;
-        public Spaghett.Core.Action Reset;
+        public readonly Spaghett.Core.Action Set;
+        public readonly Spaghett.Core.Action Reset;
 
         public void DoSet(C context)
         {
@@ -84,5 +84,16 @@ namespace Spaghett.Runtimes.Execution.Nodes
                 context.ContinueWith(OnReset);
             }
         }
+    }
+
+    public class ValueWriteLatch<T> : ValueWriteLatch<ExecutionContext, T>
+    where T : unmanaged
+    {
+
+    }
+
+    public class ObjectWriteLatch<T> : ObjectWriteLatch<ExecutionContext, T>
+    {
+
     }
 }
