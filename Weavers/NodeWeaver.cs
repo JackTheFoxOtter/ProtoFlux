@@ -267,8 +267,8 @@ namespace Weavers
                                                 // initobj
                                                 // ldloc
 
-                                                il.Body.Instructions.RemoveAt((i--) -1);
-                                                il.Body.Instructions.RemoveAt((i--) -1);
+                                                RemoveInstructionAndUpdateJumps(il, (i--) - 1);
+                                                RemoveInstructionAndUpdateJumps(il, (i--) - 1);
                                                 il.Body.Instructions[i - 1] = Instruction.Create(OpCodes.Call, property.GetMethod);
                                             }
                                         }
@@ -374,7 +374,8 @@ namespace Weavers
                 !paramType.Contains("IInputList"))
                 return false;
 
-            if (method.Name.Contains("ReadValue"))
+            if (method.Name.Contains("ReadValue") ||
+                method.Name.Contains("ReadObject"))
                 return true;
 
             if (method.Name.Contains("GetInputBuffer"))
