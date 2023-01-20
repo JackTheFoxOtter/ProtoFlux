@@ -121,9 +121,11 @@
     <Compile Include="Execution Runtime\Core Nodes\LocalValue.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Multiplex.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\Conditional.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Operators\IsNull.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\NullCoalescing.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Relay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Write.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\WriteLatch.cs" />
     <Compile Include="Execution Runtime\EvaluationAction.cs" />
     <Compile Include="Execution Runtime\EvaluationAnalysisContext.cs" />
     <Compile Include="Execution Runtime\EvaluationBuildContext.cs" />

@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Spaghett.Core;
+
+namespace Spaghett.Runtimes.Execution.Nodes
+{
+    [NodeOverload("Core.IsNull")]
+    public class IsNull<T> : ObjectFunctionNode<ExecutionContext, bool>
+        where T : class
+    {
+        public ObjectInput<T> Instance;
+
+        protected override bool Compute(ExecutionContext context) => Instance.ReadObject(context) == null;
+    }
+
+    [NodeOverload("Core.NotNull")]
+    public class NotNull<T> : ObjectFunctionNode<ExecutionContext, bool>
+        where T : class
+    {
+        public ObjectInput<T> Instance;
+
+        protected override bool Compute(ExecutionContext context) => Instance.ReadObject(context) != null;
+    }
+}
