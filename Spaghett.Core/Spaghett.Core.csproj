@@ -120,6 +120,9 @@
     <Compile Include="Execution Runtime\Core Nodes\Flow\While.cs" />
     <Compile Include="Execution Runtime\Core Nodes\LocalValue.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Multiplex.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Nullable\PackNullable.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Nullable\UnmanagedNullable.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Nullable\UnpackNullable.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\Conditional.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\IsNull.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\NullCoalescing.cs" />
@@ -246,7 +249,6 @@
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Execution Runtime\Core Nodes\Nullable\" />
     <Folder Include="State Machine Runtime\" />
     <Folder Include="Testing\" />
   </ItemGroup>
