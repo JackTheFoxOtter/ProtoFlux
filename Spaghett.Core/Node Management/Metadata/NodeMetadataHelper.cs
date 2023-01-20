@@ -83,14 +83,21 @@ namespace Spaghett.Core
             }
 
             // TODO!!! Can be both self-output and have additional outputs?
-            foreach (var i in type.GetInterfaces())
+            var interfaces = type.GetInterfaces();
+            foreach (var i in interfaces)
             {
                 if (i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IOutput<>))
                 {
                     var outputType = i.GenericTypeArguments[0];
 
-                    metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, type, i.GenericTypeArguments[0],
-                        outputType.IsValueType ? DataClass.Value : DataClass.Object));
+                    var dataClass = outputType.IsValueType ? DataClass.Value : DataClass.Object;
+
+                    if (interfaces.Any(ii => ii.IsGenericType && ii.GetGenericTypeDefinition() == typeof(IValueOutput<>)))
+                        dataClass = DataClass.Value;
+                    else if (interfaces.Any(ii => ii.IsGenericType && ii.GetGenericTypeDefinition() == typeof(IObjectOutput<>)))
+                        dataClass = DataClass.Object;
+
+                    metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, type, i.GenericTypeArguments[0], dataClass));
                 }
 
                 if (i == typeof(IAction))

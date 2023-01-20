@@ -17,4 +17,14 @@ namespace Spaghett.Core
     {
         
     }
+
+    public interface IObjectOutput<T> : IOutput<T>
+    {
+
+    }
+
+    public interface IValueOutput<T> : IOutput<T>
+        where T : unmanaged
+    { 
+    }
 }

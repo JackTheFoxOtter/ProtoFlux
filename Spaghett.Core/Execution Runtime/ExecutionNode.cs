@@ -253,7 +253,7 @@ namespace Spaghett.Runtimes.Execution
         }
     }
 
-    public abstract class ValueFunctionNode<C, T> : ExecutionNode<C>, IOutput<T>
+    public abstract class ValueFunctionNode<C, T> : ExecutionNode<C>, IValueOutput<T>
         where C : ExecutionContext
         where T : unmanaged
     {
@@ -300,7 +300,7 @@ namespace Spaghett.Runtimes.Execution
         protected abstract T Compute(C context);
     }
 
-    public abstract class ObjectFunctionNode<C, T> : ExecutionNode<C>, IOutput<T>
+    public abstract class ObjectFunctionNode<C, T> : ExecutionNode<C>, IObjectOutput<T>
         where C : ExecutionContext
     {
         public Node OwnerNode => this;
