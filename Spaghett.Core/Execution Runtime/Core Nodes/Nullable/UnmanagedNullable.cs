@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Spaghett.Core
 {
     public readonly struct UnmanagedNullable<T>
-    where T : unmanaged
+        where T : unmanaged
     {
         readonly T _value;
         readonly bool _hasValue;

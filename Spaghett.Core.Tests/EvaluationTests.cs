@@ -67,6 +67,57 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void TestNullable()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var import = runtime.AddValueImport<int>();
+            var pack = runtime.AddNode<PackNullable<int>>();
+            var unpack = runtime.AddNode<UnpackNullable<int>>();
+            var hasValue = runtime.AddNode<ValueConstant<bool>>();
+
+            hasValue.Value = true;
+
+            pack.Value.Source = import;
+            pack.HasValue.Source = hasValue;
+
+            unpack.Nullable.Source = pack;
+
+            runtime.AddExport(unpack.Value);
+            runtime.AddExport(unpack.HasValue);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.SetValueImport<int>(import, 42, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var resultHasValue = context.Values.Pop<bool>();
+            var resultValue = context.Values.Pop<int>();
+
+            Assert.IsTrue(resultHasValue);
+            Assert.AreEqual(resultValue, 42);
+
+            hasValue.Value = false;
+
+            runtime.BeginStackFrame(context);
+            runtime.SetValueImport<int>(import, 42, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            resultHasValue = context.Values.Pop<bool>();
+            resultValue = context.Values.Pop<int>();
+
+            Assert.IsFalse(resultHasValue);
+            Assert.AreEqual(resultValue, default(int));
+
+        }
+
+        [TestMethod]
         public void TestExplicitEvaluation()
         {
             var group = new NodeGroup("Group");
