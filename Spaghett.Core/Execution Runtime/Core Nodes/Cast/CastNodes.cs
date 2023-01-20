@@ -1,7 +1,7 @@
 ﻿
 using Spaghett.Core;
 
-namespace Spaghett.Runtimes.Execution.Nodes
+namespace Spaghett.Runtimes.Execution.Nodes.Casts
 {
 
 		[ValueCast(typeof(byte), typeof(byte))]

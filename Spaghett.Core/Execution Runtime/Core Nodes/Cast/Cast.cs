@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Spaghett.Core;
 
-namespace Spaghett.Runtimes.Execution.Nodes
+namespace Spaghett.Runtimes.Execution.Nodes.Casts
 {
     public abstract class ValueCast<I,O> : ValueFunctionNode<ExecutionContext, O>, ICast
         where I : unmanaged
