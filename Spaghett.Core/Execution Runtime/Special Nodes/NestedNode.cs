@@ -291,7 +291,7 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, , HashSet<NodeRuntime> walkedRuntimes)
+        internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)
             where T : INode
         {
             EnterTargetFrame(context);
