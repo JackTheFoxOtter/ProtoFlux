@@ -616,6 +616,8 @@ namespace Spaghett.Runtimes.Execution
             if (walkedRuntimes.Count == 0)
                 walkedRuntimes.Add(this);
 
+            context.PinFrame();
+
             foreach (var node in GetNodesOfType<T>(cache))
                 action(node, context);
 
@@ -629,6 +631,8 @@ namespace Spaghett.Runtimes.Execution
 
                 walkedRuntimes.Remove(nested.TargetRuntime);
             }
+
+            context.UnpinFrame();
         }
 
         #endregion
