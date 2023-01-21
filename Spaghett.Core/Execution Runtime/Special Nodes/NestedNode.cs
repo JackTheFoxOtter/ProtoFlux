@@ -89,7 +89,7 @@ namespace Spaghett.Runtimes.Execution
 
             public override void EvaluateInput(ExecutionRuntime<C> group, C context)
             {
-                if(input.Source == null)
+                if (input.Source == null)
                     context.Objects.Push<T>((default(T)));
                 else
                     group.EvaluateObjectToStack<T>(input.Source, context);
@@ -283,12 +283,22 @@ namespace Spaghett.Runtimes.Execution
 
             ExitTargetFrame(context);
 
-            if(context.ImpulseExport >= 0)
+            if (context.ImpulseExport >= 0)
             {
                 context.Continuation = Impulses.GetImpulse(context.ImpulseExport).Target;
 
                 context.ImpulseExport = -1;
             }
+        }
+
+        internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache)
+            where T : INode
+        {
+            EnterTargetFrame(context);
+
+            Target.DoOnEachNode<T>(action, context, cache);
+
+            ExitTargetFrame(context);
         }
 
         void OnImpulseExport(ExecutionContext context, int index)

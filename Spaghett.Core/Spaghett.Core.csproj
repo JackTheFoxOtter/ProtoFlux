@@ -137,6 +137,7 @@
     <Compile Include="Execution Runtime\Elements\ObjectStore.cs" />
     <Compile Include="Execution Runtime\Elements\ValueStore.cs" />
     <Compile Include="Execution Runtime\Metadata\StoreExecutionMetadata.cs" />
+    <Compile Include="Execution Runtime\Querying\ExecutionNodeOperation.cs" />
     <Compile Include="Execution Runtime\Runtime\EvaluationAction.cs" />
     <Compile Include="Execution Runtime\Runtime\Building\EvaluationAnalysisContext.cs" />
     <Compile Include="Execution Runtime\Runtime\Building\EvaluationBuildContext.cs" />

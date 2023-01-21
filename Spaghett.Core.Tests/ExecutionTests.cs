@@ -414,5 +414,33 @@ namespace Spaghett.Core.Tests
             for(int i = 0; i < 4*4; i++)
                 Assert.AreEqual(i % 4, sequence[i]);
         }
+
+        [TestMethod]
+        public void SimpleExecutionOperation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var store = runtime.AddNode<StoredValue<int>>();
+            var write = runtime.AddNode<ValueWrite<int>>();
+            var operationNode = runtime.AddNode<TestExecutionOperationNode>();
+
+            write.Variable.Target = store;
+            write.Value.Source = operationNode.Value;
+            operationNode.Pulse.Target = write;
+
+            runtime.AddExport(store);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.DoOnEachNode<ITestExecutionOperation>((node, context) => node.Run(context, 42), context, true);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(42, context.Values.Pop<int>());
+        }
     }
 }

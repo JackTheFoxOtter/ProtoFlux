@@ -603,5 +603,34 @@ namespace Spaghett.Runtimes.Execution
         {
             context.InvokeImpulseExport(index);
         }
+
+        #region RUNNING EVENTS
+
+        public void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes = null)
+            where T : INode
+        {
+            if (walkedRuntimes == null)
+                walkedRuntimes = new HashSet<NodeRuntime>();
+
+            // It's the root runtime
+            if (walkedRuntimes.Count == 0)
+                walkedRuntimes.Add(this);
+
+            foreach (var node in GetNodesOfType<T>(cache))
+                action(node, context);
+
+            // Run the same action on each nested node
+            foreach (var nested in GetNestedNodes(cache))
+            {
+                if (!walkedRuntimes.Add(nested.TargetRuntime))
+                    continue;
+
+                ((NestedNode<C>)nested).DoOnEachNode(action, context, cache);
+
+                walkedRuntimes.Remove(nested.TargetRuntime);
+            }
+        }
+
+        #endregion
     }
 }
