@@ -431,61 +431,50 @@ namespace Spaghett.Core
             }
         }
 
-        internal override int ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache)
+        public IEnumerable<INestedNode> GetNestedNodes(bool cache)
         {
-            var searchType = typeof(T);
-
-            IEnumerable<T> typedNodes;
-            IEnumerable<INestedNode> nestedNodes;
-
             if (cache)
             {
-                if (cachedNodeTypes.TryGetValue(searchType, out var list))
-                {
-                    typedNodes = (IEnumerable<T>)list;
-                    nestedNodes = cachedNestedNodes;
-                }
-                else
-                {
-                    List<INestedNode> nestedList = null;
+                if (cachedNestedNodes == null)
+                    cachedNestedNodes = Nodes.OfType<INestedNode>().ToList();
 
-                    if(cachedNestedNodes == null)
-                        nestedList = new List<INestedNode>();
-
-                    var typedList = new List<T>();
-
-                    foreach (var node in Nodes)
-                    {
-                        if (node is T typedNode)
-                            typedList.Add(typedNode);
-                        else if (nestedList != null && node is INestedNode nestedNode)
-                            nestedList.Add(nestedNode);
-                    }
-
-                    if (nestedList != null)
-                        cachedNestedNodes = nestedList;
-
-                    cachedNodeTypes.TryAdd(searchType, typedList);
-
-                    typedNodes = typedList;
-                    nestedNodes = cachedNestedNodes;
-                }
+                return cachedNestedNodes;
             }
             else
-            {
-                typedNodes = Nodes.OfType<T>();
-                nestedNodes = Nodes.OfType<INestedNode>();
-            }
+                return Nodes.OfType<INestedNode>();
+        }
 
+        public IEnumerable<T> GetNodesOfType<T>(bool cache)
+            where T : INode
+        {
+            if (cache)
+            {
+                var type = typeof(T);
+
+                if (cachedNodeTypes.TryGetValue(type, out var list))
+                    return (IEnumerable<T>)list;
+
+                var typedList = Nodes.OfType<T>().ToList();
+
+                cachedNodeTypes.TryAdd(type, typedList);
+
+                return typedList;
+            }
+            else
+                return Nodes.OfType<T>();
+        }
+
+        internal override int ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache)
+        {
             int count = 0;
 
-            foreach (var node in typedNodes)
+            foreach (var node in GetNodesOfType<T>(cache))
             {
                 action(node, context);
                 count++;
             }
 
-            foreach(var nested in nestedNodes)
+            foreach(var nested in GetNestedNodes(cache))
             {
                 // try entering the nested node and enumerating there
                 if (context.TryEnterNestedNode(nested))

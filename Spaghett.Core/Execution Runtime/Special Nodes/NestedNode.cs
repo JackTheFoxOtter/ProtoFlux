@@ -249,7 +249,7 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        protected void DoActions(C context, int index)
+        protected void EnterTargetFrame(C context)
         {
             var selfRuntime = (ExecutionRuntime<C>)context.CurrentRuntime;
 
@@ -264,12 +264,24 @@ namespace Spaghett.Runtimes.Execution
                 _inputMappings[i].SetFromStack(i, Target, context);
 
             context.PushImpulseExportHandler(OnImpulseExport);
-            Target.ExecuteSequence(Target.GetImpulseImport(index), context);
+        }
+
+        protected void ExitTargetFrame(C context)
+        {
             context.PopImpulseExportHandler();
 
             Target.RunEvaluation(context);
 
             FinishNestedFrame(context);
+        }
+
+        protected void DoActions(C context, int index)
+        {
+            EnterTargetFrame(context);
+
+            Target.ExecuteSequence(Target.GetImpulseImport(index), context);
+
+            ExitTargetFrame(context);
 
             if(context.ImpulseExport >= 0)
             {
