@@ -48,6 +48,8 @@ namespace Spaghett.Core
 
             foreach (var runtime in runtimes)
                 runtime.ForeachNode<T>(action, context, cache);
+
+            context.End();
         }
 
         #endregion

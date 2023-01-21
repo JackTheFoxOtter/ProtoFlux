@@ -433,6 +433,8 @@ namespace Spaghett.Core
 
         internal override int ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache)
         {
+            context.RuntimeBegin(this);
+
             var searchType = typeof(T);
 
             IEnumerable<T> typedNodes;
@@ -494,6 +496,8 @@ namespace Spaghett.Core
                     context.ExitNestedNode(nested);
                 }
             }
+
+            context.RuntimeEnd(this);
 
             return count;
         }

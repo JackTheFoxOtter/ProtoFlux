@@ -13,6 +13,9 @@ namespace Spaghett.Core
 
         public int CurrentDepth => nodePath.Count;
 
+        public event Action<NodeRuntime> RuntimeEntered;
+        public event Action<NodeRuntime> RuntimeExited;
+
         public INestedNode GetNodePath(int index) => nodePath[index];
 
         public void Begin(NodeGroup group)
@@ -23,12 +26,20 @@ namespace Spaghett.Core
             enteredGroups.Add(group);
         }
 
+        public void RuntimeBegin(NodeRuntime runtime) => RuntimeEntered?.Invoke(runtime);
+        public void RuntimeEnd(NodeRuntime runtime) => RuntimeExited?.Invoke(runtime);
+
         public void End()
         {
             if (nodePath.Count > 0)
                 throw new InvalidOperationException("Cannot end context, node path is not empty");
 
             enteredGroups.Clear();
+        }
+
+        public void ClearEvents()
+        {
+            RuntimeEntered = null;
         }
 
         public bool TryEnterNestedNode(INestedNode node)
