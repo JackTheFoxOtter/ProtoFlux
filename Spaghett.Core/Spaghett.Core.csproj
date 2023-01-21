@@ -129,6 +129,7 @@
     <Compile Include="Execution Runtime\Core Nodes\Operators\IsNull.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\NullCoalescing.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Relay.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\StoredValue.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Unbox.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Write.cs" />
     <Compile Include="Execution Runtime\Core Nodes\WriteLatch.cs" />
