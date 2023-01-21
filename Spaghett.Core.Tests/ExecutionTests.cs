@@ -442,5 +442,61 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(42, context.Values.Pop<int>());
         }
+
+        [TestMethod]
+        public void NestedExecutionOperation()
+        {
+            var rootGroup = new NodeGroup("RootGroup");
+            var nestedGroup = new NodeGroup("NestedGroup");
+
+            var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var operationNode = nestedRuntime.AddNode<TestExecutionOperationNode>();
+            var add = nestedRuntime.AddNode<TestAddNodeInt>();
+
+            var impulseExport = nestedRuntime.AddImpulseExport();
+            var valueImport = nestedRuntime.AddValueImport<int>();
+            nestedRuntime.AddExport(add);
+
+            add.A.Source = valueImport;
+            add.B.Source = operationNode.Value;
+
+            operationNode.Pulse.Target = impulseExport;
+
+            var write = rootRuntime.AddNode<ValueWrite<int>>();
+            var local = rootRuntime.AddNode<LocalValue<int>>();
+            var constant = rootRuntime.AddNode<ValueConstant<int>>();
+            var nested = rootRuntime.AddNestedNode(nestedRuntime);
+
+            constant.Value = 10;
+
+            write.Variable.Target = local;
+            write.Value.Source = nested.Outputs.GetValueOutput<int>(0);
+
+            nested.Impulses.SetImpulseTarget(0, write);
+            nested.Inputs.SetInputSource(0, constant);
+
+            rootRuntime.AddExport(local);
+
+            rootRuntime.Rebuild();
+            nestedRuntime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            rootRuntime.BeginStackFrame(context);
+            rootRuntime.DoOnEachNode<ITestExecutionOperation>((node, context) => node.Run(context, 42), context, true);
+            rootRuntime.RunEvaluation(context);
+            rootRuntime.EndStackFrame(context);
+
+            Assert.AreEqual(42 + 10, context.Values.Pop<int>());
+
+            rootRuntime.BeginStackFrame(context);
+            rootRuntime.DoOnEachNode<ITestExecutionOperation>((node, context) => node.Run(context, -2), context, true);
+            rootRuntime.RunEvaluation(context);
+            rootRuntime.EndStackFrame(context);
+
+            Assert.AreEqual(42 - 2, context.Values.Pop<int>());
+        }
     }
 }
