@@ -14,11 +14,20 @@ namespace Spaghett.Runtimes.Execution
         void SetValue<T>(IOutput output, T value, ExecutionContext context) where T : unmanaged;
         void SetObject<T>(IOutput output, T value, ExecutionContext context);
         void Execute(IAction action, ExecutionContext context);
+
+        bool RequiresScopeData { get; }
+        int ValueStoreSize { get;  }
+        int ObjectStoreSize { get; }
     }
 
     public class ExecutionRuntime<C> : NodeRuntime<IExecutionNode<C>>, IExecutionRuntime
         where C : ExecutionContext
     {
+        public bool RequiresScopeData => _requiresScopeData;
+        public int ValueStoreSize => _valueStoresSize;
+        public int ObjectStoreSize => _objectStoresSize;
+
+
         // Evaluation sequences within this group
         EvaluationSequence<C> _exportsEvaluationSequence;
         Dictionary<IExecutionNode<C>, EvaluationSequence<C>> evaluationSequences = new Dictionary<IExecutionNode<C>, EvaluationSequence<C>>();
@@ -35,6 +44,11 @@ namespace Spaghett.Runtimes.Execution
 
         int _valueLocalsSize = 0;
         int _objectLocalsSize = 0;
+
+        bool _requiresScopeData;
+
+        int _valueStoresSize = 0;
+        int _objectStoresSize = 0;
 
         public override Type GetCompatibleNodeType(Type type)
         {
@@ -150,6 +164,11 @@ namespace Spaghett.Runtimes.Execution
             _valueLocalsSize = 0;
             _objectLocalsSize = 0;
 
+            _requiresScopeData = false;
+
+            _valueStoresSize = 0;
+            _objectStoresSize = 0;
+
             actionSequences.Clear();
 
             // build action sequences
@@ -161,7 +180,7 @@ namespace Spaghett.Runtimes.Execution
 
             var analysisContext = new EvaluationAnalysisContext<C>(this);
 
-            // map locals first
+            // map locals and stores first
             foreach (var node in Nodes)
             {
                 for (int i = 0; i < node.FixedLocalsCount; i++)
@@ -183,10 +202,34 @@ namespace Spaghett.Runtimes.Execution
                             throw new NotImplementedException("Unknown data class");
                     }
                 }
+
+                for(int i = 0; i < node.FixedStoresCount; i++)
+                {
+                    switch(node.GetStoreDataClass(i))
+                    {
+                        case DataClass.Value:
+                            var size = node.GetValueStoreSize(i);
+                            node.SetStoreOffset(i, _valueStoresSize);
+                            _valueStoresSize += size;
+                            break;
+
+                        case DataClass.Object:
+                            node.SetStoreOffset(i, _objectStoresSize);
+                            _objectStoresSize++;
+                            break;
+
+                        default:
+                            throw new NotImplementedException("Unknown data class");
+                    }
+                }
             }
 
             _localValueStackSize = _valueLocalsSize;
             _localObjectStackSize = _objectLocalsSize;
+
+            // If it has any stores, scope data is required
+            _requiresScopeData |= _valueStoresSize > 0;
+            _requiresScopeData |= _objectStoresSize > 0;
 
             // map imports
             for (int i = 0; i < DataImportsCount; i++)

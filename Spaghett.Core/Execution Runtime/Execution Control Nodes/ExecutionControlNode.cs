@@ -58,6 +58,12 @@ namespace Spaghett.Runtimes.Execution
 
         public bool ListensToChanges => throw new NotImplementedException();
 
+        public int FixedStoresCount => throw new NotImplementedException();
+
+        public int FixedValueStoresSize => throw new NotImplementedException();
+
+        public int FixedObjectStoresSize => throw new NotImplementedException();
+
         public abstract void Evaluate(C context);
 
         public IAction GetAction(int index)
@@ -291,6 +297,26 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public OutputChangeSource GetOutputChangeType(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public DataClass GetStoreDataClass(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Type GetStoreType(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public int GetValueStoreSize(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetStoreOffset(int index, int offset)
         {
             throw new NotImplementedException();
         }

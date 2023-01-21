@@ -101,6 +101,7 @@
     <Compile Include="DataClass.cs" />
     <Compile Include="DefaultValue.cs" />
     <Compile Include="Elements\Fixed\Reference.cs" />
+    <Compile Include="Execution Runtime\Context\ScopeData.cs" />
     <Compile Include="Execution Runtime\Core Interfaces\IVariable.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Box.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Cast\Cast.cs" />
@@ -131,6 +132,10 @@
     <Compile Include="Execution Runtime\Core Nodes\Unbox.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Write.cs" />
     <Compile Include="Execution Runtime\Core Nodes\WriteLatch.cs" />
+    <Compile Include="Execution Runtime\Elements\IStore.cs" />
+    <Compile Include="Execution Runtime\Elements\ObjectStore.cs" />
+    <Compile Include="Execution Runtime\Elements\ValueStore.cs" />
+    <Compile Include="Execution Runtime\Metadata\StoreExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Runtime\EvaluationAction.cs" />
     <Compile Include="Execution Runtime\Runtime\Building\EvaluationAnalysisContext.cs" />
     <Compile Include="Execution Runtime\Runtime\Building\EvaluationBuildContext.cs" />

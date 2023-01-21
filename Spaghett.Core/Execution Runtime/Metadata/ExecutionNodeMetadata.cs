@@ -12,17 +12,23 @@ namespace Spaghett.Runtimes.Execution
         public int FixedOutputCount => FixedOutputs.Count;
         public int FixedActionCount => FixedActions.Count;
         public int FixedLocalsCount => FixedLocals.Count;
+        public int FixedStoresCount => FixedStores.Count;
         public int DynamicActionCount => DynamicActions.Count;
+
         public int FixedValueStackSize { get; internal set; }
         public int FixedObjectStackSize { get; internal set; }
         public int FixedValueLocalsSize { get; internal set; }
         public int FixedObjectLocalsSize { get; internal set; }
+        public int FixedValueStoresSize { get; internal set; }
+        public int FixedObjectStoresSize { get; internal set; }
+
         public int[] DefaultFixedStackLayout { get; private set; }
 
         public List<InputExecutionMetadata> FixedInputs { get; private set; } = new List<InputExecutionMetadata>();
         public List<OutputExecutionMetadata> FixedOutputs { get; private set; } = new List<OutputExecutionMetadata>();
         public List<ActionExecutionMetadata> FixedActions { get; private set; } = new List<ActionExecutionMetadata>();
         public List<LocalExecutionMetadata> FixedLocals { get; private set; } = new List<LocalExecutionMetadata>();
+        public List<StoreExecutionMetadata> FixedStores { get; private set; } = new List<StoreExecutionMetadata>();
         public List<ActionListExecutionMetadata> DynamicActions { get; private set; } = new List<ActionListExecutionMetadata>();
 
         internal void GenerateDefaultStackLayout()

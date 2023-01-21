@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using Spaghett.Core;
@@ -12,10 +13,18 @@ namespace Spaghett.Runtimes.Execution
         public ValueStack Values { get; private set; }
         public ObjectStack Objects { get; private set; }
 
+        public byte[] ValuesStore { get; private set; }
+        public object[] ObjectsStore { get; private set; }
+
         public IAction Continuation { get; internal set; }
         public int ImpulseExport { get; internal set; } = -1;
 
         public int CurrentFramePins => _frames[_currentFrameIndex].pinCount;
+
+        public int CurrentValueStoreOffset => _frames[_currentFrameIndex].valueStoreOffset;
+        public int CurrentObjectStoreOffset => _frames[_currentFrameIndex].objectStoreOffset;
+
+        public ScopeData RootScope { get; private set; }
 
         public IExecutionRuntime CurrentRuntime
         {
@@ -28,15 +37,32 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        public ScopeData CurrentScope
+        {
+            get
+            {
+                if (_allocatedFrames == 0)
+                    return RootScope;
+
+                return _frames[_currentFrameIndex].scope;
+            }
+        }
+
         Stack<ExecutionImpulseExportHandler> _impulseExportHandlers = new Stack<ExecutionImpulseExportHandler>();
 
         struct StackFrame
         {
             public int valueBottom;
             public int objectBottom;
+
             public ushort pinCount;
             public ushort sourceFrame;
+
             public IExecutionRuntime runtime;
+            public ScopeData scope;
+
+            public int valueStoreOffset;
+            public int objectStoreOffset;
         }
 
         StackFrame[] _frames = new StackFrame[1024];
@@ -47,10 +73,18 @@ namespace Spaghett.Runtimes.Execution
         int _valueSize;
         int _objectSize;
 
+        int _allocatedValueStoreSize;
+        int _allocatedObjectStoreSize;
+
         public ExecutionContext()
         {
             Values = new ValueStack();
             Objects = new ObjectStack();
+
+            ValuesStore = new byte[1024 * 4]; // 4 kB? Just eyeballed this, will probably make this dynamically expandable later, but might need a limit
+            ObjectsStore = new object[1024];
+
+            RootScope = new ScopeData();
         }
 
         public void SetStackLayout(int[] layout, int valueSize, int objectSize)
@@ -100,6 +134,24 @@ namespace Spaghett.Runtimes.Execution
             return Objects.Read<T>(offset);
         }
 
+        public T ReadStoredValue<T>(int offset)
+            where T : unmanaged
+        {
+            ref var data = ref ValuesStore[CurrentValueStoreOffset + offset];
+
+            return Unsafe.ReadUnaligned<T>(ref data);
+        }
+
+        public void WriteStoredValue<T>(int offset, T value)
+        {
+            ref var data = ref ValuesStore[CurrentValueStoreOffset + offset];
+
+            Unsafe.WriteUnaligned<T>(ref data, value);
+        }
+
+        public T ReadStoredObject<T>(int offset) => (T)ObjectsStore[CurrentObjectStoreOffset + offset];
+        public void WriteStoredObject<T>(int offset, T value) => ObjectsStore[CurrentObjectStoreOffset + offset] = value;
+
         public void AllocateFrame(int valueSize, int objectSize, IExecutionRuntime runtime)
         {
             if(_allocatedFrames > 0)
@@ -124,6 +176,40 @@ namespace Spaghett.Runtimes.Execution
             newFrame.pinCount = 0;
             newFrame.sourceFrame = _currentFrameIndex;
             newFrame.runtime = runtime;
+
+            if (runtime.RequiresScopeData)
+            {
+                // must nest into the scope
+                var scope = CurrentScope.GetNestedScope(runtime);
+
+                if (scope == null)
+                {
+                    // hasn't been allocated yet, must allocate it!
+                    scope = CurrentScope.AllocateScope(runtime, _allocatedValueStoreSize, _allocatedObjectStoreSize);
+
+                    _allocatedValueStoreSize += runtime.ValueStoreSize;
+                    _allocatedObjectStoreSize += runtime.ObjectStoreSize;
+
+                    if (_allocatedValueStoreSize > ValuesStore.Length)
+                        throw new OverflowException("ValueStore overflow");
+
+                    if (_allocatedObjectStoreSize > ObjectsStore.Length)
+                        throw new OverflowException("ObjectStore overflow");
+                }
+
+                newFrame.scope = scope;
+                newFrame.valueStoreOffset = scope.ValuesStoresOffset;
+                newFrame.objectStoreOffset = scope.ObjectsStoreOffset;
+            }
+            else
+            {
+                newFrame.scope = CurrentScope; // just keep the current scope, it won't be accessed
+
+                // Since this frame will not access the stores, use the minimum value
+                // in case there's a bug, this will help catch invalid accessed, since a negative offset would be computed
+                newFrame.valueStoreOffset = int.MinValue;
+                newFrame.objectStoreOffset = int.MinValue;
+            }
 
             _currentFrameIndex = _allocatedFrames;
 

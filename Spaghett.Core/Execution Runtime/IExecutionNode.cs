@@ -10,11 +10,18 @@ namespace Spaghett.Runtimes.Execution
     public interface IExecutionNode : INode
     {
         bool CanBeEvaluated { get; }
+
         int FixedValueStackSize { get; }
         int FixedObjectStackSize { get; }
+
         int FixedLocalsCount { get; }
         int FixedValueLocalsSize { get; }
         int FixedObjectLocalsSize { get; }
+
+        int FixedStoresCount { get; }
+        int FixedValueStoresSize { get; }
+        int FixedObjectStoresSize { get; }
+
         int GetValueInputSize(int index);
         int GetInputStackOffset(int index);
         int[] GetDefaultStackLayout();
@@ -26,6 +33,12 @@ namespace Spaghett.Runtimes.Execution
         Type GetLocalType(int index);
         int GetValueLocalSize(int index);
         void SetLocalOffset(int index, int offset);
+
+
+        DataClass GetStoreDataClass(int index);
+        Type GetStoreType(int index);
+        int GetValueStoreSize(int index);
+        void SetStoreOffset(int index, int offset);
     }
 
     public interface IExecutionNode<in C> : IExecutionNode

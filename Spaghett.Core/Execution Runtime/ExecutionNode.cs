@@ -16,15 +16,24 @@ namespace Spaghett.Runtimes.Execution
         static ConcurrentDictionary<Type, ExecutionNodeMetadata> _metadataCache = new ConcurrentDictionary<Type, ExecutionNodeMetadata>();
         const BindingFlags ACTION_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         const BindingFlags LOCALS_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        const BindingFlags STORES_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
         public abstract void Evaluate(C context);
         public abstract bool CanBeEvaluated { get; }
 
+
         public virtual int FixedValueStackSize => ExecutionMetadata.FixedValueStackSize;
         public virtual int FixedObjectStackSize => ExecutionMetadata.FixedObjectStackSize;
+
         public virtual int FixedLocalsCount => ExecutionMetadata.FixedLocalsCount;
         public virtual int FixedValueLocalsSize => ExecutionMetadata.FixedValueLocalsSize;
         public virtual int FixedObjectLocalsSize => ExecutionMetadata.FixedObjectLocalsSize;
+
+        public virtual int FixedStoresCount => ExecutionMetadata.FixedStoresCount;
+        public virtual int FixedValueStoresSize => ExecutionMetadata.FixedValueStoresSize;
+        public virtual int FixedObjectStoresSize => ExecutionMetadata.FixedObjectStoresSize;
+
+
         public virtual int GetValueInputSize(int index)
         {
             var metadata = ExecutionMetadata;
@@ -103,6 +112,18 @@ namespace Spaghett.Runtimes.Execution
         {
             var field = ExecutionMetadata.FixedLocals[index].field;
             var offsetField = field.FieldType.GetField("offset", LOCALS_BIND_FLAGS);
+            var value = field.GetValue(this);
+            offsetField.SetValue(value, offset);
+            field.SetValue(this, value);
+        }
+
+        public virtual DataClass GetStoreDataClass(int index) => ExecutionMetadata.FixedStores[index].dataClass;
+        public virtual Type GetStoreType(int index) => ExecutionMetadata.FixedStores[index].type;
+        public virtual int GetValueStoreSize(int index) => ExecutionMetadata.FixedStores[index].valueSize;
+        public virtual void SetStoreOffset(int index, int offset)
+        {
+            var field = ExecutionMetadata.FixedStores[index].field;
+            var offsetField = field.FieldType.GetField("offset", STORES_BIND_FLAGS);
             var value = field.GetValue(this);
             offsetField.SetValue(value, offset);
             field.SetValue(this, value);
@@ -233,6 +254,10 @@ namespace Spaghett.Runtimes.Execution
                             metadata.FixedLocals.Add(new LocalExecutionMetadata(field, DataClass.Value));
                         else if (generic == typeof(ObjectLocal<>))
                             metadata.FixedLocals.Add(new LocalExecutionMetadata(field, DataClass.Object));
+                        else if (generic == typeof(ValueStore<>))
+                            metadata.FixedStores.Add(new StoreExecutionMetadata(field, DataClass.Value));
+                        else if (generic == typeof(ObjectStore<>))
+                            metadata.FixedStores.Add(new StoreExecutionMetadata(field, DataClass.Object));
                     }
                 }
 
@@ -242,6 +267,14 @@ namespace Spaghett.Runtimes.Execution
                         metadata.FixedValueLocalsSize += local.valueSize;
                     else
                         metadata.FixedObjectLocalsSize++;
+                }
+
+                foreach(var store in metadata.FixedStores)
+                {
+                    if (store.valueSize > 0)
+                        metadata.FixedValueStoresSize += store.valueSize;
+                    else
+                        metadata.FixedObjectStoresSize++;
                 }
 
                 metadata.GenerateDefaultStackLayout();
