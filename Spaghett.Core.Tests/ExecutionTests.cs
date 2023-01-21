@@ -444,6 +444,36 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void TestStackOverflow()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var store = runtime.AddNode<StoredValue<int>>();
+            var write = runtime.AddNode<ValueWrite<int>>();
+            var operationNode = runtime.AddNode<TestExecutionOperationNode>();
+
+            write.Variable.Target = store;
+            write.Value.Source = operationNode.Value;
+            operationNode.Pulse.Target = write;
+
+            runtime.AddExport(store);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            // Let's loop a number of times. If everything is perfectly matched, this will work properly, but if not
+            // the stack will end up overflowing due to accumulation of data
+            for (int i = 0; i < 1000000; i++)
+            {
+                runtime.BeginStackFrame(context);
+                runtime.DoOnEachNode<ITestExecutionOperation>((node, context) => node.Run(context, i), context, true);
+                runtime.EndStackFrame(context);
+            }
+        }
+
+        [TestMethod]
         public void NestedExecutionOperation()
         {
             var rootGroup = new NodeGroup("RootGroup");
