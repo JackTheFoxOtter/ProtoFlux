@@ -625,7 +625,7 @@ namespace Spaghett.Runtimes.Execution
                 if (!walkedRuntimes.Add(nested.TargetRuntime))
                     continue;
 
-                ((NestedNode<C>)nested).DoOnEachNode(action, context, cache);
+                ((NestedNode<C>)nested).DoOnEachNode(action, context, cache, walkedRuntimes);
 
                 walkedRuntimes.Remove(nested.TargetRuntime);
             }
