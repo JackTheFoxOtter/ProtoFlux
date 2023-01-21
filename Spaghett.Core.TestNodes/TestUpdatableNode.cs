@@ -14,10 +14,10 @@ namespace Spaghett.Core.TestNodes
 
     public class TestAssignableNode : ValueFunctionNode<ExecutionContext, int>, ITestAssignableNode
     {
-        int _value;
+        public int Value { get; private set; }
 
-        public void SetValue(int value) => _value = value;
+        public void SetValue(int value) => Value = value;
 
-        protected override int Compute(ExecutionContext context) => _value;
+        protected override int Compute(ExecutionContext context) => Value;
     }
 }

@@ -44,6 +44,8 @@ namespace Spaghett.Core
         public void ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache)
             where T : INode
         {
+            context.Begin(this);
+
             foreach (var runtime in runtimes)
                 runtime.ForeachNode<T>(action, context, cache);
         }
