@@ -234,6 +234,12 @@ namespace Spaghett.Runtimes.Execution
 
             if(_allocatedFrames > 0)
                 StepIntoFrame(frame.sourceFrame);
+            else
+            {
+                // We're back at the root, must reset
+                Values.Bottom = 0;
+                Objects.Bottom = 0;
+            }
         }
 
         public void PinFrame()
