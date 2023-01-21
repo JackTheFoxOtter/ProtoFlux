@@ -322,6 +322,18 @@ namespace Spaghett.Runtimes.Execution
 
             _impulseExportHandlers.Peek()(this, index);
         }
+
+        public void ClearStores()
+        {
+            RootScope = new ScopeData();
+
+            // Clear the arrays, so there's no garbage data
+            Array.Clear(ValuesStore, 0, _allocatedValueStoreSize);
+            Array.Clear(ObjectsStore, 0, _allocatedObjectStoreSize);
+
+            _allocatedValueStoreSize = 0;
+            _allocatedObjectStoreSize = 0;
+        }
     }
 
     public static class ExecutionContextExtensions
