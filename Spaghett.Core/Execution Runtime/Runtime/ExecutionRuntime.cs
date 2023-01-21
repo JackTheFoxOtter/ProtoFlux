@@ -576,7 +576,7 @@ namespace Spaghett.Runtimes.Execution
 
         internal void ClearLocals(C context)
         {
-            context.Values.Clear((_localValueStackSize + _evaluationFlagsSize) - _valueLocalsSize, _valueLocalsSize);
+            context.Values.Clear(0, _valueLocalsSize);
         }
 
         internal void ClearEvaluatedFlags(C context)
