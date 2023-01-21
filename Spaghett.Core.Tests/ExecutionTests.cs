@@ -496,7 +496,7 @@ namespace Spaghett.Core.Tests
             rootRuntime.RunEvaluation(context);
             rootRuntime.EndStackFrame(context);
 
-            Assert.AreEqual(42 - 2, context.Values.Pop<int>());
+            Assert.AreEqual(-2 + 10, context.Values.Pop<int>());
         }
     }
 }
