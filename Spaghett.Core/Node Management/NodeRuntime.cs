@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace Spaghett.Core
 {
@@ -119,7 +121,8 @@ namespace Spaghett.Core
     {
         List<N> nodes = new List<N>();
 
-        ConcurrentDictionary<Type, List<N>> cachedNodeTypes = new ConcurrentDictionary<Type, List<N>>();
+        ConcurrentDictionary<Type, IList> cachedNodeTypes = new ConcurrentDictionary<Type, IList>();
+        List<INestedNode> cachedNestedNodes;
 
         public static bool IsCompatibleNodeType(Type type) => typeof(N).IsAssignableFrom(type);
 
@@ -432,45 +435,63 @@ namespace Spaghett.Core
         {
             var searchType = typeof(T);
 
-            IEnumerable<N> nodes;
+            IEnumerable<T> typedNodes;
+            IEnumerable<INestedNode> nestedNodes;
 
             if (cache)
             {
                 if (cachedNodeTypes.TryGetValue(searchType, out var list))
-                    nodes = list;
+                {
+                    typedNodes = (IEnumerable<T>)list;
+                    nestedNodes = cachedNestedNodes;
+                }
                 else
                 {
-                    list = new List<N>();
+                    List<INestedNode> nestedList = null;
+
+                    if(cachedNestedNodes == null)
+                        nestedList = new List<INestedNode>();
+
+                    var typedList = new List<T>();
 
                     foreach (var node in Nodes)
-                        if (node is T || node is INestedNode)
-                            list.Add(node);
+                    {
+                        if (node is T typedNode)
+                            typedList.Add(typedNode);
+                        else if (nestedList != null && node is INestedNode nestedNode)
+                            nestedList.Add(nestedNode);
+                    }
 
-                    cachedNodeTypes.TryAdd(searchType, list);
+                    if (nestedList != null)
+                        cachedNestedNodes = nestedList;
 
-                    nodes = list;
+                    cachedNodeTypes.TryAdd(searchType, typedList);
+
+                    typedNodes = typedList;
+                    nestedNodes = cachedNestedNodes;
                 }
             }
             else
-                nodes = Nodes;
+            {
+                typedNodes = Nodes.OfType<T>();
+                nestedNodes = Nodes.OfType<INestedNode>();
+            }
 
             int count = 0;
 
-            foreach (var node in nodes)
+            foreach (var node in typedNodes)
             {
-                if (node is T typedNode)
+                action(node, context);
+                count++;
+            }
+
+            foreach(var nested in nestedNodes)
+            {
+                // try entering the nested node and enumerating there
+                if (context.TryEnterNestedNode(nested))
                 {
-                    action(typedNode, context);
-                    count++;
-                }
-                else if (node is INestedNode nested)
-                {
-                    // try entering the nested node and enumerating there
-                    if (context.TryEnterNestedNode(nested))
-                    {
-                        count += nested.TargetRuntime.ForeachNode<T>(action, context, cache);
-                        context.ExitNestedNode(nested);
-                    }
+                    count += nested.TargetRuntime.ForeachNode<T>(action, context, cache);
+                    context.ExitNestedNode(nested);
                 }
             }
 
