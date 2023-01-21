@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,6 +18,8 @@ namespace Spaghett.Core
         public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
         public abstract void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> nodeReplcements = null);
         public abstract void TranslateReferences(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
+
+        public abstract int ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache) where T : INode;
 
         internal void Init(NodeGroup group)
         {
@@ -116,6 +119,8 @@ namespace Spaghett.Core
     {
         List<N> nodes = new List<N>();
 
+        ConcurrentDictionary<Type, List<N>> cachedNodeTypes = new ConcurrentDictionary<Type, List<N>>();
+
         public static bool IsCompatibleNodeType(Type type) => typeof(N).IsAssignableFrom(type);
 
         public override int NodeCount => nodes.Count;
@@ -201,7 +206,7 @@ namespace Spaghett.Core
             string inputName;
             CrossRuntimeInputAttribute inputCrossRuntime;
 
-            if(input.IsDynamic)
+            if (input.IsDynamic)
             {
                 var data = metadata.DynamicInputs[input.listIndex];
 
@@ -248,7 +253,7 @@ namespace Spaghett.Core
 
                 return result.Combine(ConnectionResult.Overload(overloadContext));
             }
-            else if(TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType))
+            else if (TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType))
             {
                 // try to cast
                 var castNodeType = CastHelper.GetCastNode(source.OutputType, inputType, this);
@@ -283,14 +288,14 @@ namespace Spaghett.Core
             if (node.TrySetReferenceTarget(referenceIndex, target))
                 return ConnectionResult.Success;
 
-            if(overload)
+            if (overload)
             {
                 var connections = NodeConnections.GetFromNode(node);
                 connections.SetReference(referenceData.Name, target.GetType(), target.Runtime);
 
                 var overloadContext = new NodeOverloadContext(Group, this);
 
-                if(overloadContext.TryOverload(node, connections))
+                if (overloadContext.TryOverload(node, connections))
                 {
                     overloadContext.SwapNodes();
                     node = overloadContext.GetSwappedNode(node);
@@ -309,7 +314,7 @@ namespace Spaghett.Core
             var sourceMetadata = source.Metadata;
             var targetMetadata = target.Metadata;
 
-            for(int i = 0; i < sourceMetadata.FixedInputCount; i++)
+            for (int i = 0; i < sourceMetadata.FixedInputCount; i++)
             {
                 var inputSource = source.GetInputSource(i);
 
@@ -327,7 +332,7 @@ namespace Spaghett.Core
                 ConnectInput(target, new ElementRef(targetInput.Index), inputSource, false);
             }
 
-            for(int i = 0; i < sourceMetadata.DynamicInputCount; i++)
+            for (int i = 0; i < sourceMetadata.DynamicInputCount; i++)
             {
                 var sourceList = source.GetInputList(i);
                 var sourceListName = source.GetInputListName(i);
@@ -342,7 +347,7 @@ namespace Spaghett.Core
 
                 targetList.Clear();
 
-                for(int j = 0; j < sourceList.Count; j++)
+                for (int j = 0; j < sourceList.Count; j++)
                 {
                     var inputSource = sourceList.GetInputSource(j);
 
@@ -358,7 +363,7 @@ namespace Spaghett.Core
             var sourceMetadata = source.Metadata;
             var targetMetadata = target.Metadata;
 
-            for(int i = 0; i < source.FixedImpulseCount; i++)
+            for (int i = 0; i < source.FixedImpulseCount; i++)
             {
                 var impulseTarget = source.GetImpulseTarget(i);
 
@@ -376,7 +381,7 @@ namespace Spaghett.Core
                 target.SetImpulseTarget(targetImpulse.Index, impulseTarget);
             }
 
-            for(int i = 0; i < source.DynamicImpulseCount; i++)
+            for (int i = 0; i < source.DynamicImpulseCount; i++)
             {
                 var sourceList = source.GetImpulseList(i);
                 var sourceListName = source.GetImpulseListName(i);
@@ -391,7 +396,7 @@ namespace Spaghett.Core
 
                 targetList.Clear();
 
-                for(int j = 0; j < sourceList.Count; j++)
+                for (int j = 0; j < sourceList.Count; j++)
                 {
                     var sourceTarget = sourceList.GetImpulseTarget(j);
 
@@ -406,7 +411,7 @@ namespace Spaghett.Core
         {
             var targetMetadata = target.Metadata;
 
-            for(int i = 0; i < source.FixedReferenceCount; i++)
+            for (int i = 0; i < source.FixedReferenceCount; i++)
             {
                 var referenceTarget = source.GetReferenceTarget(i);
 
@@ -422,5 +427,56 @@ namespace Spaghett.Core
                 target.TrySetReferenceTarget(targetReference.Index, referenceTarget);
             }
         }
+
+        public override int ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache)
+        {
+            var searchType = typeof(T);
+
+            IEnumerable<N> nodes;
+
+            if (cache)
+            {
+                if (cachedNodeTypes.TryGetValue(searchType, out var list))
+                    nodes = list;
+                else
+                {
+                    list = new List<N>();
+
+                    foreach (var node in Nodes)
+                        if (node is T || node is INestedNode)
+                            list.Add(node);
+
+                    cachedNodeTypes.TryAdd(searchType, list);
+
+                    nodes = list;
+                }
+            }
+            else
+                nodes = Nodes;
+
+            int count = 0;
+
+            foreach (var node in nodes)
+            {
+                if (node is T typedNode)
+                {
+                    action(typedNode, context);
+                    count++;
+                }
+                else if (node is INestedNode nested)
+                {
+                    // try entering the nested node and enumerating there
+                    if (context.TryEnterNestedNode(nested))
+                    {
+                        count += nested.TargetRuntime.ForeachNode<T>(action, context, cache);
+                        context.ExitNestedNode(nested);
+                    }
+                }
+            }
+
+            return count;
+        }
+
+        protected void ClearQueryCaches() => cachedNodeTypes.Clear();
     }
 }

@@ -58,6 +58,7 @@
     <Compile Include="TestMultiInputNode.cs" />
     <Compile Include="TestMultiOutputNode.cs" />
     <Compile Include="TestMultiplyNode.cs" />
+    <Compile Include="TestUpdatableNode.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Spaghett.Core\Spaghett.Core.csproj">

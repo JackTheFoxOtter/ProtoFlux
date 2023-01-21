@@ -185,6 +185,8 @@
     <Compile Include="Node Management\Metadata\OutputMetadataBase.cs" />
     <Compile Include="Node Querying\ElementPath.cs" />
     <Compile Include="Node Querying\NodeContextPath.cs" />
+    <Compile Include="Node Querying\NodeEnumerationAction.cs" />
+    <Compile Include="Node Querying\NodeEnumerationContext.cs" />
     <Compile Include="Node Querying\NodeQueryHelper.cs" />
     <Compile Include="Node Querying\NodeQueryContext.cs" />
     <Compile Include="Node Validation\EvaluationValidator.cs" />

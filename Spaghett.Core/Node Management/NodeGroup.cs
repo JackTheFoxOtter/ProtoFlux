@@ -36,6 +36,20 @@ namespace Spaghett.Core
             return null;
         }
 
+        #region ENUMERATING
+
+        public void ForeachNode<T>(NodeEnumerationAction<T> action, bool cache) where T : INode =>
+            ForeachNode<T>(action, new NodeEnumerationContext(), cache);
+
+        public void ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache)
+            where T : INode
+        {
+            foreach (var runtime in runtimes)
+                runtime.ForeachNode<T>(action, context, cache);
+        }
+
+        #endregion
+
         public override string ToString() => $"Node Group \"{Name}\"";
     }
 }

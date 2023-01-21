@@ -171,6 +171,8 @@ namespace Spaghett.Runtimes.Execution
 
             actionSequences.Clear();
 
+            ClearQueryCaches();
+
             // build action sequences
             for(int i = 0; i < ImpulseImportsCount; i++)
             {
