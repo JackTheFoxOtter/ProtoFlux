@@ -126,7 +126,9 @@
     <Compile Include="Execution Runtime\Core Nodes\Nullable\UnmanagedNullable.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Nullable\UnpackNullable.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\Conditional.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Operators\Equals.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\IsNull.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Operators\NotEquals.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\NullCoalescing.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Relay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\StoredValue.cs" />

@@ -418,6 +418,16 @@ namespace Spaghett.Runtimes.Execution
             return context.CurrentRuntime.EvaluateObject<T>(input.Source, context);
         }
 
+        public static T Evaluate<T>(this ObjectInputList<T> input, int index, ExecutionContext context, T defaultValue = default)
+        {
+            var source = input.GetInputSource(index);
+
+            if (source == null)
+                return defaultValue;
+
+            return context.CurrentRuntime.EvaluateObject<T>(source, context);
+        }
+
         // Writing values
         public static void Write<T>(this ValueOutput<T> output, T value, ExecutionContext context)
             where T : unmanaged
