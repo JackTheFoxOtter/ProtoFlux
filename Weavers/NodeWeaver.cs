@@ -40,237 +40,254 @@ namespace Weavers
 
         public override void Execute()
         {
+            WeaveNodes();
+        }
+
+        void WeaveNodes()
+        {
             foreach (var type in ModuleDefinition.Types)
             {
                 if (!type.InheritsFrom("Spaghett.Core.Node"))
                     continue;
 
-                WriteWarning($"Patching {type.Name}");
-
-                var fields = new List<FieldDefinition>();
-                var elementTypes = new List<ElementData>();
-
-                GetAllFields(type, fields);
-
-                // index fields
-                foreach (var field in fields)
+                try
                 {
-                    var elementType = ClassifyElement(field);
-
-                    if(elementType != ElementType.NONE)
-                        elementTypes.Add(new ElementData()
-                        {
-                            field = field,
-                            type = elementType
-                        });
+                    WeaveNode(type);
                 }
-
-                if (elementTypes.Count == 0)
-                    continue;
-
-                int singleInputCount = 0;
-                int singleOutputCount = 0;
-
-                foreach (var element in elementTypes)
+                catch(Exception ex)
                 {
-                    if (element.type == ElementType.Input)
-                        element.index = singleInputCount++;
-
-                    if (element.type == ElementType.Output)
-                        element.index = singleOutputCount++;
+                    WriteError($"Exception weaving node {type.Name}\n{ex}");
                 }
+            }
+        }
 
-                // add constructor
-                var defaultCtor = type.Methods.First(m => m.Name == ".ctor" && !m.HasParameters);
-                var processor = defaultCtor.Body.GetILProcessor();
+        void WeaveNode(TypeDefinition type)
+        {
+            WriteWarning($"Patching {type.Name}");
 
-                // remove final Ret, it'll be re-added
-                processor.RemoveAt(processor.Body.Instructions.Count - 1);
+            var fields = new List<FieldDefinition>();
+            var elementTypes = new List<ElementData>();
 
-                int actionIndex = 0;
-                int actionListIndex = 0;
+            GetAllFields(type, fields);
 
-                foreach(var element in elementTypes)
-                {
-                    var field = element.field;
+            // index fields
+            foreach (var field in fields)
+            {
+                var elementType = ClassifyElement(field);
 
-                    if (RequiresInstantiation(field, element.type))
+                if (elementType != ElementType.NONE)
+                    elementTypes.Add(new ElementData()
                     {
-                        var fieldCtor = ModuleDefinition.ImportReference(field.FieldType.Resolve().GetConstructors().First());
-                        fieldCtor = fieldCtor.MakeHostInstanceGeneric(field.FieldType);
+                        field = field,
+                        type = elementType
+                    });
+            }
 
+            if (elementTypes.Count == 0)
+                return;
+
+            int singleInputCount = 0;
+            int singleOutputCount = 0;
+
+            foreach (var element in elementTypes)
+            {
+                if (element.type == ElementType.Input)
+                    element.index = singleInputCount++;
+
+                if (element.type == ElementType.Output)
+                    element.index = singleOutputCount++;
+            }
+
+            // add constructor
+            var defaultCtor = type.Methods.First(m => m.Name == ".ctor" && !m.HasParameters);
+            var processor = defaultCtor.Body.GetILProcessor();
+
+            // remove final Ret, it'll be re-added
+            processor.RemoveAt(processor.Body.Instructions.Count - 1);
+
+            int actionIndex = 0;
+            int actionListIndex = 0;
+
+            foreach (var element in elementTypes)
+            {
+                var field = element.field;
+
+                if (RequiresInstantiation(field, element.type))
+                {
+                    var fieldCtor = ModuleDefinition.ImportReference(field.FieldType.Resolve().GetConstructors().First());
+                    fieldCtor = fieldCtor.MakeHostInstanceGeneric(field.FieldType);
+
+                    processor.Emit(OpCodes.Ldarg_0);
+
+                    if (fieldCtor.HasParameters)
+                    {
                         processor.Emit(OpCodes.Ldarg_0);
 
-                        if (fieldCtor.HasParameters)
-                        {
-                            processor.Emit(OpCodes.Ldarg_0);
-
-                            if (element.type == ElementType.Action)
-                                processor.Emit(OpCodes.Ldc_I4, actionIndex++);
-                            else if (element.type == ElementType.ActionList)
-                                processor.Emit(OpCodes.Ldc_I4, actionListIndex++);
-                        }
-
-                        processor.Emit(OpCodes.Newobj, fieldCtor);
-                        processor.Emit(OpCodes.Stfld, field);
+                        if (element.type == ElementType.Action)
+                            processor.Emit(OpCodes.Ldc_I4, actionIndex++);
+                        else if (element.type == ElementType.ActionList)
+                            processor.Emit(OpCodes.Ldc_I4, actionListIndex++);
                     }
+
+                    processor.Emit(OpCodes.Newobj, fieldCtor);
+                    processor.Emit(OpCodes.Stfld, field);
                 }
+            }
 
-                processor.Emit(OpCodes.Ret);
+            processor.Emit(OpCodes.Ret);
 
-                foreach (var method in type.Methods)
+            foreach (var method in type.Methods)
+            {
+                if (!method.HasBody)
+                    continue;
+
+                var il = method.Body.GetILProcessor();
+
+                // start from instruction 2, because it will always need at least 2 instructions prior
+                for (int i = 2; i < il.Body.Instructions.Count; i++)
                 {
-                    if (!method.HasBody)
-                        continue;
+                    var op = il.Body.Instructions[i];
 
-                    var il = method.Body.GetILProcessor();
-
-                    // start from instruction 2, because it will always need at least 2 instructions prior
-                    for(int i = 2; i < il.Body.Instructions.Count; i++)
+                    if (op.OpCode == OpCodes.Call && op.Operand is GenericInstanceMethod targetMethod)
                     {
-                        var op = il.Body.Instructions[i];
-
-                        if (op.OpCode == OpCodes.Call && op.Operand is GenericInstanceMethod targetMethod)
+                        if (IsIndexReplacementMethod(targetMethod))
                         {
-                            if (IsIndexReplacementMethod(targetMethod))
+                            var op2 = il.Body.Instructions[i - 2];
+
+                            // Single field
+                            if (op2.OpCode == OpCodes.Ldfld)
                             {
-                                var op2 = il.Body.Instructions[i - 2];
+                                // Patch the ReadValue call
+                                var field = (FieldReference)op2.Operand;
 
-                                // Single field
-                                if (op2.OpCode == OpCodes.Ldfld)
-                                {
-                                    // Patch the ReadValue call
-                                    var field = (FieldReference)op2.Operand;
+                                var data = elementTypes.First(d => d.field.Name == field.Name);
 
-                                    var data = elementTypes.First(d => d.field.Name == field.Name);
+                                // Replace the argument with the actual index
+                                il.Replace(i - 2, Instruction.Create(OpCodes.Ldc_I4, data.index));
 
-                                    // Replace the argument with the actual index
-                                    il.Replace(i - 2, Instruction.Create(OpCodes.Ldc_I4, data.index));
+                                var extensions = targetMethod.DeclaringType.Resolve();
+                                var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
+                                    m.Parameters.Count > 0 && m.Parameters[0].ParameterType.Name.Contains("Int")));
 
-                                    var extensions = targetMethod.DeclaringType.Resolve();
-                                    var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
-                                        m.Parameters.Count > 0 && m.Parameters[0].ParameterType.Name.Contains("Int")));
+                                var generic = new GenericInstanceMethod(replacementMethod);
+                                generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
 
-                                    var generic = new GenericInstanceMethod(replacementMethod);
-                                    generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
+                                op.Operand = generic;
 
-                                    op.Operand = generic;
+                                // remove loading of "this" that's needed for loading the field
+                                RemoveInstructionAndUpdateJumps(il, i - 3);
 
-                                    // remove loading of "this" that's needed for loading the field
-                                    RemoveInstructionAndUpdateJumps(il, i - 3);
-
-                                    // don't forget to adjust the index appropriatelly, since all the instructions have shifted
-                                    i--;
-                                }
-                                else if (IsInputList(targetMethod))
-                                {
-                                    var op3 = il.Body.Instructions[i - 3];
-
-                                    var field = (FieldReference)op3.Operand;
-                                    var data = elementTypes.First(d => d.field.Name == field.Name);
-
-                                    // Insert instructions to compute the total offset
-                                    il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldc_I4, singleInputCount));
-
-                                    for (int n = 0; n < elementTypes.Count; n++)
-                                    {
-                                        var elementData = elementTypes[n];
-
-                                        if (elementData.type == ElementType.InputList)
-                                        {
-                                            if (elementData.field.Name == field.Name)
-                                                break;
-
-                                            // Must add the number of elements dynamically
-                                            il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldarg_0));
-                                            il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldfld, elementData.field));
-                                            il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Callvirt,
-                                                ModuleDefinition.ImportReference(elementData.field.FieldType.Resolve().Methods.First(m => m.Name == "get_Count"))));
-                                            il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Add));
-                                        }
-                                    }
-
-                                    // remap the method to the one with offset
-                                    var extensions = targetMethod.DeclaringType.Resolve();
-
-                                    var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
-                                        m.Parameters.Count > targetMethod.Parameters.Count &&
-                                        TypesMatch(m.Parameters[0].ParameterType, targetMethod.Parameters[0].ParameterType)));
-
-                                    var generic = new GenericInstanceMethod(replacementMethod);
-                                    generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
-
-                                    op.Operand = generic;
-                                }
+                                // don't forget to adjust the index appropriatelly, since all the instructions have shifted
+                                i--;
                             }
-                            else if(IsDefaultValueReplacementMethod(targetMethod))
+                            else if (IsInputList(targetMethod))
                             {
-                                ElementData data = null;
+                                var op3 = il.Body.Instructions[i - 3];
 
-                                // find the field
-                                // TODO!!! Replace this with more robust method that actually tracks the stack?
-                                // There could be a number of dynamic things happening to determine which field to load
-                                // That might need handling in the future
-                                for(int n = i-1; n >= 0; n--)
+                                var field = (FieldReference)op3.Operand;
+                                var data = elementTypes.First(d => d.field.Name == field.Name);
+
+                                // Insert instructions to compute the total offset
+                                il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldc_I4, singleInputCount));
+
+                                for (int n = 0; n < elementTypes.Count; n++)
                                 {
-                                    var _op = il.Body.Instructions[n];
+                                    var elementData = elementTypes[n];
 
-                                    if (_op.OpCode != OpCodes.Ldfld)
-                                        continue;
+                                    if (elementData.type == ElementType.InputList)
+                                    {
+                                        if (elementData.field.Name == field.Name)
+                                            break;
 
-                                    var field = (FieldReference)_op.Operand;
-                                    data = elementTypes.First(d => d.field.Name == field.Name);
-
-                                    if (data != null)
-                                        break;
+                                        // Must add the number of elements dynamically
+                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldarg_0));
+                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldfld, elementData.field));
+                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Callvirt,
+                                            ModuleDefinition.ImportReference(elementData.field.FieldType.Resolve().Methods.First(m => m.Name == "get_Count"))));
+                                        il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Add));
+                                    }
                                 }
+
+                                // remap the method to the one with offset
+                                var extensions = targetMethod.DeclaringType.Resolve();
+
+                                var replacementMethod = ModuleDefinition.ImportReference(extensions.Methods.First(m => m.Name == targetMethod.Name &&
+                                    m.Parameters.Count > targetMethod.Parameters.Count &&
+                                    TypesMatch(m.Parameters[0].ParameterType, targetMethod.Parameters[0].ParameterType)));
+
+                                var generic = new GenericInstanceMethod(replacementMethod);
+                                generic.GenericArguments.Add(targetMethod.GenericArguments[0]);
+
+                                op.Operand = generic;
+                            }
+                        }
+                        else if (IsDefaultValueReplacementMethod(targetMethod))
+                        {
+                            ElementData data = null;
+
+                            // find the field
+                            // TODO!!! Replace this with more robust method that actually tracks the stack?
+                            // There could be a number of dynamic things happening to determine which field to load
+                            // That might need handling in the future
+                            for (int n = i - 1; n >= 0; n--)
+                            {
+                                var _op = il.Body.Instructions[n];
+
+                                if (_op.OpCode != OpCodes.Ldfld)
+                                    continue;
+
+                                var field = (FieldReference)_op.Operand;
+                                data = elementTypes.First(d => d.field.Name == field.Name);
 
                                 if (data != null)
+                                    break;
+                            }
+
+                            if (data != null)
+                            {
+                                var expectedType = targetMethod.GenericArguments[0];
+
+                                var defaultValue = data.field.CustomAttributes.FirstOrDefault(a => a.AttributeType.Name.StartsWith("DefaultValue"));
+
+                                if (defaultValue != null)
                                 {
-                                    var expectedType = targetMethod.GenericArguments[0];
+                                    var arg = (CustomAttributeArgument)defaultValue.ConstructorArguments[0].Value;
 
-                                    var defaultValue = data.field.CustomAttributes.FirstOrDefault(a => a.AttributeType.Name.StartsWith("DefaultValue"));
-
-                                    if(defaultValue != null)
+                                    // Make sure it actually matches the parameter type
+                                    if (arg.Type.Name == expectedType.Name)
                                     {
-                                        var arg = (CustomAttributeArgument)defaultValue.ConstructorArguments[0].Value;
-
-                                        // Make sure it actually matches the parameter type
-                                        if (arg.Type.Name == expectedType.Name)
-                                        {
-                                            // Replace the load of the default value with the one fetched from the attribute
-                                            il.Body.Instructions[i - 1] = CreateValueInstruction(arg);
-                                        }
-                                        else
-                                        {
-                                            WriteWarning($"DefaultValue type mismatch on {method.Name} on {type.Name}. " +
-                                                $"Expected: {expectedType}. Attribute: {arg.Type}");
-                                        }
+                                        // Replace the load of the default value with the one fetched from the attribute
+                                        il.Body.Instructions[i - 1] = CreateValueInstruction(arg);
                                     }
                                     else
                                     {
-                                        var referenceName = data.field.Name + "Default";
+                                        WriteWarning($"DefaultValue type mismatch on {method.Name} on {type.Name}. " +
+                                            $"Expected: {expectedType}. Attribute: {arg.Type}");
+                                    }
+                                }
+                                else
+                                {
+                                    var referenceName = data.field.Name + "Default";
 
-                                        // check if there is default value property
-                                        var property = type.Properties.FirstOrDefault(p =>
-                                            p.Name == referenceName &&
-                                            p.PropertyType.Name == expectedType.Name &&
-                                            p.GetMethod != null &&
-                                            !p.HasThis);
+                                    // check if there is default value property
+                                    var property = type.Properties.FirstOrDefault(p =>
+                                        p.Name == referenceName &&
+                                        p.PropertyType.Name == expectedType.Name &&
+                                        p.GetMethod != null &&
+                                        !p.HasThis);
 
-                                        if (property != null)
+                                    if (property != null)
+                                    {
+                                        if (il.Body.Instructions[i - 2].OpCode == OpCodes.Initobj)
                                         {
-                                            if (il.Body.Instructions[i - 2].OpCode == OpCodes.Initobj)
-                                            {
-                                                // this is initializing a default value, which are three instructions:
-                                                // ldloca
-                                                // initobj
-                                                // ldloc
+                                            // this is initializing a default value, which are three instructions:
+                                            // ldloca
+                                            // initobj
+                                            // ldloc
 
-                                                RemoveInstructionAndUpdateJumps(il, (i--) - 1);
-                                                RemoveInstructionAndUpdateJumps(il, (i--) - 1);
-                                                il.Body.Instructions[i - 1] = Instruction.Create(OpCodes.Call, property.GetMethod);
-                                            }
+                                            RemoveInstructionAndUpdateJumps(il, (i--) - 1);
+                                            RemoveInstructionAndUpdateJumps(il, (i--) - 1);
+                                            il.Body.Instructions[i - 1] = Instruction.Create(OpCodes.Call, property.GetMethod);
                                         }
                                     }
                                 }
