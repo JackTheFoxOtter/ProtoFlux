@@ -14,5 +14,6 @@ namespace Spaghett.Core
 
         public T Read(ExecutionContext context) => context.ReadStoredValue<T>(offset);
         public void Write(T value, ExecutionContext context) => context.WriteStoredValue<T>(offset, value);
+        public ref T Access(ExecutionContext context) => ref context.AccessStoredValue<T>(offset);
     }
 }

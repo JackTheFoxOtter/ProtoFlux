@@ -13,5 +13,6 @@ namespace Spaghett.Runtimes.Execution
 
         public T Read(ExecutionContext context) => context.Values.Read<T>(offset);
         public void Write(T value, ExecutionContext context) => context.Values.Write<T>(offset, value);
+        public ref T Access(ExecutionContext context) => ref context.Values.Access<T>(offset);
     }
 }

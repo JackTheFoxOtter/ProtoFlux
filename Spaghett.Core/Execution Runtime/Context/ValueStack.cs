@@ -80,6 +80,14 @@ namespace Spaghett.Runtimes.Execution
             Unsafe.WriteUnaligned<T>(ref data, value);
         }
 
+        public unsafe ref T Access<T>(int offset)
+            where T : unmanaged
+        {
+            ref var data = ref stack[GetPosition<T>(offset)];
+
+            return ref Unsafe.As<byte, T>(ref data);
+        }
+
         public void Pop(int size)
         {
             Top -= size;

@@ -149,6 +149,13 @@ namespace Spaghett.Runtimes.Execution
             Unsafe.WriteUnaligned<T>(ref data, value);
         }
 
+        public ref T AccessStoredValue<T>(int offset)
+        {
+            ref var data = ref ValuesStore[CurrentValueStoreOffset + offset];
+
+            return ref Unsafe.As<byte, T>(ref data);
+        }
+
         public T ReadStoredObject<T>(int offset) => (T)ObjectsStore[CurrentObjectStoreOffset + offset];
         public void WriteStoredObject<T>(int offset, T value) => ObjectsStore[CurrentObjectStoreOffset + offset] = value;
 
