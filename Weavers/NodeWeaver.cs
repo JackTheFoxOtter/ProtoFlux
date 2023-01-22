@@ -182,10 +182,7 @@ namespace Weavers
                             }
                             else if (IsInputList(targetMethod))
                             {
-                                var op3 = il.Body.Instructions[i - 3];
-
-                                var field = (FieldReference)op3.Operand;
-                                var data = elementTypes.First(d => d.field.Name == field.Name);
+                                var data = FindFieldForCall(il, i, elementTypes);
 
                                 // Insert instructions to compute the total offset
                                 il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldc_I4, singleInputCount));
@@ -196,7 +193,7 @@ namespace Weavers
 
                                     if (elementData.type == ElementType.InputList)
                                     {
-                                        if (elementData.field.Name == field.Name)
+                                        if (elementData.field.Name == data.field.Name)
                                             break;
 
                                         // Must add the number of elements dynamically
@@ -223,25 +220,7 @@ namespace Weavers
                         }
                         else if (IsDefaultValueReplacementMethod(targetMethod))
                         {
-                            ElementData data = null;
-
-                            // find the field
-                            // TODO!!! Replace this with more robust method that actually tracks the stack?
-                            // There could be a number of dynamic things happening to determine which field to load
-                            // That might need handling in the future
-                            for (int n = i - 1; n >= 0; n--)
-                            {
-                                var _op = il.Body.Instructions[n];
-
-                                if (_op.OpCode != OpCodes.Ldfld)
-                                    continue;
-
-                                var field = (FieldReference)_op.Operand;
-                                data = elementTypes.First(d => d.field.Name == field.Name);
-
-                                if (data != null)
-                                    break;
-                            }
+                            ElementData data = FindFieldForCall(il, i, elementTypes);
 
                             if (data != null)
                             {
@@ -335,6 +314,30 @@ namespace Weavers
             throw new NotImplementedException($"Missing support for argument of type {arg.Value?.GetType()}");
         }
 
+        static ElementData FindFieldForCall(ILProcessor il, int callIndex, List<ElementData> elementTypes)
+        {
+            // find the field for a call to a method
+            // TODO!!! Replace this with more robust method that actually tracks the stack?
+            // There could be a number of dynamic things happening to determine which field to load
+            // That might need handling in the future
+
+            for (int n = callIndex - 1; n >= 0; n--)
+            {
+                var _op = il.Body.Instructions[n];
+
+                if (_op.OpCode != OpCodes.Ldfld)
+                    continue;
+
+                var field = (FieldReference)_op.Operand;
+                var data = elementTypes.FirstOrDefault(d => d.field.Name == field.Name);
+
+                if (data != null)
+                    return data;
+            }
+
+            return null;
+        }
+
         static void RemoveInstructionAndUpdateJumps(ILProcessor il, int index)
         {
             var instruction = il.Body.Instructions[index];
@@ -351,12 +354,9 @@ namespace Weavers
             il.RemoveAt(index);
         }
 
-        bool TypesMatch(TypeReference a, TypeReference b)
-        {
-            return a.Name == b.Name;
-        }
+        static bool TypesMatch(TypeReference a, TypeReference b) => a.Name == b.Name;
 
-        bool RequiresInstantiation(FieldDefinition field, ElementType elementType)
+        static bool RequiresInstantiation(FieldDefinition field, ElementType elementType)
         {
             switch(elementType)
             {
@@ -377,7 +377,7 @@ namespace Weavers
             }
         }
 
-        bool IsIndexReplacementMethod(GenericInstanceMethod method)
+        static bool IsIndexReplacementMethod(GenericInstanceMethod method)
         {
             if (method.Parameters.Count == 0)
                 return false;
@@ -407,7 +407,7 @@ namespace Weavers
             return false;
         }
 
-        bool IsDefaultValueReplacementMethod(GenericInstanceMethod method)
+        static bool IsDefaultValueReplacementMethod(GenericInstanceMethod method)
         {
             if (method.Parameters.Count == 0)
                 return false;
@@ -424,7 +424,7 @@ namespace Weavers
             return false;
         }
 
-        bool IsInputList(GenericInstanceMethod method)
+        static bool IsInputList(GenericInstanceMethod method)
         {
             var name = method.Parameters[0].ParameterType.Name;
 
@@ -440,7 +440,7 @@ namespace Weavers
             return false;
         }
 
-        ElementType ClassifyElement(FieldDefinition field)
+        static ElementType ClassifyElement(FieldDefinition field)
         {
             var typename = field.FieldType.Name;
 
