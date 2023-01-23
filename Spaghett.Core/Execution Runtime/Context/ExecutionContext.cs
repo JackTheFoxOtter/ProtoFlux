@@ -426,7 +426,7 @@ namespace Spaghett.Runtimes.Execution
             if (source == null)
                 return defaultValue;
 
-            return context.CurrentRuntime.EvaluateObject<T>(source, context);
+            return context.CurrentRuntime.EvaluateValue<T>(source, context);
         }
 
         public static T Evaluate<T>(this ObjectInputList<T> input, int index, ExecutionContext context, T defaultValue = default)
