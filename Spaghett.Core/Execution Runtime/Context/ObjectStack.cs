@@ -28,7 +28,7 @@ namespace Spaghett.Runtimes.Execution
             else
             {
                 // read from the bottom
-                var pos = stack.Length - Bottom + offset - 1;
+                var pos = stack.Length - Bottom + offset;
 
                 if (pos < Top)
                     throw new ArgumentOutOfRangeException("Read location is out of range");
@@ -60,7 +60,24 @@ namespace Spaghett.Runtimes.Execution
 
         public T Read<T>(int offset)
         {
-            return (T)stack[GetPosition(offset)];
+            try
+            {
+                return (T)stack[GetPosition(offset)];
+            }
+            catch(InvalidCastException ex)
+            {
+                var str = new StringBuilder();
+
+                for (int b = 0; b < Bottom; b++)
+                    str.AppendLine($"{b} - {stack[GetPosition(b)]}");
+
+                throw new InvalidCastException($"Trying to cast {stack[GetPosition(offset)]?.GetType()} to {typeof(T)}.\n" +
+                    $"Offset: {offset}\n" +
+                    $"Position: {GetPosition(offset)}\n" +
+                    $"Top: {Top}\n" +
+                    $"Bottom: {Bottom}\n" +
+                    $"Data:\n{str}");
+            }
         }
 
         public void Write<T>(int offset, T obj)
