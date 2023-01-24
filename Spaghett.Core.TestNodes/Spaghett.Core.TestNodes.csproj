@@ -59,6 +59,9 @@
     <Compile Include="TestMultiInputNode.cs" />
     <Compile Include="TestMultiOutputNode.cs" />
     <Compile Include="TestMultiplyNode.cs" />
+    <Compile Include="TestStringConcatNode.cs" />
+    <Compile Include="TestStringLength.cs" />
+    <Compile Include="TestToStringNode.cs" />
     <Compile Include="TestUpdatableNode.cs" />
   </ItemGroup>
   <ItemGroup>

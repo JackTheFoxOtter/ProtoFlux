@@ -14,7 +14,7 @@ namespace Spaghett.Core.Tests
         const float C_VALUE = 1024f;
 
         [TestMethod]
-        public void TestRelay()
+        public void ValueRelay()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -41,33 +41,102 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestAddition()
+        public void ObjectRelay()
         {
-            TestAddition(A_VALUE, B_VALUE, runtime =>
-            {
-                var a = runtime.AddValueImport<float>();
-                var b = runtime.AddValueImport<float>();
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-                var add = runtime.AddNode<TestAddNodeFloat>();
+            var import = runtime.AddObjectImport<string>();
+            var relay = runtime.AddNode<ObjectRelay<string>>();
 
-                add.A.Source = a;
-                add.B.Source = b;
+            relay.Input.Source = import;
 
-                var relay = runtime.AddNode<ValueRelay<float>>();
+            runtime.AddExport(relay);
 
-                relay.Input.Source = add;
+            runtime.Rebuild();
 
-                runtime.AddExport(relay);
-            },
-            (runtime, context) =>
-            {
-                runtime.SetValueImport<float>(0, A_VALUE, context);
-                runtime.SetValueImport<float>(1, B_VALUE, context);
-            });
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.SetObjectImport<string>(import, "Test", context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var result = context.Objects.Pop<string>();
+
+            Assert.AreEqual(result, "Test");
         }
 
         [TestMethod]
-        public void TestNullable()
+        public void StringConcat()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var const0 = runtime.AddNode<ObjectConstant<string>>();
+            var const1 = runtime.AddNode<ObjectConstant<string>>();
+            var concat = runtime.AddNode<TestStringConcatNode>();
+
+            const0.Value = "Test";
+            const1.Value = "Blap";
+
+            concat.A.Source = const0;
+            concat.B.Source = const1;
+
+            runtime.AddExport(concat);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var result = context.Objects.Pop<string>();
+
+            var expected = const0.Value + const1.Value;
+
+            Assert.AreEqual(expected, result);
+        }
+
+        [TestMethod]
+        public void ObjectValueMix()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var const0 = runtime.AddNode<ObjectConstant<string>>();
+            var const1 = runtime.AddNode<ObjectConstant<string>>();
+            var concat = runtime.AddNode<TestStringConcatNode>();
+            var length = runtime.AddNode<TestStringLength>();
+
+            const0.Value = "Test";
+            const1.Value = "Blap";
+            length.String.Source = concat;
+
+            concat.A.Source = const0;
+            concat.B.Source = const1;
+
+            runtime.AddExport(concat);
+            runtime.AddExport(length);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var expected = const0.Value + const1.Value;
+
+            Assert.AreEqual(expected.Length, context.Values.Pop<int>());
+            Assert.AreEqual(expected, context.Objects.Pop<string>());
+        }
+
+        [TestMethod]
+        public void Nullable()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -118,7 +187,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestExplicitEvaluation()
+        public void ExplicitEvaluation()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -170,7 +239,33 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestAdditionDefaultA()
+        public void SimpleAddition()
+        {
+            TestAddition(A_VALUE, B_VALUE, runtime =>
+            {
+                var a = runtime.AddValueImport<float>();
+                var b = runtime.AddValueImport<float>();
+
+                var add = runtime.AddNode<TestAddNodeFloat>();
+
+                add.A.Source = a;
+                add.B.Source = b;
+
+                var relay = runtime.AddNode<ValueRelay<float>>();
+
+                relay.Input.Source = add;
+
+                runtime.AddExport(relay);
+            },
+            (runtime, context) =>
+            {
+                runtime.SetValueImport<float>(0, A_VALUE, context);
+                runtime.SetValueImport<float>(1, B_VALUE, context);
+            });
+        }
+
+        [TestMethod]
+        public void AdditionDefaultA()
         {
             TestAddition(TestAddNodeFloat.DEFAULT_A_VALUE, B_VALUE, runtime =>
             {
@@ -193,7 +288,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestAdditionDefaultB()
+        public void AdditionDefaultB()
         {
             TestAddition(A_VALUE, 0f, runtime =>
             {
@@ -216,7 +311,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestAdditionDefaultAB()
+        public void AdditionDefaultAB()
         {
             TestAddition(TestAddNodeFloat.DEFAULT_A_VALUE, 0f, runtime =>
             {
@@ -234,7 +329,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestDefaultStruct()
+        public void DefaultStruct()
         {
             TestStruct TEST_VALUE = new TestStruct(7, -3);
 
@@ -268,7 +363,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestDefaultStructConditional()
+        public void DefaultStructConditional()
         {
             TestStruct TEST_VALUE = new TestStruct(7, -3);
 
@@ -325,7 +420,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestConditionalEvaluation()
+        public void ConditionalEvaluation()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -381,7 +476,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestMultiConditionalEvaluation()
+        public void MultiConditionalEvaluation()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -444,7 +539,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestMultiOutput()
+        public void MultiOutput()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -522,7 +617,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestMultiInput()
+        public void MultiInput()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -568,7 +663,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestDynamicOutput()
+        public void DynamicOutput()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
