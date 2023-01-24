@@ -92,7 +92,16 @@ namespace Spaghett.Runtimes.Execution
             MarkEvaluationDirty(typedContext);
 
             var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
-            return sequence.EvaluateValue<T>(output, typedContext);
+
+            try
+            {
+                context.PushStackLayout();
+                return sequence.EvaluateValue<T>(output, typedContext);
+            }
+            finally
+            {
+                context.PopStackLayout();
+            }
         }
 
         public T EvaluateObject<T>(IOutput output, ExecutionContext context)
@@ -109,7 +118,16 @@ namespace Spaghett.Runtimes.Execution
             MarkEvaluationDirty(typedContext);
 
             var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
-            return sequence.EvaluateObject<T>(output, typedContext);
+
+            try
+            {
+                context.PushStackLayout();
+                return sequence.EvaluateObject<T>(output, typedContext);
+            }
+            finally
+            {
+                context.PopStackLayout();
+            }
         }
 
         internal void EvaluateValueToStack<T>(IOutput output, C context)

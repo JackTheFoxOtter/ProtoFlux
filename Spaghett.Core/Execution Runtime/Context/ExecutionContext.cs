@@ -79,6 +79,8 @@ namespace Spaghett.Runtimes.Execution
 
         StackLayout stackLayout;
 
+        Stack<StackLayout> stackLayouts = new Stack<StackLayout>();
+
         int _allocatedValueStoreSize;
         int _allocatedObjectStoreSize;
 
@@ -99,6 +101,9 @@ namespace Spaghett.Runtimes.Execution
             stackLayout.objectSize = objectSize;
             stackLayout.layout = layout;
         }
+
+        public void PushStackLayout() => stackLayouts.Push(stackLayout);
+        public void PopStackLayout() => stackLayout = stackLayouts.Pop();
 
         public void PopInputs()
         {
