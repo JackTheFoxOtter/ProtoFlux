@@ -279,6 +279,9 @@ namespace Weavers
 
         Instruction CreateValueInstruction(CustomAttributeArgument arg)
         {
+            if(arg.Value is bool boolean)
+                return Instruction.Create(boolean ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+
             if (arg.Value is sbyte sb)
                 return Instruction.Create(OpCodes.Ldc_I4, sb);
 
