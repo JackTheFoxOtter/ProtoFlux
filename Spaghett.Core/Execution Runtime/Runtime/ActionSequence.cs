@@ -95,6 +95,13 @@ namespace Spaghett.Runtimes.Execution
                     Runtime.ClearEvaluatedFlags(context);
 
                 action(context);
+
+                if (context.Break)
+                {
+                    // Clear the break
+                    context.Break = false;
+                    break;
+                }
             }
         }
     }

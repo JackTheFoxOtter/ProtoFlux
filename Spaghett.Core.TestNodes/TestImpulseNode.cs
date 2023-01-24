@@ -11,10 +11,13 @@ namespace Spaghett.Core.TestNodes
     public class TestImpulseNode : ActionFlowNode<ExecutionContext>
     {
         public System.Action OnTriggered;
+        public bool Continue = true;
 
-        public override void Run(ExecutionContext context)
+        protected override bool Do(ExecutionContext context)
         {
             OnTriggered?.Invoke();
+
+            return Continue;
         }
     }
 }

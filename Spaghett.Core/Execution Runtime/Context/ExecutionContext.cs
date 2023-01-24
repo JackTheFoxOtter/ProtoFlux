@@ -17,6 +17,7 @@ namespace Spaghett.Runtimes.Execution
         public object[] ObjectsStore { get; private set; }
 
         public IAction Continuation { get; internal set; }
+        public bool Break { get; internal set; }
         public int ImpulseExport { get; internal set; } = -1;
 
         public int CurrentFramePins => _frames[_currentFrameIndex].pinCount;
@@ -310,6 +311,14 @@ namespace Spaghett.Runtimes.Execution
                 throw new InvalidOperationException("Continuation is already set!");
 
             Continuation = action;
+        }
+
+        public void BreakExecution()
+        {
+            if (Break)
+                throw new InvalidOperationException("Execution flow is already broken");
+
+            Break = true;
         }
 
         internal void PopToLocal(in LocalNodeData mapping)

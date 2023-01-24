@@ -10,7 +10,7 @@ namespace Spaghett.Core.Tests
     public class ExecutionTests
     {
         [TestMethod]
-        public void TestImpulseFlow()
+        public void ImpulseFlow()
         {
             var sequence = new List<int>();
 
@@ -42,6 +42,42 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(0, sequence[0]);
             Assert.AreEqual(1, sequence[1]);
             Assert.AreEqual(2, sequence[2]);
+        }
+
+        [TestMethod]
+        public void BrokenImpulseFlow()
+        {
+            var sequence = new List<int>();
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var step0 = runtime.AddNode<TestImpulseNode>();
+            var step1 = runtime.AddNode<TestImpulseNode>();
+            var step2 = runtime.AddNode<TestImpulseNode>();
+
+            step0.OnTriggered += () => sequence.Add(0);
+            step1.OnTriggered += () => sequence.Add(1);
+            step2.OnTriggered += () => sequence.Add(2);
+
+            step0.Next.Target = step1;
+            step1.Next.Target = step2;
+
+            step1.Continue = false;
+
+            runtime.AddImpulseImport(step0);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(2, sequence.Count);
+            Assert.AreEqual(0, sequence[0]);
+            Assert.AreEqual(1, sequence[1]);
         }
 
         [TestMethod]

@@ -421,5 +421,13 @@ namespace Spaghett.Runtimes.Execution
     {
         [ImplicitImpulse]
         public Impulse Next;
+
+        public sealed override void Run(C context)
+        {
+            if (!Do(context))
+                context.BreakExecution();
+        }
+
+        protected abstract bool Do(C context);
     }
 }
