@@ -20,7 +20,7 @@ namespace Spaghett.Runtimes.Execution
             var newTop = Top + sizeof(T);
 
             if (newTop > stack.Length - Bottom)
-                throw new Exception($"Stack doesn't have enough capacity to hold value of type {typeof(T)}");
+                throw new Exception($"Stack doesn't have enough capacity to hold value of type {typeof(T)}. Bottom: {Bottom}, Top: {Top}, Size: {stack.Length}");
 
             ref var data = ref stack[Top];
 

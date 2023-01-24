@@ -50,7 +50,7 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public virtual int GetInputStackOffset(int index) => ExecutionMetadata.FixedInputs[index].stackOffset;
-        public virtual int[] GetDefaultStackLayout() => ExecutionMetadata.DefaultFixedStackLayout;
+        public virtual short[] GetDefaultStackLayout() => ExecutionMetadata.DefaultFixedStackLayout;
         public virtual int GetValueOutputSize(int index)
         {
             var metadata = ExecutionMetadata;

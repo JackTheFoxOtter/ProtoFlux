@@ -65,13 +65,19 @@ namespace Spaghett.Runtimes.Execution
             public int objectStoreOffset;
         }
 
+        struct StackLayout
+        {
+            public short valueSize;
+            public short objectSize;
+
+            public short[] layout;
+        }
+
         StackFrame[] _frames = new StackFrame[1024];
         ushort _allocatedFrames;
         ushort _currentFrameIndex;
 
-        int[] _stackLayout;
-        int _valueSize;
-        int _objectSize;
+        StackLayout stackLayout;
 
         int _allocatedValueStoreSize;
         int _allocatedObjectStoreSize;
@@ -87,27 +93,27 @@ namespace Spaghett.Runtimes.Execution
             RootScope = new ScopeData();
         }
 
-        public void SetStackLayout(int[] layout, int valueSize, int objectSize)
+        public void SetStackLayout(short[] layout, short valueSize, short objectSize)
         {
-            _stackLayout = layout;
-            _valueSize = valueSize;
-            _objectSize = objectSize;
+            stackLayout.valueSize = valueSize;
+            stackLayout.objectSize = objectSize;
+            stackLayout.layout = layout;
         }
 
         public void PopInputs()
         {
-            if (_valueSize > 0)
-                Values.Pop(_valueSize);
+            if (stackLayout.valueSize > 0)
+                Values.Pop(stackLayout.valueSize);
 
-            if (_objectSize > 0)
-                Objects.Pop(_objectSize);
+            if (stackLayout.objectSize > 0)
+                Objects.Pop(stackLayout.objectSize);
         }
 
-        public T ReadValue<T>(int index) where T : unmanaged => ReadValueDirect<T>(_stackLayout[index]);
-        public T ReadObject<T>(int index) => ReadObjectDirect<T>(_stackLayout[index]);
+        public T ReadValue<T>(int index) where T : unmanaged => ReadValueDirect<T>(stackLayout.layout[index]);
+        public T ReadObject<T>(int index) => ReadObjectDirect<T>(stackLayout.layout[index]);
         public T ReadValue<T>(int index, int offset) where T : unmanaged
         {
-            var stackOffset = _stackLayout[index];
+            var stackOffset = (int)stackLayout.layout[index];
 
             if (stackOffset >= 0)
                 stackOffset += offset;
@@ -116,7 +122,7 @@ namespace Spaghett.Runtimes.Execution
         }
         public T ReadObject<T>(int index, int offset)
         {
-            var stackOffset = _stackLayout[index];
+            var stackOffset = (int)stackLayout.layout[index];
 
             if (stackOffset >= 0)
                 stackOffset += offset;

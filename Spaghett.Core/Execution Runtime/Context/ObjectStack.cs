@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution
         public void Push<T>(T obj)
         {
             if (Top == stack.Length - 1 - Bottom)
-                throw new Exception("Stack overflow");
+                throw new Exception($"Stack overflow. Bottom: {Bottom}, Top: {Top}, Size: {stack.Length}");
 
             stack[Top++] = obj;
         }
@@ -48,7 +48,7 @@ namespace Spaghett.Runtimes.Execution
         public T Pop<T>()
         {
             if (Top == 0)
-                throw new Exception("Stack underflow");
+                throw new Exception($"Stack underflow. Bottom: {Bottom}, Top: {Top}, Size: {stack.Length}");
 
             Top--;
 

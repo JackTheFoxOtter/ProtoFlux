@@ -22,7 +22,7 @@ namespace Spaghett.Runtimes.Execution
         public int FixedValueStoresSize { get; internal set; }
         public int FixedObjectStoresSize { get; internal set; }
 
-        public int[] DefaultFixedStackLayout { get; private set; }
+        public short[] DefaultFixedStackLayout { get; private set; }
 
         public List<InputExecutionMetadata> FixedInputs { get; private set; } = new List<InputExecutionMetadata>();
         public List<OutputExecutionMetadata> FixedOutputs { get; private set; } = new List<OutputExecutionMetadata>();
@@ -35,7 +35,7 @@ namespace Spaghett.Runtimes.Execution
         {
             if (FixedInputs.Count > 0)
             {
-                DefaultFixedStackLayout = new int[FixedInputs.Count];
+                DefaultFixedStackLayout = new short[FixedInputs.Count];
                 
                 for(int i = 0; i < FixedInputs.Count; i++)
                     DefaultFixedStackLayout[i] = FixedInputs[i].stackOffset;

@@ -9,12 +9,12 @@ namespace Spaghett.Runtimes.Execution
     internal readonly struct EvaluationAction<C>
         where C : ExecutionContext
     {
-        public readonly int[] stackLayout;
+        public readonly short[] stackLayout;
         public readonly short valueSize;
         public readonly short objectSize;
         public readonly IExecutionNode<C> node;
 
-        public EvaluationAction(IExecutionNode<C> node, int[] stackLayout, short valueSize, short objectSize)
+        public EvaluationAction(IExecutionNode<C> node, short[] stackLayout, short valueSize, short objectSize)
         {
             this.node = node;
             this.stackLayout = stackLayout;
@@ -30,6 +30,6 @@ namespace Spaghett.Runtimes.Execution
             this.objectSize = 0;
         }
 
-        public override string ToString() => $"Eval: {node}. ValueSize: {valueSize}, ObjectSize: {objectSize}, Stack: {string.Join(", ", stackLayout ?? new int[0])}";
+        public override string ToString() => $"Eval: {node}. ValueSize: {valueSize}, ObjectSize: {objectSize}, Stack: {string.Join(", ", stackLayout ?? new short[0])}";
     }
 }

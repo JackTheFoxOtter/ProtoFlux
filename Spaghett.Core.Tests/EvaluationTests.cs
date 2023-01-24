@@ -3,6 +3,7 @@ using Spaghett.Runtimes.Execution;
 using Spaghett.Runtimes.Execution.Nodes;
 using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
+using System.Text;
 
 namespace Spaghett.Core.Tests
 {
@@ -236,6 +237,88 @@ namespace Spaghett.Core.Tests
 
             result = runtime.EvaluateValue<int>(relay0, context);
             Assert.AreEqual(1, result, "Explicit evaluation - relay");
+
+            runtime.EndStackFrame(context);
+
+            Helper.AssertCleanContext(context);
+        }
+
+        [TestMethod]
+        public void ExplicitValueEvaluation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var const0 = runtime.AddNode<ValueConstant<float>>();
+            var const1 = runtime.AddNode<ValueConstant<float>>();
+            var condition = runtime.AddNode<ValueConstant<bool>>();
+            var evalPoint = runtime.AddNode<ValueEvaluationPoint<float>>();
+
+            var conditional = runtime.AddNode<ValueConditional<float>>();
+
+            const0.Value = A_VALUE;
+            const1.Value = B_VALUE;
+
+            conditional.OnTrue.Source = const0;
+            conditional.OnFalse.Source = const1;
+            conditional.Condition.Source = condition;
+
+            evalPoint.Input.Source = conditional;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            Assert.AreEqual(B_VALUE, runtime.EvaluateValue<float>(conditional, context));
+            runtime.EndStackFrame(context);
+
+            condition.Value = true;
+
+            runtime.BeginStackFrame(context);
+            Assert.AreEqual(A_VALUE, runtime.EvaluateValue<float>(conditional, context));
+            runtime.EndStackFrame(context);
+
+            Helper.AssertCleanContext(context);
+        }
+
+        [TestMethod]
+        public void ExplicitObjectEvaluation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var const0 = runtime.AddNode<ObjectConstant<string>>();
+            var const1 = runtime.AddNode<ObjectConstant<string>>();
+            var condition = runtime.AddNode<ValueConstant<bool>>();
+            var evalPoint = runtime.AddNode<ObjectEvaluationPoint<string>>();
+
+            var conditional = runtime.AddNode<ObjectConditional<string>>();
+
+            const0.Value = "True";
+            const1.Value = "False";
+
+            conditional.OnTrue.Source = const0;
+            conditional.OnFalse.Source = const1;
+            conditional.Condition.Source = condition;
+
+            evalPoint.Input.Source = conditional;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            Assert.AreEqual("False", runtime.EvaluateObject<string>(conditional, context));
+            runtime.EndStackFrame(context);
+
+            condition.Value = true;
+
+            runtime.BeginStackFrame(context);
+            Assert.AreEqual("True", runtime.EvaluateObject<string>(conditional, context));
+            runtime.EndStackFrame(context);
+
+            Helper.AssertCleanContext(context);
         }
 
         [TestMethod]

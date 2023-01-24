@@ -15,5 +15,13 @@ namespace Spaghett.Core.Tests
             else
                 return 1f;
         }
+
+        public static void AssertCleanContext(Spaghett.Runtimes.Execution.ExecutionContext context)
+        {
+            Assert.AreEqual(0, context.Values.Top);
+            Assert.AreEqual(0, context.Values.Bottom);
+            Assert.AreEqual(0, context.Objects.Top);
+            Assert.AreEqual(0, context.Objects.Bottom);
+        }
     }
 }

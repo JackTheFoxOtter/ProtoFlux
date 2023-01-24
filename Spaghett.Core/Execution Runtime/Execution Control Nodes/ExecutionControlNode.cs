@@ -76,7 +76,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public int[] GetDefaultStackLayout()
+        public short[] GetDefaultStackLayout()
         {
             throw new NotSupportedException();
         }

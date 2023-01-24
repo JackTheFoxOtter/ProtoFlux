@@ -24,7 +24,7 @@ namespace Spaghett.Runtimes.Execution
 
         int GetValueInputSize(int index);
         int GetInputStackOffset(int index);
-        int[] GetDefaultStackLayout();
+        short[] GetDefaultStackLayout();
         int GetValueOutputSize(int index);
         ExecutionActionHandler<T> GetActionHandler<T>(int index) where T : ExecutionContext;
         ExecutionActionHandler<T> GetDynamicActionHandler<T>(int listIndex, int index) where T : ExecutionContext;

@@ -146,7 +146,7 @@ namespace Spaghett.Runtimes.Execution
             if (inputCount > node.FixedInputCount)
             {
                 // must create a custom stack layout
-                var dynamicStackLayout = new int[inputCount];
+                var dynamicStackLayout = new short[inputCount];
                 stackLayoutModified = true;
 
                 if (stackLayout != null)
@@ -159,12 +159,12 @@ namespace Spaghett.Runtimes.Execution
                 for (int i = inputCount - 1; i >= fixedCount; i--)
                 {
                     offset -= node.GetValueInputSize(i);
-                    dynamicStackLayout[i] = offset;
+                    dynamicStackLayout[i] = (short)offset;
                 }
 
                 // must adjust the offset of the fixed parts
                 for (int i = 0; i < fixedCount; i++)
-                    dynamicStackLayout[i] += offset;
+                    dynamicStackLayout[i] += (short)offset;
 
                 stackLayout = dynamicStackLayout;
             }
@@ -234,9 +234,9 @@ namespace Spaghett.Runtimes.Execution
                         // Must offset all the values that come after, since this one won't be used
                         for (int n = i - 1; n >= 0; n--)
                             if(stackLayout[n] < 0 && node.GetInputTypeClass(n) == dataClass)
-                                stackLayout[n] += stackOffset;
+                                stackLayout[n] += (short)stackOffset;
 
-                        stackLayout[i] = Runtime.GetLocalValueMapping(source);
+                        stackLayout[i] = (short)Runtime.GetLocalValueMapping(source);
                     }
                     else
                     {
