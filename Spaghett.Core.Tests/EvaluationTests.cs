@@ -532,7 +532,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void MultiConditionalEvaluation()
+        public void MultiValueConditionalEvaluation()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -592,6 +592,69 @@ namespace Spaghett.Core.Tests
             runtime.RunEvaluation(context);
             runtime.EndStackFrame(context);
             Assert.AreEqual(A_VALUE + C_VALUE, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void MultiObjectConditionalEvaluation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var a = runtime.AddNode<ObjectConstant<string>>();
+            var b = runtime.AddNode<ObjectConstant<string>>();
+            var c = runtime.AddNode<ObjectConstant<string>>();
+            var c0 = runtime.AddNode<ValueConstant<bool>>();
+            var c1 = runtime.AddNode<ValueConstant<bool>>();
+            var conditional0 = runtime.AddNode<ObjectConditional<string>>();
+            var conditional1 = runtime.AddNode<ObjectConditional<string>>();
+            var add = runtime.AddNode<TestStringConcatNode>();
+
+            runtime.AddExport(add);
+
+            a.Value = "A";
+            b.Value = "B";
+            c.Value = "C";
+
+            conditional0.OnFalse.Source = conditional1;
+            conditional0.OnTrue.Source = b;
+            conditional0.Condition.Source = c0;
+
+            conditional1.OnFalse.Source = a;
+            conditional1.OnTrue.Source = c;
+            conditional1.Condition.Source = c1;
+
+            add.A.Source = a;
+            add.B.Source = conditional0;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+            Assert.AreEqual("AA", context.Objects.Pop<string>());
+
+            c0.Value = true;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+            Assert.AreEqual("AB", context.Objects.Pop<string>());
+
+            c1.Value = true;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+            Assert.AreEqual("AB", context.Objects.Pop<string>());
+
+            c0.Value = false;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+            Assert.AreEqual("AC", context.Objects.Pop<string>());
         }
 
         [TestMethod]
