@@ -420,7 +420,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void ConditionalEvaluation()
+        public void ConditionalValueEvaluation()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -429,10 +429,10 @@ namespace Spaghett.Core.Tests
             var b = runtime.AddValueImport<float>();
             var condition = runtime.AddValueImport<bool>();
 
-            var conditional = runtime.AddNode<TestConditionalNode>();
+            var conditional = runtime.AddNode<ValueConditional<float>>();
 
-            conditional.True.Source = a;
-            conditional.False.Source = b;
+            conditional.OnTrue.Source = a;
+            conditional.OnFalse.Source = b;
             conditional.Condition.Source = condition;
 
             runtime.AddExport(conditional);
@@ -473,6 +473,62 @@ namespace Spaghett.Core.Tests
             result = context.Values.Pop<float>();
 
             Assert.AreEqual(result, B_VALUE);
+        }
+
+        [TestMethod]
+        public void ConditionalObjectEvaluation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var a = runtime.AddObjectImport<string>();
+            var b = runtime.AddObjectImport<string>();
+            var condition = runtime.AddValueImport<bool>();
+
+            var conditional = runtime.AddNode<ObjectConditional<string>>();
+
+            conditional.OnTrue.Source = a;
+            conditional.OnFalse.Source = b;
+            conditional.Condition.Source = condition;
+
+            runtime.AddExport(conditional);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.SetObjectImport<string>(a, "A", context);
+            runtime.SetObjectImport<string>(b, "B", context);
+            runtime.SetValueImport<bool>(condition, false, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var result = context.Objects.Pop<string>();
+
+            Assert.AreEqual(result, "B");
+
+            runtime.BeginStackFrame(context);
+            runtime.SetObjectImport<string>(a, "A", context);
+            runtime.SetObjectImport<string>(b, "B", context);
+            runtime.SetValueImport<bool>(condition, true, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            result = context.Objects.Pop<string>();
+
+            Assert.AreEqual(result, "A");
+
+            runtime.BeginStackFrame(context);
+            runtime.SetObjectImport<string>(a, "A", context);
+            runtime.SetObjectImport<string>(b, "B", context);
+            runtime.SetValueImport<bool>(condition, false, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            result = context.Objects.Pop<string>();
+
+            Assert.AreEqual(result, "B");
         }
 
         [TestMethod]
