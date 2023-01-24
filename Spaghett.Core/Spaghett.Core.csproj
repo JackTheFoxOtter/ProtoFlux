@@ -110,6 +110,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>CastNodes.tt</DependentUpon>
     </Compile>
+    <Compile Include="Execution Runtime\Core Nodes\Cast\ValueToObject.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Constant.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Demultiplex.cs" />
     <Compile Include="Execution Runtime\Core Nodes\EvaluationPoint.cs" />
