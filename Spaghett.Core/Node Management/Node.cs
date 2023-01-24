@@ -56,6 +56,7 @@ namespace Spaghett.Core
         IOutputList GetOutputList(int index);
         string GetOutputListName(int index);
 
+        string GetImpulseName(int index);
         IAction GetImpulseTarget(int index);
         void SetImpulseTarget(int index, IAction target);
         IAction GetAction(int index);
@@ -465,6 +466,18 @@ namespace Spaghett.Core
             var list = GetDynamicImpulseList(ref index, out _);
 
             return list.GetImpulse(index).Target;
+        }
+
+        public virtual string GetImpulseName(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedImpulseCount)
+                return metadata.FixedImpulses[index].Name;
+
+            GetDynamicImpulseList(ref index, out var listMetadata);
+
+            return listMetadata.Name + $".[{index}]";
         }
 
         public virtual void SetImpulseTarget(int index, IAction target)

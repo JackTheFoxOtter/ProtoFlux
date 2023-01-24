@@ -320,5 +320,10 @@ namespace Spaghett.Runtimes.Execution
         {
             throw new NotImplementedException();
         }
+
+        public string GetImpulseName(int index)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

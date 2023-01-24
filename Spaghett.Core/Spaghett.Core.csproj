@@ -70,6 +70,7 @@
     <Compile Include="Change Tracking\ChangeTrackingData.cs" />
     <Compile Include="Change Tracking\ContinouslyChangingAttribute.cs" />
     <Compile Include="Change Tracking\NodeGroup_ChangeTracking.cs" />
+    <Compile Include="Debugging\GroupStructureDebug.cs" />
     <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Action.cs" />
     <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Buffer.cs" />
     <Compile Include="DSP Runtime\Array Runtime\DSP_Array_BuildContext.cs" />
