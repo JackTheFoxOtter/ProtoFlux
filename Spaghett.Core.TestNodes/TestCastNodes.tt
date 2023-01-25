@@ -6,8 +6,10 @@
 <#@ output extension=".cs" #>
 
 using Spaghett.Core;
+using Spaghett.Runtimes.Execution;
+using Spaghett.Runtimes.Execution.Nodes.Casts;
 
-namespace Spaghett.Runtimes.Execution.Nodes.Casts
+namespace Spaghett.Core.TestNodes
 {
 <#
 
@@ -24,7 +26,7 @@ foreach(var typeFrom in all)
 		#>
 
 		[ValueCast(typeof(<#=typeFrom#>), typeof(<#=typeTo#>))]
-		public class Cast_<#=typeFrom#>_<#=typeTo#> : ValueCast<<#=typeFrom#>, <#=typeTo#>>
+		public class TestCast_<#=typeFrom#>_<#=typeTo#> : ValueCast<<#=typeFrom#>, <#=typeTo#>>
 		{
 			protected override <#=typeTo#> Compute(ExecutionContext context) => (<#=typeTo#>)Input.ReadValue(context);
 		}
