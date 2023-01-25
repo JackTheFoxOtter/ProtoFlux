@@ -7,8 +7,44 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution.Nodes
 {
-    [NodeOverload("Core.WriteLatch")]
-    public class ValueWriteLatch<C, T> : VoidNode<C>
+    public abstract class WriteLatchBase<C, T> : VoidNode<C>
+        where C : ExecutionContext
+    {
+        public Impulse OnSet;
+        public Impulse OnReset;
+        public Impulse OnFail;
+
+        public readonly Spaghett.Core.Action Set;
+        public readonly Spaghett.Core.Action Reset;
+
+        public void DoSet(C context)
+        {
+            var variable = GetVariable(context);
+
+            if (variable?.Write(GetSetValue(variable, context), context) ?? false)
+                context.ContinueWith(OnSet);
+            else
+                context.ContinueWith(OnFail);
+        }
+
+        public void DoReset(C context)
+        {
+            var variable = GetVariable(context);
+
+            if (variable?.Write(GetResetValue(variable, context), context) ?? false)
+                context.ContinueWith(OnReset);
+            else
+                context.ContinueWith(OnFail);
+        }
+
+        protected abstract IVariable<C, T> GetVariable(C context);
+
+        protected abstract T GetSetValue(IVariable<C, T> variable, C context);
+        protected abstract T GetResetValue(IVariable<C, T> variable, C context);
+    }
+
+    [NodeOverload("Core.DirectWriteLatch")]
+    public class DirectValueWriteLatch<C, T> : WriteLatchBase<C, T>
         where C : ExecutionContext
         where T : unmanaged
     {
@@ -17,82 +53,61 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public ValueInput<T> SetValue;
         public ValueInput<T> ResetValue;
 
-        public Impulse OnSet;
-        public Impulse OnReset;
-        public Impulse OnFail;
-
-        public readonly Spaghett.Core.Action Set;
-        public readonly Spaghett.Core.Action Reset;
-
-        public void DoSet(C context)
-        {
-            if (Variable.Target == null)
-                context.ContinueWith(OnFail);
-            else
-            {
-                Variable.Target.Write(SetValue.Evaluate(context), context);
-                context.ContinueWith(OnSet);
-            }
-        }
-
-        public void DoReset(C context)
-        {
-            if (Variable.Target == null)
-                context.ContinueWith(OnFail);
-            else
-            {
-                Variable.Target.Write(ResetValue.Evaluate(context), context);
-                context.ContinueWith(OnReset);
-            }
-        }
+        protected override IVariable<C, T> GetVariable(C context) => Variable.Target;
+        protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
+        protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
     }
 
-    [NodeOverload("Core.WriteLatch")]
-    public class ObjectWriteLatch<C, T> : VoidNode<C>
-    where C : ExecutionContext
+    [NodeOverload("Core.DirectWriteLatch")]
+    public class DirectObjectWriteLatch<C, T> : WriteLatchBase<C, T>
+        where C : ExecutionContext
     {
         public Reference<IVariable<C, T>> Variable;
 
         public ObjectInput<T> SetValue;
         public ObjectInput<T> ResetValue;
 
-        public Impulse OnSet;
-        public Impulse OnReset;
-        public Impulse OnFail;
-
-        public readonly Spaghett.Core.Action Set;
-        public readonly Spaghett.Core.Action Reset;
-
-        public void DoSet(C context)
-        {
-            if (Variable.Target == null)
-                context.ContinueWith(OnFail);
-            else
-            {
-                Variable.Target.Write(SetValue.Evaluate(context), context);
-                context.ContinueWith(OnSet);
-            }
-        }
-
-        public void DoReset(C context)
-        {
-            if (Variable.Target == null)
-                context.ContinueWith(OnFail);
-            else
-            {
-                Variable.Target.Write(ResetValue.Evaluate(context), context);
-                context.ContinueWith(OnReset);
-            }
-        }
+        protected override IVariable<C, T> GetVariable(C context) => Variable.Target;
+        protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
+        protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
     }
 
-    public class ValueWriteLatch<T> : ValueWriteLatch<ExecutionContext, T>
-    where T : unmanaged
+    [NodeOverload("Core.WriteLatch")]
+    public class ValueWriteLatch<C, T> : WriteLatchBase<C, T>
+        where C : ExecutionContext
+        where T : unmanaged
+    {
+        public ObjectInput<IVariable<C, T>> Variable;
+
+        public ValueInput<T> SetValue;
+        public ValueInput<T> ResetValue;
+
+        protected override IVariable<C, T> GetVariable(C context) => Variable.Evaluate(context);
+        protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
+        protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
+    }
+
+    [NodeOverload("Core.WriteLatch")]
+    public class ObjectWriteLatch<C, T> : WriteLatchBase<C, T>
+        where C : ExecutionContext
+    {
+        public ObjectInput<IVariable<C, T>> Variable;
+
+        public ObjectInput<T> SetValue;
+        public ObjectInput<T> ResetValue;
+
+        protected override IVariable<C, T> GetVariable(C context) => Variable.Evaluate(context);
+        protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
+        protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
+    }
+
+    public class DirectValueWriteLatch<T> : DirectValueWriteLatch<ExecutionContext, T>
+        where T : unmanaged
     {
 
     }
 
-    public class ObjectWriteLatch<T> : ObjectWriteLatch<ExecutionContext, T>
+    public class DirectObjectWriteLatch<T> : DirectObjectWriteLatch<ExecutionContext, T>
     {
 
     }
