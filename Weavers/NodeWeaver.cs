@@ -314,6 +314,9 @@ namespace Weavers
             if (arg.Value is double d)
                 return Instruction.Create(OpCodes.Ldc_R8, d);
 
+            if (arg.Value is string str)
+                return Instruction.Create(OpCodes.Ldstr, str);
+
             throw new NotImplementedException($"Missing support for argument of type {arg.Value?.GetType()}");
         }
 
