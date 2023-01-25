@@ -319,7 +319,7 @@ namespace Spaghett.Core.Tests
 
             var intVar = runtime.AddNode<LocalValue<int>>();
             var floatVar = runtime.AddNode<LocalValue<float>>();
-            var write = runtime.AddNode<ValueWrite<ExecutionContext, int>>();
+            var write = runtime.AddNode<DirectValueWrite<ExecutionContext, int>>();
             var intSource = runtime.AddNode<ValueConstant<int>>();
 
             runtime.AddImpulseImport(write);
@@ -348,7 +348,7 @@ namespace Spaghett.Core.Tests
             var writeFloat = overload.GetSwappedNode(write);
 
             Assert.AreNotEqual(null, writeFloat);
-            Assert.AreEqual(typeof(ValueWrite<ExecutionContext, float>), writeFloat.GetType());
+            Assert.AreEqual(typeof(DirectValueWrite<ExecutionContext, float>), writeFloat.GetType());
 
             // We can technically rebuild inside of a stack frame, because we haven't
             // added or removed any nodes that would change the stack layout

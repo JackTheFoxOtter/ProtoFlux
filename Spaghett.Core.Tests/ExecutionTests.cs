@@ -458,7 +458,7 @@ namespace Spaghett.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var store = runtime.AddNode<StoredValue<int>>();
-            var write = runtime.AddNode<ValueWrite<int>>();
+            var write = runtime.AddNode<DirectValueWrite<int>>();
             var operationNode = runtime.AddNode<TestExecutionOperationNode>();
 
             write.Variable.Target = store;
@@ -486,7 +486,7 @@ namespace Spaghett.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var store = runtime.AddNode<StoredValue<int>>();
-            var write = runtime.AddNode<ValueWrite<int>>();
+            var write = runtime.AddNode<DirectValueWrite<int>>();
             var operationNode = runtime.AddNode<TestExecutionOperationNode>();
 
             write.Variable.Target = store;
@@ -530,7 +530,7 @@ namespace Spaghett.Core.Tests
 
             operationNode.Pulse.Target = impulseExport;
 
-            var write = rootRuntime.AddNode<ValueWrite<int>>();
+            var write = rootRuntime.AddNode<DirectValueWrite<int>>();
             var local = rootRuntime.AddNode<LocalValue<int>>();
             var constant = rootRuntime.AddNode<ValueConstant<int>>();
             var nested = rootRuntime.AddNestedNode(nestedRuntime);

@@ -11,6 +11,6 @@ namespace Spaghett.Runtimes.Execution
         where C : ExecutionContext
     {
         T Read(C context);
-        void Write(T value, C context);
+        bool Write(T value, C context);
     }
 }

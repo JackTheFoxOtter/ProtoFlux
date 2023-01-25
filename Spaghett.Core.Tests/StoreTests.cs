@@ -19,8 +19,8 @@ namespace Spaghett.Core.Tests
 
             var store = runtime.AddNode<StoredValue<int>>();
             var local = runtime.AddNode<LocalValue<int>>();
-            var storeWrite = runtime.AddNode<ValueWrite<int>>();
-            var localWrite = runtime.AddNode<ValueWrite<int>>();
+            var storeWrite = runtime.AddNode<DirectValueWrite<int>>();
+            var localWrite = runtime.AddNode<DirectValueWrite<int>>();
             var addStore = runtime.AddNode<TestAddNodeInt>();
             var addLocal = runtime.AddNode<TestAddNodeInt>();
             var one = runtime.AddNode<ValueConstant<int>>();

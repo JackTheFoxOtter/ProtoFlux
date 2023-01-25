@@ -16,7 +16,11 @@ namespace Spaghett.Runtimes.Execution.Nodes
         protected override T Compute(ExecutionContext context) => _data.Read(context);
 
         public T Read(ExecutionContext context) => _data.Read(context);
-        public void Write(T value, ExecutionContext context) => _data.Write(value, context);
+        public bool Write(T value, ExecutionContext context)
+        {
+            _data.Write(value, context);
+            return true;
+        }
     }
 
     [NodeOverload("Core.Store")]
@@ -27,6 +31,10 @@ namespace Spaghett.Runtimes.Execution.Nodes
         protected override T Compute(ExecutionContext context) => _data.Read(context);
 
         public T Read(ExecutionContext context) => _data.Read(context);
-        public void Write(T value, ExecutionContext context) => _data.Write(value, context);
+        public bool Write(T value, ExecutionContext context)
+        {
+            _data.Write(value, context);
+            return true;
+        }
     }
 }
