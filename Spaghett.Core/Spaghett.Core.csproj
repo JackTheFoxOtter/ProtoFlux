@@ -127,7 +127,7 @@
     <Compile Include="Execution Runtime\Core Nodes\Operators\Equals.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\IsNull.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Operators\NotEquals.cs" />
-    <Compile Include="Execution Runtime\Core Nodes\Operators\NullCoalescing.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Operators\NullCoalesce.cs" />
     <Compile Include="Execution Runtime\Core Nodes\ReferenceToOutput.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Relay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\StoredValue.cs" />

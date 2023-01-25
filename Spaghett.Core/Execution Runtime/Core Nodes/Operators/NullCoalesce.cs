@@ -7,8 +7,8 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution.Nodes
 {
-    [NodeOverload("Core.NullCoalescing")]
-    public class NullCoalescing<T> : ObjectFunctionNode<ExecutionContext, T>
+    [NodeOverload("Core.NullCoalesce")]
+    public class NullCoalesce<T> : ObjectFunctionNode<ExecutionContext, T>
         where T : class
     {
         public ObjectInput<T> A;
@@ -26,8 +26,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
         }
     }
 
-    [NodeOverload("Core.MultiNullCoalescing")]
-    public class MultiNullCoalescing<T> : ObjectFunctionNode<ExecutionContext, T>
+    [NodeOverload("Core.MultiNullCoalesce")]
+    public class MultiNullCoalesce<T> : ObjectFunctionNode<ExecutionContext, T>
         where T : class
     {
         [ConditionalInput]
