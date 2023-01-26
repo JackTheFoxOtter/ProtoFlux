@@ -111,4 +111,15 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
 
     }
+
+    public class ValueWriteLatch<T> : ValueWriteLatch<ExecutionContext, T>
+    where T : unmanaged
+    {
+
+    }
+
+    public class ObjectWriteLatch<T> : ObjectWriteLatch<ExecutionContext, T>
+    {
+
+    }
 }
