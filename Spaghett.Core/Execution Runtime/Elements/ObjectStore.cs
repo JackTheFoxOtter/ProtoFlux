@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    internal class ObjectStore<T> : IStore<T>
+    public struct ObjectStore<T> : IStore<T>
     {
         internal int offset;
 
