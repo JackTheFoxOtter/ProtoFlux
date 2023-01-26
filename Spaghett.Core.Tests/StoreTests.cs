@@ -83,5 +83,33 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(1, context.Values.Pop<int>(), "Local - Iteration Reset");
             Assert.AreEqual(1, context.Values.Pop<int>(), "Store - Iteration Reset");
         }
+
+        [TestMethod]
+        public void InheritedStore()
+        {
+            const float TEST_VALUE = 42.42f;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var store = runtime.AddNode<TestDerivedStore>();
+            var relay = runtime.AddNode<ValueRelay<float>>();
+
+            relay.Input.Source = store;
+
+            runtime.AddExport(relay);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.DoOnEachNode<TestDerivedStore>((n, c) => n.SetLocal(TEST_VALUE, c), context);
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(TEST_VALUE, context.Values.Pop<float>());
+        }
     }
 }

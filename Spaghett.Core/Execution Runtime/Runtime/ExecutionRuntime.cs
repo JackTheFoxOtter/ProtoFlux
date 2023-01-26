@@ -624,7 +624,7 @@ namespace Spaghett.Runtimes.Execution
 
         #region RUNNING EVENTS
 
-        public void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes = null)
+        public void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache = true, HashSet<NodeRuntime> walkedRuntimes = null)
             where T : INode
         {
             if (walkedRuntimes == null)
