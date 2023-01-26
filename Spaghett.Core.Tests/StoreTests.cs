@@ -107,9 +107,10 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
+            runtime.BeginStackFrame(context);
+
             runtime.DoOnEachNode<TestDerivedStore>((n, c) => n.SetLocal(TEST_B, c), context);
 
-            runtime.BeginStackFrame(context);
             runtime.RunEvaluation(context);
             runtime.EndStackFrame(context);
 
