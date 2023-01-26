@@ -87,14 +87,18 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public void InheritedStore()
         {
-            const float TEST_VALUE = 42.42f;
+            const float TEST_A = 42.00f;
+            const float TEST_B = 0.42f;
 
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
+            var const0 = runtime.AddNode<ValueConstant<float>>();
             var store = runtime.AddNode<TestDerivedStore>();
             var relay = runtime.AddNode<ValueRelay<float>>();
 
+            const0.Value = TEST_A;
+            store.Input.Source = const0;
             relay.Input.Source = store;
 
             runtime.AddExport(relay);
@@ -103,13 +107,13 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
-            runtime.DoOnEachNode<TestDerivedStore>((n, c) => n.SetLocal(TEST_VALUE, c), context);
+            runtime.DoOnEachNode<TestDerivedStore>((n, c) => n.SetLocal(TEST_B, c), context);
 
             runtime.BeginStackFrame(context);
             runtime.RunEvaluation(context);
             runtime.EndStackFrame(context);
 
-            Assert.AreEqual(TEST_VALUE, context.Values.Pop<float>());
+            Assert.AreEqual(TEST_A + TEST_B, context.Values.Pop<float>());
         }
     }
 }

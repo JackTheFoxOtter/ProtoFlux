@@ -12,16 +12,20 @@ namespace Spaghett.Core.TestNodes
     {
         ValueLocal<T> local;
 
+        public ValueInput<T> Input;
+
         public void SetLocal(T value, ExecutionContext context)
         {
             local.Write(value, context);
         }
 
-        protected override T Compute(ExecutionContext context) => local.Read(context);
+        protected override T Compute(ExecutionContext context) => Combine(local.Read(context), Input.ReadValue(context));
+
+        protected abstract T Combine(T a, T b);
     }
 
     public class TestDerivedStore : StoreBase<float>
     {
-        
+        protected override float Combine(float a, float b) => a + b;
     }
 }
