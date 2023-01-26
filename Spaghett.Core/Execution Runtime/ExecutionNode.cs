@@ -244,7 +244,7 @@ namespace Spaghett.Runtimes.Execution
                     metadata.DynamicActions.Add(new ActionListExecutionMetadata(method));
                 }
 
-                foreach (var field in GetType().GetFields(LOCALS_BIND_FLAGS))
+                foreach (var field in type.EnumerateAllInstanceFields(t => !t.IsGenericType || t.GetGenericTypeDefinition() != typeof(ExecutionNode<>)))
                 {
                     if (field.FieldType.IsGenericType)
                     {

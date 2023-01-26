@@ -240,6 +240,7 @@
     <Compile Include="Output.cs" />
     <Compile Include="Elements\Fixed\ValueOutput.cs" />
     <Compile Include="Elements\Dynamic\ValueOutputList.cs" />
+    <Compile Include="Utility\ReflectionHelper.cs" />
     <Compile Include="ValueCastAttribute.cs" />
   </ItemGroup>
   <ItemGroup>
