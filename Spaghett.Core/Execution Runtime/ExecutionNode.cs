@@ -430,4 +430,12 @@ namespace Spaghett.Runtimes.Execution
 
         protected abstract bool Do(C context);
     }
+
+    public abstract class ActionBranchNode<C> : ActionNode<C>
+        where C : ExecutionContext
+    {
+        public override void Run(C context) => context.ContinueWith(Do(context));
+
+        protected abstract Impulse Do(C context);
+    }
 }
