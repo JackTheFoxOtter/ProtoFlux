@@ -96,8 +96,8 @@
     <Compile Include="DSP Runtime\DSP_Sequence.cs" />
     <Compile Include="DSP Runtime\IDSP_Node.cs" />
     <Compile Include="DSP Runtime\Metadata\DSP_NodeMetadata.cs" />
-    <Compile Include="Elements\Fixed\Action.cs" />
-    <Compile Include="Elements\Dynamic\ActionList.cs" />
+    <Compile Include="Elements\Fixed\Operation.cs" />
+    <Compile Include="Elements\Dynamic\OperationList.cs" />
     <Compile Include="ConditionalInput.cs" />
     <Compile Include="DataClass.cs" />
     <Compile Include="DefaultValue.cs" />
@@ -170,13 +170,13 @@
     <Compile Include="Execution Runtime\Special Nodes\NestedNode.cs" />
     <Compile Include="Execution Runtime\Elements\ValueLocal.cs" />
     <Compile Include="Execution Runtime\Context\ValueStack.cs" />
-    <Compile Include="Elements\IAction.cs" />
+    <Compile Include="Elements\IOperation.cs" />
     <Compile Include="Elements\IImpulse.cs" />
     <Compile Include="Elements\IInput.cs" />
     <Compile Include="Elements\Dynamic\IInputList.cs" />
     <Compile Include="ICrossRuntimeInput.cs" />
     <Compile Include="ImplicitImpulseAttribute.cs" />
-    <Compile Include="Elements\Fixed\Impulse.cs" />
+    <Compile Include="Elements\Fixed\DynamicImpulse.cs" />
     <Compile Include="Elements\Dynamic\ImpulseList.cs" />
     <Compile Include="Elements\Dynamic\ObjectInputList.cs" />
     <Compile Include="Elements\Dynamic\ObjectOutputList.cs" />

@@ -42,7 +42,7 @@ namespace Spaghett.Core
         ImpulseExportNode exportNode;
         List<IOutput> dataExports = new List<IOutput>();
         OutputList dataImports;
-        List<IAction> impulseImports = new List<IAction>();
+        List<IOperation> impulseImports = new List<IOperation>();
         List<ImpulseExport> impulseExports = new List<ImpulseExport>();
 
         public int DataImportsCount => dataImports.Count;
@@ -64,11 +64,11 @@ namespace Spaghett.Core
         public void ClearValueExports() => dataExports.Clear();
 
         public int ImpulseImportsCount => impulseImports.Count;
-        public void AddImpulseImport(IAction action) => impulseImports.Add(action);
+        public void AddImpulseImport(IOperation operation) => impulseImports.Add(operation);
         public void RemoveImpulseImport(int index) => impulseImports.RemoveAt(index);
-        public void SetImpulseImport(int index, IAction action) => impulseImports[index] = action;
+        public void SetImpulseImport(int index, IOperation operation) => impulseImports[index] = operation;
         public void ClearImpulseImports() => impulseImports.Clear();
-        public IAction GetImpulseImport(int index) => impulseImports[index];
+        public IOperation GetImpulseImport(int index) => impulseImports[index];
 
         public int ImpulseExportCount => impulseExports.Count;
         public ImpulseExport AddImpulseExport()

@@ -74,7 +74,7 @@ namespace Spaghett.Core
 
                 // copy the layout for dynamic structures of the node
                 node.CopyDynamicOutputLayout(overload.Key);
-                node.CopyDynamicActionLayout(overload.Key);
+                node.CopyDynamicOperationLayout(overload.Key);
             }
 
             // Remap all the inputs and outputs

@@ -141,7 +141,7 @@ namespace Spaghett.Runtimes.Execution
         NodeGroup INestedNode.TargetGroup => Target?.Group;
         NodeRuntime INestedNode.TargetRuntime => Target;
 
-        public override bool CanBeEvaluated => Actions.Count == 0 && Impulses.Count == 0;
+        public override bool CanBeEvaluated => Operations.Count == 0 && Impulses.Count == 0;
 
         // If it has no impulses at all, it can be used purely in evaluation sequence, with all the inputs
         // pre-evaluated. Otherwise it will have to evaluate its inputs dynamically, because its outputs might be
@@ -150,7 +150,7 @@ namespace Spaghett.Runtimes.Execution
 
         public readonly InputList Inputs;
         public readonly OutputList Outputs;
-        public readonly ActionList Actions;
+        public readonly OperationList Operations;
         public readonly ImpulseList Impulses;
 
         public IOutput GetTargetExport(IOutput output)
@@ -184,7 +184,7 @@ namespace Spaghett.Runtimes.Execution
             Inputs.Clear();
             Outputs.Clear();
             Impulses.Clear();
-            Actions.Clear();
+            Operations.Clear();
 
             _inputMappings.Clear();
             _outputMappings.Clear();
@@ -245,7 +245,7 @@ namespace Spaghett.Runtimes.Execution
 
             for (int i = 0; i < Target.ImpulseImportsCount; i++)
             {
-                Actions.AddAction();
+                Operations.AddOperation();
             }
         }
 
@@ -275,7 +275,7 @@ namespace Spaghett.Runtimes.Execution
             FinishNestedFrame(context);
         }
 
-        protected void DoActions(C context, int index)
+        protected void DoOperations(C context, int index)
         {
             EnterTargetFrame(context);
 

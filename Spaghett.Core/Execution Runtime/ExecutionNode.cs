@@ -14,7 +14,7 @@ namespace Spaghett.Runtimes.Execution
         where C : ExecutionContext
     {
         static ConcurrentDictionary<Type, ExecutionNodeMetadata> _metadataCache = new ConcurrentDictionary<Type, ExecutionNodeMetadata>();
-        const BindingFlags ACTION_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        const BindingFlags OPERATION_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         const BindingFlags LOCALS_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         const BindingFlags STORES_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
@@ -71,36 +71,36 @@ namespace Spaghett.Runtimes.Execution
             return ExecutionHelper.SizeOf(type);
         }
 
-        public virtual ExecutionActionHandler<T> GetActionHandler<T>(int index)
+        public virtual ExecutionOperationHandler<T> GetOperationHandler<T>(int index)
             where T : ExecutionContext
         {
             var metadata = ExecutionMetadata;
-            var action = metadata.FixedActions[index];
+            var operation = metadata.FixedOperations[index];
 
             MethodInfo method;
 
-            if (action.Method == null)
+            if (operation.Method == null)
             {
-                // is self action
+                // is self operation
                 method = GetType().GetMethod("Run");
             }
             else
-                method = action.Method;
+                method = operation.Method;
 
-            var targetType = typeof(ExecutionActionHandler<T>);
+            var targetType = typeof(ExecutionOperationHandler<T>);
 
-            return (ExecutionActionHandler<T>)Delegate.CreateDelegate(targetType, this, method);
+            return (ExecutionOperationHandler<T>)Delegate.CreateDelegate(targetType, this, method);
         }
 
-        public virtual ExecutionActionHandler<T> GetDynamicActionHandler<T>(int listIndex, int index)
+        public virtual ExecutionOperationHandler<T> GetDynamicOperationHandler<T>(int listIndex, int index)
             where T : ExecutionContext
         {
             var metadata = ExecutionMetadata;
-            var list = metadata.DynamicActions[listIndex];
+            var list = metadata.DynamicOperations[listIndex];
 
-            var targetType = typeof(ExecutionListActionHandler<T>);
-            var target = (ExecutionListActionHandler<T>)Delegate.CreateDelegate(targetType, this, list.Method);
-            var wrapper = new ExecutionListActionWrapper<T>(target, index);
+            var targetType = typeof(ExecutionListOperationHandler<T>);
+            var target = (ExecutionListOperationHandler<T>)Delegate.CreateDelegate(targetType, this, list.Method);
+            var wrapper = new ExecutionListOperationWrapper<T>(target, index);
 
             return wrapper.Execute;
         }
@@ -217,31 +217,31 @@ namespace Spaghett.Runtimes.Execution
                     }
                 }
 
-                foreach (var action in baseMetadata.FixedActions)
+                foreach (var operation in baseMetadata.FixedOperations)
                 {
-                    if (action.IsSelf)
-                        metadata.FixedActions.Add(new ActionExecutionMetadata());
+                    if (operation.IsSelf)
+                        metadata.FixedOperations.Add(new OperationExecutionMetadata());
                     else
                     {
                         // find a method with the right name
-                        var method = type.GetMethod("Do" + action.Name, ACTION_BIND_FLAGS);
+                        var method = type.GetMethod("Do" + operation.Name, OPERATION_BIND_FLAGS);
 
                         if (method == null)
-                            throw new Exception($"Matching method not found for acton {action.Name}");
+                            throw new Exception($"Matching method not found for operation {operation.Name}");
 
                         // TODO!!! Validate signature?
-                        metadata.FixedActions.Add(new ActionExecutionMetadata(method));
+                        metadata.FixedOperations.Add(new OperationExecutionMetadata(method));
                     }
                 }
 
-                foreach (var actionList in baseMetadata.DynamicActions)
+                foreach (var operationList in baseMetadata.DynamicOperations)
                 {
-                    var method = type.GetMethod("Do" + actionList.Name, ACTION_BIND_FLAGS);
+                    var method = type.GetMethod("Do" + operationList.Name, OPERATION_BIND_FLAGS);
 
                     if (method == null)
-                        throw new Exception($"Matching method not found for action list {actionList.Name}");
+                        throw new Exception($"Matching method not found for operation list {operationList.Name}");
 
-                    metadata.DynamicActions.Add(new ActionListExecutionMetadata(method));
+                    metadata.DynamicOperations.Add(new OperationListExecutionMetadata(method));
                 }
 
                 foreach (var field in type.EnumerateAllInstanceFields(t => !t.IsGenericType || t.GetGenericTypeDefinition() != typeof(ExecutionNode<>)))
@@ -394,23 +394,23 @@ namespace Spaghett.Runtimes.Execution
         protected virtual void Compute(C context) => throw new NotImplementedException();
     }
 
-    public interface IExecutionActionNode : IAction
+    public interface IExecutionOperationNode : IOperation
     {
-        ExecutionActionHandler<C> GetHandler<C>() where C : ExecutionContext;
+        ExecutionOperationHandler<C> GetHandler<C>() where C : ExecutionContext;
     }
 
-    public abstract class ActionNode<C> : ExecutionNode<C>, IExecutionActionNode
+    public abstract class ActionNode<C> : ExecutionNode<C>, IExecutionOperationNode
         where C : ExecutionContext
     {
         public Node OwnerNode => this;
-        public ExecutionActionHandler<C> Handler => Run;
+        public ExecutionOperationHandler<C> Handler => Run;
         public override bool CanBeEvaluated => false;
         public override void Evaluate(C context) => throw new NotSupportedException("Evaluation is not supported for action nodes.");
 
-        public ExecutionActionHandler<T> GetHandler<T>()
+        public ExecutionOperationHandler<T> GetHandler<T>()
             where T : ExecutionContext
         {
-            return (ExecutionActionHandler<T>)(ExecutionActionHandler<C>)Run;
+            return (ExecutionOperationHandler<T>)(ExecutionOperationHandler<C>)Run;
         }
 
         public abstract void Run(C context);

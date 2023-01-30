@@ -12,12 +12,12 @@ namespace Spaghett.Core
 
         class InternalImpulse : IImpulse
         {
-            public IAction Target { get; set; }
+            public IOperation Target { get; set; }
         }
 
         public int Count => impulses.Count;
 
-        public IImpulse AddImpulse(IAction target = null)
+        public IImpulse AddImpulse(IOperation target = null)
         {
             var impulse = new InternalImpulse();
             impulse.Target = target;
@@ -29,7 +29,7 @@ namespace Spaghett.Core
         public void Clear() => impulses.Clear();
 
         public IImpulse GetImpulse(int index) => impulses[index];
-        public IAction GetImpulseTarget(int index) => impulses[index].Target;
-        public void SetImpulseTarget(int index, IAction target) => impulses[index].Target = target;
+        public IOperation GetImpulseTarget(int index) => impulses[index].Target;
+        public void SetImpulseTarget(int index, IOperation target) => impulses[index].Target = target;
     }
 }

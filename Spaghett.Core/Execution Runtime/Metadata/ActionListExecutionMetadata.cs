@@ -7,11 +7,11 @@ using System.Reflection;
 
 namespace Spaghett.Runtimes.Execution
 {
-    public readonly struct ActionListExecutionMetadata
+    public readonly struct OperationListExecutionMetadata
     {
         public readonly MethodInfo Method;
 
-        public ActionListExecutionMetadata(MethodInfo method)
+        public OperationListExecutionMetadata(MethodInfo method)
         {
             this.Method = method;
         }

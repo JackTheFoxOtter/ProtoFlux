@@ -16,6 +16,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         public Impulse LoopStart;
         public Impulse LoopIteration;
+        [ImplicitImpulse]
         public Impulse LoopEnd;
 
         public readonly ValueOutput<int> Iteration;
@@ -43,8 +44,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
                     LoopIteration.Execute(context);
                 }
             }
-
-            context.ContinueWith(LoopEnd);
         }
     }
 }

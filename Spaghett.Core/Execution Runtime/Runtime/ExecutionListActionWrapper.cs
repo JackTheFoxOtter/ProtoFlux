@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Runtimes.Execution
 {
-    internal class ExecutionListActionWrapper<C>
+    internal class ExecutionListOperationWrapper<C>
         where C : ExecutionContext
     {
         public int Index { get; private set; }
-        public ExecutionListActionHandler<C> Handler { get; private set; }
+        public ExecutionListOperationHandler<C> Handler { get; private set; }
 
-        public ExecutionListActionWrapper(ExecutionListActionHandler<C> handler, int index)
+        public ExecutionListOperationWrapper(ExecutionListOperationHandler<C> handler, int index)
         {
             this.Handler = handler;
             this.Index = index;

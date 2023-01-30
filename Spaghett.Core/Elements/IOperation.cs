@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public struct Impulse : IImpulse
+    public interface IOperation
     {
-        public IAction Target { get; set; }
+        Node OwnerNode { get; }
     }
 }

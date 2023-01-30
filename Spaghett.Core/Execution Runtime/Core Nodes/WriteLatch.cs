@@ -14,8 +14,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Impulse OnReset;
         public Impulse OnFail;
 
-        public readonly Spaghett.Core.Action Set;
-        public readonly Spaghett.Core.Action Reset;
+        public readonly Spaghett.Core.Operation Set;
+        public readonly Spaghett.Core.Operation Reset;
 
         public void DoSet(C context)
         {

@@ -13,7 +13,7 @@ namespace Spaghett.Runtimes.Execution
         T EvaluateObject<T>(IOutput output, ExecutionContext context);
         void SetValue<T>(IOutput output, T value, ExecutionContext context) where T : unmanaged;
         void SetObject<T>(IOutput output, T value, ExecutionContext context);
-        void Execute(IAction action, ExecutionContext context);
+        void Execute(IOperation action, ExecutionContext context);
 
         bool RequiresScopeData { get; }
         int ValueStoreSize { get;  }
@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution
         Dictionary<IOutput, int> localValueMapping = new Dictionary<IOutput, int>();
         Dictionary<IExecutionNode<C>, LocalNodeData> localNodes = new Dictionary<IExecutionNode<C>, LocalNodeData>();
 
-        Dictionary<IAction, ActionSequence<C>> actionSequences = new Dictionary<IAction, ActionSequence<C>>();
+        Dictionary<IOperation, ActionSequence<C>> actionSequences = new Dictionary<IOperation, ActionSequence<C>>();
 
         // Stack frame layout of this group
         int _evaluationFlagsSize = 0;
@@ -165,7 +165,7 @@ namespace Spaghett.Runtimes.Execution
             context.Objects.Write(mapping, value);
         }
 
-        public void Execute(IAction action, ExecutionContext context)
+        public void Execute(IOperation action, ExecutionContext context)
         {
             var typedContext = (C)context;
 
@@ -352,7 +352,7 @@ namespace Spaghett.Runtimes.Execution
                     }
 
                 // Generate explicit sequences for all inputs for impulse targets
-                if (node.ActionCount > 0)
+                if (node.OperationCount > 0)
                 { 
                     for (int i = 0; i < node.InputCount; i++)
                     {
@@ -541,7 +541,7 @@ namespace Spaghett.Runtimes.Execution
 
         public void ExecuteImpulseImport(int index, C context) => ExecuteSequence(GetImpulseImport(index), context);
 
-        public void ExecuteSequence(IAction action, C context)
+        public void ExecuteSequence(IOperation action, C context)
         {
             if (context.Continuation != null)
                 throw new InvalidOperationException("Cannot execute sequence while continuation is currently set.");

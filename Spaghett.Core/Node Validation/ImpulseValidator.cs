@@ -17,7 +17,7 @@ namespace Spaghett.Core
         /// <param name="impulseIndex"></param>
         /// <param name="target"></param>
         /// <returns></returns>
-        public static bool IsValidTarget(this INode node, int impulseIndex, IAction target)
+        public static bool IsValidTarget(this INode node, int impulseIndex, IOperation target)
         {
             // cross runtime impulses aren't supported right now
             // in case they're added in the future though, we can provide support for them here
@@ -35,7 +35,7 @@ namespace Spaghett.Core
         /// <param name="impulseIndex">Index of given impulse on the node</param>
         /// <param name="target">The target that this impulse would be set to.</param>
         /// <returns>Whether the given target can be impulse target</returns>
-        public static bool CanImpulse(this INode node, int impulseIndex, IAction target)
+        public static bool CanImpulse(this INode node, int impulseIndex, IOperation target)
         {
             if (!node.IsValidTarget(impulseIndex, target))
                 return false;

@@ -76,10 +76,10 @@ namespace Spaghett.Core
                     metadata.FixedImpulses.Add(new ImpulseMetadata(metadata.FixedImpulseCount, field));
                 else if (field.FieldType == typeof(ImpulseList))
                     metadata.DynamicImpulses.Add(new ImpulseListMetadata(metadata.DynamicImpulseCount, field));
-                else if (field.FieldType == typeof(Action))
-                    metadata.FixedActions.Add(new ActionMetadata(metadata.FixedActionCount, field));
-                else if (field.FieldType == typeof(ActionList))
-                    metadata.DynamicActions.Add(new ActionListMetadata(metadata.FixedActionCount, field));
+                else if (field.FieldType == typeof(Operation))
+                    metadata.FixedOperations.Add(new ActionMetadata(metadata.FixedOperationCount, field));
+                else if (field.FieldType == typeof(OperationList))
+                    metadata.DynamicOperations.Add(new ActionListMetadata(metadata.FixedOperationCount, field));
             }
 
             // TODO!!! Can be both self-output and have additional outputs?
@@ -100,8 +100,8 @@ namespace Spaghett.Core
                     metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, type, i.GenericTypeArguments[0], dataClass));
                 }
 
-                if (i == typeof(IAction))
-                    metadata.FixedActions.Add(new ActionMetadata(metadata.FixedActionCount));
+                if (i == typeof(IOperation))
+                    metadata.FixedOperations.Add(new ActionMetadata(metadata.FixedOperationCount));
             }
 
             if(type.GetCustomAttribute<PassthroughNodeAttribute>() != null)

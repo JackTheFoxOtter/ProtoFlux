@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class Action : IAction
+    public class Operation : IOperation
     {
         public Node OwnerNode { get; private set; }
         public int Index { get; private set; }
 
-        public Action(Node owner, int index)
+        public Operation(Node owner, int index)
         {
             this.OwnerNode = owner;
             this.Index = index;

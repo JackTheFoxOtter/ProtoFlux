@@ -28,15 +28,15 @@ namespace Spaghett.Runtimes.Execution
 
         public int FixedImpulseCount => throw new NotImplementedException();
 
-        public int FixedActionCount => throw new NotImplementedException();
+        public int FixedOperationCount => throw new NotImplementedException();
 
         public int ImpulseCount => throw new NotImplementedException();
 
-        public int ActionCount => throw new NotImplementedException();
+        public int OperationCount => throw new NotImplementedException();
 
         public int DynamicImpulseCount => throw new NotImplementedException();
 
-        public int DynamicActionCount => throw new NotImplementedException();
+        public int DynamicOperationCount => throw new NotImplementedException();
 
         public string Overload => throw new NotImplementedException();
 
@@ -66,12 +66,12 @@ namespace Spaghett.Runtimes.Execution
 
         public abstract void Evaluate(C context);
 
-        public IAction GetAction(int index)
+        public IOperation GetOperation(int index)
         {
             throw new NotImplementedException();
         }
 
-        public ExecutionActionHandler<T> GetActionHandler<T>(int index) where T : ExecutionContext
+        public ExecutionOperationHandler<T> GetOperationHandler<T>(int index) where T : ExecutionContext
         {
             throw new NotImplementedException();
         }
@@ -81,7 +81,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotSupportedException();
         }
 
-        public ExecutionActionHandler<T> GetDynamicActionHandler<T>(int listIndex, int index) where T : ExecutionContext
+        public ExecutionOperationHandler<T> GetDynamicOperationHandler<T>(int listIndex, int index) where T : ExecutionContext
         {
             throw new NotImplementedException();
         }
@@ -91,7 +91,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public IAction GetImpulseTarget(int index)
+        public IOperation GetImpulseTarget(int index)
         {
             throw new NotImplementedException();
         }
@@ -181,7 +181,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public void SetImpulseTarget(int index, IAction target)
+        public void SetImpulseTarget(int index, IOperation target)
         {
             throw new NotImplementedException();
         }
@@ -191,7 +191,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public ActionList GetActionList(int index)
+        public OperationList GetOperationList(int index)
         {
             throw new NotImplementedException();
         }
@@ -211,7 +211,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public string GetActionListName(int index)
+        public string GetOperationListName(int index)
         {
             throw new NotImplementedException();
         }
@@ -221,7 +221,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public void CopyDynamicActionLayout(INode source)
+        public void CopyDynamicOperationLayout(INode source)
         {
             throw new NotImplementedException();
         }

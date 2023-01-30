@@ -51,13 +51,13 @@ namespace Spaghett.Core
             throw new NotImplementedException("Unsuported output type: " + output);
         }
 
-        public static void FindActionIndex(this IAction action, out int index, out int listIndex)
+        public static void FindActionIndex(this IOperation action, out int index, out int listIndex)
         {
             var node = action.OwnerNode;            
 
-            for(int i = 0; i < node.FixedActionCount; i++)
+            for(int i = 0; i < node.FixedOperationCount; i++)
             {
-                if(node.GetAction(i) == action)
+                if(node.GetOperation(i) == action)
                 {
                     index = i;
                     listIndex = -1;
@@ -66,11 +66,11 @@ namespace Spaghett.Core
             }
 
             // list
-            var listAction = (ActionList.Action)action;
+            var listAction = (OperationList.Operation)action;
 
-            for(int i = 0; i < node.DynamicActionCount; i++)
+            for(int i = 0; i < node.DynamicOperationCount; i++)
             {
-                if(node.GetActionList(i) == listAction.List)
+                if(node.GetOperationList(i) == listAction.List)
                 {
                     index = listAction.Index;
                     listIndex = i;
@@ -123,7 +123,7 @@ namespace Spaghett.Core
             return output;
         }
 
-        public static IAction RemapTarget(this IAction target, Dictionary<INode, INode> remappedNodes = null)
+        public static IOperation RemapTarget(this IOperation target, Dictionary<INode, INode> remappedNodes = null)
         {
             if(remappedNodes != null && target.OwnerNode != null 
                 && remappedNodes.TryGetValue(target.OwnerNode, out var replacement))
@@ -135,12 +135,12 @@ namespace Spaghett.Core
 
                 if(listIndex < 0)
                 {
-                    var replacementAction = replacementMetadata.GetActionByName(ownerMetadata.FixedActions[index].Name);
+                    var replacementAction = replacementMetadata.GetActionByName(ownerMetadata.FixedOperations[index].Name);
 
                     if (replacementAction == null)
                         return null;
                     else
-                        return replacement.GetAction(replacementAction.Index);
+                        return replacement.GetOperation(replacementAction.Index);
                 }
                 else
                 {
@@ -149,12 +149,12 @@ namespace Spaghett.Core
                     if (replacementList == null)
                         return null;
 
-                    var list = replacement.GetActionList(replacementList.Index);
+                    var list = replacement.GetOperationList(replacementList.Index);
 
                     if (index >= list.Count)
                         return null;
 
-                    return list.GetAction(index);
+                    return list.GetOperation(index);
                 }
             }
 

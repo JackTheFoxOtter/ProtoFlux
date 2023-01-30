@@ -11,10 +11,10 @@ namespace Spaghett.Runtimes.Execution
         where C : ExecutionContext
     {
         public ExecutionRuntime<C> Runtime { get; private set; }
-        IAction origin;
-        List<ExecutionActionHandler<C>> actionSequence = new List<ExecutionActionHandler<C>>();
+        IOperation origin;
+        List<ExecutionOperationHandler<C>> actionSequence = new List<ExecutionOperationHandler<C>>();
 
-        public ActionSequence(ExecutionRuntime<C> runtime, IAction origin)
+        public ActionSequence(ExecutionRuntime<C> runtime, IOperation origin)
         {
             this.Runtime = runtime;
             this.origin = origin;
@@ -32,7 +32,7 @@ namespace Spaghett.Runtimes.Execution
                 impulseExport.IsLast = true;
         }
 
-        void BuildRecursive(IAction action)
+        void BuildRecursive(IOperation action)
         {
             actionSequence.Add(GetHandler(action));
 
@@ -55,17 +55,17 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        ExecutionActionHandler<C> GetHandler(IAction action)
+        ExecutionOperationHandler<C> GetHandler(IOperation action)
         {
             switch(action)
             {
-                case Spaghett.Core.Action nodeAction:
-                    return ((IExecutionNode)nodeAction.OwnerNode).GetActionHandler<C>(nodeAction.Index);
+                case Spaghett.Core.Operation nodeAction:
+                    return ((IExecutionNode)nodeAction.OwnerNode).GetOperationHandler<C>(nodeAction.Index);
 
-                case ActionList.Action listAction:
-                    return ((IExecutionNode)listAction.OwnerNode).GetDynamicActionHandler<C>(listAction.List.Index, listAction.Index);
+                case OperationList.Operation listAction:
+                    return ((IExecutionNode)listAction.OwnerNode).GetDynamicOperationHandler<C>(listAction.List.Index, listAction.Index);
 
-                case IExecutionActionNode selfActionNode:
+                case IExecutionOperationNode selfActionNode:
                     return selfActionNode.GetHandler<C>();
 
                 case ImpulseExport export:

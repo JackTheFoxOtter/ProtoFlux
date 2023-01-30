@@ -16,7 +16,7 @@ namespace Spaghett.Runtimes.Execution
         public byte[] ValuesStore { get; private set; }
         public object[] ObjectsStore { get; private set; }
 
-        public IAction Continuation { get; internal set; }
+        public IOperation Continuation { get; internal set; }
         public bool Break { get; internal set; }
         public int ImpulseExport { get; internal set; } = -1;
 
@@ -307,7 +307,7 @@ namespace Spaghett.Runtimes.Execution
             Continuation = impulse.Target;
         }
 
-        public void ContinueWith(IAction action)
+        public void ContinueWith(IOperation action)
         {
             if (Continuation != null)
                 throw new InvalidOperationException("Continuation is already set!");

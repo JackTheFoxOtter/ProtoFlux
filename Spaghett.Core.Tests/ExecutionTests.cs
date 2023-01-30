@@ -309,10 +309,10 @@ namespace Spaghett.Core.Tests
             startStep.Next.Target = multiplex;
 
             multiplex.Impulses.AddImpulse(testFirst);
-            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddAction());
-            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddAction());
-            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddAction());
-            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddAction());
+            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddOperation());
+            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddOperation());
+            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddOperation());
+            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddOperation());
             multiplex.Index.Source = input;
 
             testFirst.OnTriggered += ()=> sequence.Add(-1);
@@ -376,7 +376,7 @@ namespace Spaghett.Core.Tests
             nested.MapTarget();
 
             startStep.Next.Target = ifNode;
-            ifNode.OnTrue.Target = nested.Actions.GetAction(0);
+            ifNode.OnTrue.Target = nested.Operations.GetOperation(0);
             ifNode.OnFalse.Target = export;
             ifNode.Condition.Source = comparison;
 
@@ -427,7 +427,7 @@ namespace Spaghett.Core.Tests
             startStep.Next.Target = forNode;
             forNode.LoopIteration.Target = ifNode;
 
-            ifNode.OnTrue.Target = nested.Actions.GetAction(0);
+            ifNode.OnTrue.Target = nested.Operations.GetOperation(0);
             ifNode.OnFalse.Target = export;
             ifNode.Condition.Source = condition;
 

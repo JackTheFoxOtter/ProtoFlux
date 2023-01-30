@@ -14,11 +14,11 @@ namespace Weavers
         Input,
         Output,
         Impulse,
-        Action,
+        Operation,
         InputList,
         OutputList,
         ImpulseList,
-        ActionList,
+        OperationList,
     }
 
     public class ElementData
@@ -105,8 +105,8 @@ namespace Weavers
             // remove final Ret, it'll be re-added
             processor.RemoveAt(processor.Body.Instructions.Count - 1);
 
-            int actionIndex = 0;
-            int actionListIndex = 0;
+            int operationIndex = 0;
+            int operationListIndex = 0;
 
             foreach (var element in elementTypes)
             {
@@ -123,10 +123,10 @@ namespace Weavers
                     {
                         processor.Emit(OpCodes.Ldarg_0);
 
-                        if (element.type == ElementType.Action)
-                            processor.Emit(OpCodes.Ldc_I4, actionIndex++);
-                        else if (element.type == ElementType.ActionList)
-                            processor.Emit(OpCodes.Ldc_I4, actionListIndex++);
+                        if (element.type == ElementType.Operation)
+                            processor.Emit(OpCodes.Ldc_I4, operationIndex++);
+                        else if (element.type == ElementType.OperationList)
+                            processor.Emit(OpCodes.Ldc_I4, operationListIndex++);
                     }
 
                     processor.Emit(OpCodes.Newobj, fieldCtor);
@@ -370,8 +370,8 @@ namespace Weavers
                 case ElementType.InputList:
                 case ElementType.OutputList:
                 case ElementType.ImpulseList:
-                case ElementType.ActionList:
-                case ElementType.Action:
+                case ElementType.OperationList:
+                case ElementType.Operation:
                     // must be readonly
                     if (!field.IsInitOnly)
                         throw new Exception($"Field {field.Name} on {field.DeclaringType.Name} must be marked as readonly");
@@ -475,8 +475,8 @@ namespace Weavers
             if (typename.Contains("ImpulseList"))
                 return ElementType.ImpulseList;
 
-            if (typename.Contains("ActionList"))
-                return ElementType.ActionList;
+            if (typename.Contains("OperationList"))
+                return ElementType.OperationList;
 
             if (typename.Contains("ValueInput"))
                 return ElementType.Input;
@@ -493,8 +493,8 @@ namespace Weavers
             if (typename.Contains("Impulse"))
                 return ElementType.Impulse;
 
-            if (typename.Contains("Action"))
-                return ElementType.Action;
+            if (typename.Contains("Operation"))
+                return ElementType.Operation;
 
             return ElementType.NONE;
         }

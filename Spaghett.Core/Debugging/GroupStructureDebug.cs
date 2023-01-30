@@ -139,7 +139,7 @@ namespace Spaghett.Core
             return $"{outputInfo} on {source.OwnerNode.GetType().Name} (Type: {source.OutputType} - {source.OutputDataClass})";
         }
 
-        string PrintImpulseTarget(IAction target)
+        string PrintImpulseTarget(IOperation target)
         {
             if (target == null)
                 return "(none)";

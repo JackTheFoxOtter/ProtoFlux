@@ -8,6 +8,6 @@ namespace Spaghett.Core
 {
     public interface ITaskScheduler
     {
-        void Post(Action action);
+        void Post(Operation action);
     }
 }

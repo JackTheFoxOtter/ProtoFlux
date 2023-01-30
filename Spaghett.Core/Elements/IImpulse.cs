@@ -8,6 +8,6 @@ namespace Spaghett.Core
 {
     public interface IImpulse
     {
-        IAction Target { get; set; }
+        IOperation Target { get; set; }
     }
 }

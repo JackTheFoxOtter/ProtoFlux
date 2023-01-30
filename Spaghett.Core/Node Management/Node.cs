@@ -21,16 +21,16 @@ namespace Spaghett.Core
         int InputCount { get; }
         int OutputCount { get; }
         int ImpulseCount { get; }
-        int ActionCount { get; }
+        int OperationCount { get; }
         int FixedInputCount { get; }
         int FixedOutputCount { get; }
         int FixedImpulseCount { get; }
-        int FixedActionCount { get; }
+        int FixedOperationCount { get; }
         int FixedReferenceCount { get; }
         int DynamicInputCount { get; }
         int DynamicOutputCount { get; }
         int DynamicImpulseCount { get; }
-        int DynamicActionCount { get; }
+        int DynamicOperationCount { get; }
 
         void SetInputSource(ElementRef input, IOutput source);
 
@@ -57,13 +57,13 @@ namespace Spaghett.Core
         string GetOutputListName(int index);
 
         string GetImpulseName(int index);
-        IAction GetImpulseTarget(int index);
-        void SetImpulseTarget(int index, IAction target);
-        IAction GetAction(int index);
+        IOperation GetImpulseTarget(int index);
+        void SetImpulseTarget(int index, IOperation target);
+        IOperation GetOperation(int index);
         ImpulseList GetImpulseList(int index);
         string GetImpulseListName(int index);
-        ActionList GetActionList(int index);
-        string GetActionListName(int index);
+        OperationList GetOperationList(int index);
+        string GetOperationListName(int index);
         bool IsImpulseImplicit(int index);
 
         string GetReferenceName(int index);
@@ -73,7 +73,7 @@ namespace Spaghett.Core
         bool TrySetReferenceTarget(int index, INode target);
 
         void CopyDynamicOutputLayout(INode source);
-        void CopyDynamicActionLayout(INode source);
+        void CopyDynamicOperationLayout(INode source);
     }
 
     public abstract partial class Node : INode
@@ -147,17 +147,17 @@ namespace Spaghett.Core
                 return count;
             }
         }
-        public virtual int ActionCount => FixedActionCount;
+        public virtual int OperationCount => FixedOperationCount;
 
         public virtual int FixedInputCount => Metadata.FixedInputCount;
         public virtual int FixedOutputCount => Metadata.FixedOutputCount;
         public virtual int FixedImpulseCount => Metadata.FixedImpulseCount;
-        public virtual int FixedActionCount => Metadata.FixedActionCount;
+        public virtual int FixedOperationCount => Metadata.FixedOperationCount;
         public virtual int FixedReferenceCount => Metadata.FixedReferenceCount;
         public virtual int DynamicInputCount => Metadata.DynamicInputCount;
         public virtual int DynamicOutputCount => Metadata.DynamicOutputCount;
         public virtual int DynamicImpulseCount => Metadata.DynamicImpulseCount;
-        public virtual int DynamicActionCount => Metadata.DynamicActionCount;
+        public virtual int DynamicOperationCount => Metadata.DynamicOperationCount;
 
         public virtual IInputList GetDynamicInputList(ref int index, out InputListMetadata listMetadata)
         {
@@ -450,7 +450,7 @@ namespace Spaghett.Core
             return listMetadata.ChangeType;
         }
 
-        public virtual IAction GetImpulseTarget(int index)
+        public virtual IOperation GetImpulseTarget(int index)
         {
             var metadata = Metadata;
 
@@ -460,7 +460,7 @@ namespace Spaghett.Core
                 var impulse = field.GetValue(this);
                 var prop = field.FieldType.GetProperty("Target");
 
-                return prop.GetValue(impulse) as IAction;
+                return prop.GetValue(impulse) as IOperation;
             }
 
             var list = GetDynamicImpulseList(ref index, out _);
@@ -480,7 +480,7 @@ namespace Spaghett.Core
             return listMetadata.Name + $".[{index}]";
         }
 
-        public virtual void SetImpulseTarget(int index, IAction target)
+        public virtual void SetImpulseTarget(int index, IOperation target)
         {
             var metadata = Metadata;
 
@@ -536,27 +536,27 @@ namespace Spaghett.Core
 
         public virtual string GetImpulseListName(int index) => Metadata.DynamicImpulses[index].Name;
 
-        public virtual IAction GetAction(int index)
+        public virtual IOperation GetOperation(int index)
         {
             var metadata = Metadata;
-            var field = metadata.FixedActions[index].Field;
+            var field = metadata.FixedOperations[index].Field;
             
             // it's an implicit one
             if (field == null)
-                return this as IAction;
+                return this as IOperation;
 
-            return field.GetValue(this) as IAction;
+            return field.GetValue(this) as IOperation;
         }
 
-        public virtual ActionList GetActionList(int index)
+        public virtual OperationList GetOperationList(int index)
         {
             var metadata = Metadata;
-            var field = metadata.DynamicActions[index].Field;
+            var field = metadata.DynamicOperations[index].Field;
 
-            return field.GetValue(this) as ActionList;
+            return field.GetValue(this) as OperationList;
         }
 
-        public virtual string GetActionListName(int index) => Metadata.DynamicActions[index].Name;
+        public virtual string GetOperationListName(int index) => Metadata.DynamicOperations[index].Name;
 
         public virtual bool IsImpulseImplicit(int index)
         {
@@ -638,28 +638,28 @@ namespace Spaghett.Core
             }
         }
 
-        public void CopyDynamicActionLayout(INode node)
+        public void CopyDynamicOperationLayout(INode node)
         {
             var otherMetadata = node.Metadata;
 
-            for(int i = 0; i < DynamicActionCount; i++)
+            for(int i = 0; i < DynamicOperationCount; i++)
             {
-                var list = GetActionList(i);
-                var name = GetActionListName(i);
+                var list = GetOperationList(i);
+                var name = GetOperationListName(i);
 
-                var otherListData = otherMetadata.GetActionListByName(name);
+                var otherListData = otherMetadata.GetOperationListByName(name);
 
                 // there's no matching equivalent, skip
                 if (otherListData == null)
                     continue;
 
-                var otherList = node.GetActionList(otherListData.Index);
+                var otherList = node.GetOperationList(otherListData.Index);
 
                 while(list.Count < otherList.Count)
-                    list.AddAction();
+                    list.AddOperation();
 
                 while (list.Count > otherList.Count)
-                    list.RemoveAction();
+                    list.RemoveOperation();
             }
         }
 

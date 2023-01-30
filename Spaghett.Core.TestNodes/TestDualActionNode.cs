@@ -10,8 +10,8 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestDualActionNode : VoidNode<ExecutionContext>
     {
-        public readonly Action First;
-        public readonly Action Second;
+        public readonly Operation First;
+        public readonly Operation Second;
 
         public event System.Action OnFirst;
         public event System.Action OnSecond;
