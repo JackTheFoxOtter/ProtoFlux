@@ -64,6 +64,8 @@ namespace Spaghett.Runtimes.Execution
 
             public int valueStoreOffset;
             public int objectStoreOffset;
+
+            public override string ToString() => $"Value: {valueBottom}; Object: {objectBottom}; Pins: {pinCount}; Source: {sourceFrame}; ValueStore: {valueStoreOffset}; ObjectStore: {objectStoreOffset}; Runtime: {runtime}";
         }
 
         struct StackLayout

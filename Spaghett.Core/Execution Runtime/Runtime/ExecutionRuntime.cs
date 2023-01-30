@@ -18,6 +18,8 @@ namespace Spaghett.Runtimes.Execution
         bool RequiresScopeData { get; }
         int ValueStoreSize { get;  }
         int ObjectStoreSize { get; }
+        int TotalValueStackSize { get; }
+        int TotalObjectStackSize { get; }
     }
 
     public class ExecutionRuntime<C> : NodeRuntime<IExecutionNode<C>>, IExecutionRuntime
@@ -26,6 +28,9 @@ namespace Spaghett.Runtimes.Execution
         public bool RequiresScopeData => _requiresScopeData;
         public int ValueStoreSize => _valueStoresSize;
         public int ObjectStoreSize => _objectStoresSize;
+
+        public int TotalValueStackSize => _localValueStackSize + _evaluationFlagsSize;
+        public int TotalObjectStackSize => _localObjectStackSize;
 
 
         // Evaluation sequences within this group
@@ -580,7 +585,7 @@ namespace Spaghett.Runtimes.Execution
 
         public void BeginStackFrame(C context)
         {
-            context.AllocateFrame(_localValueStackSize + _evaluationFlagsSize, _localObjectStackSize, this);
+            context.AllocateFrame(TotalValueStackSize, TotalObjectStackSize, this);
 
             if (_evaluationFlagsSize > 0)
                 ClearEvaluatedFlags(context);
