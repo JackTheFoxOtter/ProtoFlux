@@ -43,6 +43,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
                     LoopIteration.Execute(context);
                 }
             }
+
+            context.ContinueWith(LoopEnd);
         }
     }
 }
