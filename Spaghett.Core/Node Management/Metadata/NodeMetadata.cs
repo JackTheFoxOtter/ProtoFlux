@@ -35,6 +35,9 @@ namespace Spaghett.Core
         public bool HasDynamicImpulses => DynamicImpulses.Count > 0;
         public bool HasDynamicActions => DynamicOperations.Count > 0;
 
+        public int FixedContinuationCount { get; private set; }
+        public int FixedCallCount { get; private set; }
+
         Dictionary<string, InputMetadata> _inputsByName;
         Dictionary<string, OutputMetadata> _outputsByName;
         Dictionary<string, InputListMetadata> _inputListsByName;
@@ -74,6 +77,12 @@ namespace Spaghett.Core
                 return data;
 
             return null;
+        }
+
+        public void ComputeMetadata()
+        {
+            FixedContinuationCount = FixedImpulses.Count(c => c.Type == ImpulseType.Continuation);
+            FixedCallCount = FixedImpulses.Count(c => c.Type == ImpulseType.Call);
         }
 
         public InputMetadata GetInputByName(string name) => GetElementByName(name, FixedInputs, ref _inputsByName);

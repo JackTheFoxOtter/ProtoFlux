@@ -12,7 +12,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public override bool CanBeEvaluated => false;
 
         public readonly OperationList Trigger;
-        public Impulse OnTriggered;
+        public Continuation OnTriggered;
         public readonly ValueOutput<int> Index;
 
         public void DoTrigger(ExecutionContext context, int index)

@@ -11,9 +11,9 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public ValueInput<bool> Condition;
 
-        public Impulse LoopStart;
-        public Impulse LoopIteration;
-        public Impulse LoopEnd;
+        public Continuation LoopStart;
+        public Continuation LoopIteration;
+        public Continuation LoopEnd;
 
         public override void Run(ExecutionContext context)
         {

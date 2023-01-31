@@ -48,7 +48,7 @@ namespace Spaghett.Core
             {
                 for (int i = 0; i < node.ImpulseCount; i++)
                 {
-                    if (context.OnlyImplicitImpulses && !node.IsImpulseImplicit(i))
+                    if (context.OnlyDirectFlows && !node.HasSingleContinuation)
                         continue;
 
                     var target = node.GetImpulseTarget(i);

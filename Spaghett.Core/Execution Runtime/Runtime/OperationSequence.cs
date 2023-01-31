@@ -7,14 +7,14 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
 {
-    internal class ActionSequence<C>
+    internal class OperationSequence<C>
         where C : ExecutionContext
     {
         public ExecutionRuntime<C> Runtime { get; private set; }
         IOperation origin;
-        List<ExecutionOperationHandler<C>> actionSequence = new List<ExecutionOperationHandler<C>>();
+        List<ExecutionOperationHandler<C>> operationSequence = new List<ExecutionOperationHandler<C>>();
 
-        public ActionSequence(ExecutionRuntime<C> runtime, IOperation origin)
+        public OperationSequence(ExecutionRuntime<C> runtime, IOperation origin)
         {
             this.Runtime = runtime;
             this.origin = origin;
@@ -26,7 +26,7 @@ namespace Spaghett.Runtimes.Execution
 
             // Check if the last one is impulse export and mark it as last appropriatelly
             // This allows impulse exports to be handled more efficiently as continuations, instead of recursive calls
-            var lastEntry = actionSequence[actionSequence.Count - 1];
+            var lastEntry = operationSequence[operationSequence.Count - 1];
 
             if (lastEntry.Target is ImpulseExportWrapper<C> impulseExport)
                 impulseExport.IsLast = true;
@@ -34,7 +34,7 @@ namespace Spaghett.Runtimes.Execution
 
         void BuildRecursive(IOperation action)
         {
-            actionSequence.Add(GetHandler(action));
+            operationSequence.Add(GetHandler(action));
 
             var node = action.OwnerNode;
 
@@ -44,7 +44,8 @@ namespace Spaghett.Runtimes.Execution
 
             for(int i = 0; i < node.FixedImpulseCount; i++)
             {
-                if (!node.IsImpulseImplicit(i))
+                // Calls can never be sequenced 
+                if (node.GetImpulseType(i) == ImpulseType.Call)
                     continue;
 
                 // automatically sequence any implicit impulse targets
@@ -59,14 +60,14 @@ namespace Spaghett.Runtimes.Execution
         {
             switch(action)
             {
-                case Spaghett.Core.Operation nodeAction:
-                    return ((IExecutionNode)nodeAction.OwnerNode).GetOperationHandler<C>(nodeAction.Index);
+                case Spaghett.Core.Operation nodeOperation:
+                    return ((IExecutionNode)nodeOperation.OwnerNode).GetOperationHandler<C>(nodeOperation.Index);
 
-                case OperationList.Operation listAction:
-                    return ((IExecutionNode)listAction.OwnerNode).GetDynamicOperationHandler<C>(listAction.List.Index, listAction.Index);
+                case OperationList.Operation listOperation:
+                    return ((IExecutionNode)listOperation.OwnerNode).GetDynamicOperationHandler<C>(listOperation.List.Index, listOperation.Index);
 
-                case IExecutionOperationNode selfActionNode:
-                    return selfActionNode.GetHandler<C>();
+                case IExecutionOperationNode selfOperationNode:
+                    return selfOperationNode.GetHandler<C>();
 
                 case ImpulseExport export:
                     var wrapper = new ImpulseExportWrapper<C>(export.Index);
@@ -79,7 +80,7 @@ namespace Spaghett.Runtimes.Execution
 
         internal void Execute(C context)
         {
-            foreach (var action in actionSequence)
+            foreach (var operation in operationSequence)
             {
                 if(context.Continuation != null)
                 {
@@ -94,7 +95,7 @@ namespace Spaghett.Runtimes.Execution
                 if (Runtime.IsEvaluationDirty(context))
                     Runtime.ClearEvaluatedFlags(context);
 
-                action(context);
+                operation(context);
 
                 if (context.Break)
                 {

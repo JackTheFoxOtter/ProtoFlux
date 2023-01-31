@@ -60,11 +60,12 @@ namespace Spaghett.Core
         IOperation GetImpulseTarget(int index);
         void SetImpulseTarget(int index, IOperation target);
         IOperation GetOperation(int index);
-        ImpulseList GetImpulseList(int index);
+        IImpulseList GetImpulseList(int index);
         string GetImpulseListName(int index);
         OperationList GetOperationList(int index);
         string GetOperationListName(int index);
-        bool IsImpulseImplicit(int index);
+        ImpulseType GetImpulseType(int index);
+        bool HasSingleContinuation { get; }
 
         string GetReferenceName(int index);
         Type GetReferenceType(int index);
@@ -501,15 +502,15 @@ namespace Spaghett.Core
             list.SetImpulseTarget(index, target);
         }
 
-        public virtual ImpulseList GetImpulseList(int index)
+        public virtual IImpulseList GetImpulseList(int index)
         {
             var metadata = Metadata;
             var field = metadata.DynamicImpulses[index].Field;
 
-            return field.GetValue(this) as ImpulseList;
+            return field.GetValue(this) as IImpulseList;
         }
 
-        public virtual ImpulseList GetDynamicImpulseList(ref int index, out ImpulseListMetadata listMetadata)
+        public virtual IImpulseList GetDynamicImpulseList(ref int index, out ImpulseListMetadata listMetadata)
         {
             index -= FixedImpulseCount;
 
@@ -558,16 +559,44 @@ namespace Spaghett.Core
 
         public virtual string GetOperationListName(int index) => Metadata.DynamicOperations[index].Name;
 
-        public virtual bool IsImpulseImplicit(int index)
+        public virtual ImpulseType GetImpulseType(int index)
         {
             var metadata = Metadata;
 
             if(index < metadata.FixedImpulseCount)
-                return metadata.FixedImpulses[index].IsImplicit;
+                return metadata.FixedImpulses[index].Type;
 
             GetDynamicImpulseList(ref index, out var listMetadata);
 
-            return listMetadata.IsImplicit;
+            var list = GetImpulseList(listMetadata.Index);
+
+            return list.GetImpulseType(index);
+        }
+
+        public virtual bool HasSingleContinuation
+        {
+            get
+            {
+                var metadata = Metadata;
+
+                if (metadata.FixedContinuationCount == 1 && metadata.DynamicImpulseCount == 0)
+                    return GetImpulseTarget(0) != null;
+
+                // must actually compute
+                bool foundContinuation = false;
+
+                for (int i = 0; i < ImpulseCount; i++)
+                    if (GetImpulseTarget(i) != null && GetImpulseType(i) == ImpulseType.Continuation)
+                    {
+                        // found another continuation, must break
+                        if (foundContinuation)
+                            return false;
+
+                        foundContinuation = true;
+                    }
+
+                return foundContinuation;
+            }
         }
 
         public virtual string GetReferenceName(int index) => Metadata.FixedReferences[index].Name;

@@ -40,20 +40,20 @@ namespace Spaghett.Core
             if (!node.IsValidTarget(impulseIndex, target))
                 return false;
 
-            // This impulse isn't implicit, meaning it can always impulse the target
-            if (!node.IsImpulseImplicit(impulseIndex))
+            // If the impulse is a call, it can always impulse the target - those are dynamic
+            if (node.GetImpulseType(impulseIndex) == ImpulseType.Call)
                 return true;
 
-            // implicit impulses cannot form any loops - other impulses are ok (those will be dynamically checked and
+            // continuations cannot form any loops - other impulses are ok (those will be dynamically checked and
             // broken during execution if they end up forming infinite loops
             foreach(var targetNode in target.OwnerNode.EnumerateNodes(new NodeQueryContext()
             {
                 WalkImpulseTargets = true,
-                OnlyImplicitImpulses = true,
+                OnlyDirectFlows = true,
                 OnlyRuntime = node.Runtime
             }))
             {
-                // we reached the source node from the target by following only implicit impulses
+                // we reached the source node from the target by following only continuations
                 // meaning we'd end up forming an infinite sequence
                 if (targetNode == node)
                     return false;
@@ -90,7 +90,7 @@ namespace Spaghett.Core
             var context = new NodeQueryContext();
 
             context.WalkImpulseTargets = true;
-            context.OnlyImplicitImpulses = true;
+            context.OnlyDirectFlows = true;
             context.OnlyRuntime = runtime;
 
             // follow all the implicit impulses and make sure there are no loops

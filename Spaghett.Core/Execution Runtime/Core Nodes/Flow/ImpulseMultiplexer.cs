@@ -10,7 +10,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class ImpulseMultiplexer : ActionNode<ExecutionContext>
     {
         public ValueInput<int> Index;
-        public readonly ImpulseList Impulses;
+        public readonly ContinuationList Impulses;
 
         public override void Run(ExecutionContext context)
         {

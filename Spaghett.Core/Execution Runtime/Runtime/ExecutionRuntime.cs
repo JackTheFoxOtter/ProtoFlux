@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution
         Dictionary<IOutput, int> localValueMapping = new Dictionary<IOutput, int>();
         Dictionary<IExecutionNode<C>, LocalNodeData> localNodes = new Dictionary<IExecutionNode<C>, LocalNodeData>();
 
-        Dictionary<IOperation, ActionSequence<C>> actionSequences = new Dictionary<IOperation, ActionSequence<C>>();
+        Dictionary<IOperation, OperationSequence<C>> operationSequences = new Dictionary<IOperation, OperationSequence<C>>();
 
         // Stack frame layout of this group
         int _evaluationFlagsSize = 0;
@@ -192,7 +192,7 @@ namespace Spaghett.Runtimes.Execution
             _valueStoresSize = 0;
             _objectStoresSize = 0;
 
-            actionSequences.Clear();
+            operationSequences.Clear();
 
             ClearQueryCaches();
 
@@ -200,7 +200,7 @@ namespace Spaghett.Runtimes.Execution
             for(int i = 0; i < ImpulseImportsCount; i++)
             {
                 var action = GetImpulseImport(i);
-                actionSequences.Add(action, new ActionSequence<C>(this, action));
+                operationSequences.Add(action, new OperationSequence<C>(this, action));
             }
 
             var analysisContext = new EvaluationAnalysisContext<C>(this);
@@ -341,14 +341,18 @@ namespace Spaghett.Runtimes.Execution
                         break;
                     }
 
-                // generate action sequences for any non-implicit impulses with targets
+                // operation sequences need to be built for any sites where execution will start:
+                // Calls - those are always called dynamically
+                // Multiple Continuations - if node has multiple continuations, it will branch off
+                var hasSingleContinuation = node.HasSingleContinuation;
+
                 for(int i = 0; i < node.ImpulseCount; i++)
-                    if(!node.IsImpulseImplicit(i))
+                    if(!hasSingleContinuation || node.GetImpulseType(i) == ImpulseType.Call)
                     {
                         var target = node.GetImpulseTarget(i);
 
-                        if (target != null && !actionSequences.ContainsKey(target))
-                            actionSequences.Add(target, new ActionSequence<C>(this, target));
+                        if (target != null && !operationSequences.ContainsKey(target))
+                            operationSequences.Add(target, new OperationSequence<C>(this, target));
                     }
 
                 // Generate explicit sequences for all inputs for impulse targets
@@ -397,7 +401,7 @@ namespace Spaghett.Runtimes.Execution
             foreach (var sequence in evaluationSequences)
                 sequence.Value.Build(buildContext);
 
-            foreach (var sequence in actionSequences)
+            foreach (var sequence in operationSequences)
                 sequence.Value.Build();
         }
 
@@ -555,7 +559,7 @@ namespace Spaghett.Runtimes.Execution
                 var targetAction = context.Continuation;
                 context.Continuation = null;
 
-                actionSequences[targetAction].Execute(context);
+                operationSequences[targetAction].Execute(context);
             }
 
             context.UnpinFrame();

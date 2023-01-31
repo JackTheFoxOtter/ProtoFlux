@@ -11,7 +11,7 @@ namespace Spaghett.Core
     {
         public int Index { get; internal set; }
         public string Name { get; internal set; }
-        public bool IsImplicit { get; internal set; }
+        public ImpulseType Type { get; internal set; }
         public FieldInfo Field { get; internal set; }
 
         public ImpulseMetadata(int index, FieldInfo field)
@@ -19,7 +19,13 @@ namespace Spaghett.Core
             Index = index;
             Name = field.Name;
             Field = field;
-            IsImplicit = field.GetCustomAttribute<ImplicitImpulseAttribute>() != null;
+
+            if (field.FieldType == typeof(Continuation))
+                Type = ImpulseType.Continuation;
+            else if (field.FieldType == typeof(Call))
+                Type = ImpulseType.Call;
+            else
+                throw new NotImplementedException("Unsupported type of call: " + field.FieldType);
         }
     }
 }

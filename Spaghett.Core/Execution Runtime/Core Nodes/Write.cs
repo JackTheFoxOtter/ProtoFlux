@@ -10,8 +10,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public abstract class WriteBase<C, T> : ActionNode<C>
         where C : ExecutionContext
     {
-        public Impulse OnWritten;
-        public Impulse OnFail;
+        public Continuation OnWritten;
+        public Continuation OnFail;
 
         protected abstract IVariable<C, T> GetVariable(C context);
         protected abstract T GetValue(IVariable<C, T> variable, C context);

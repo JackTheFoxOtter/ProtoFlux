@@ -6,8 +6,25 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
+    public enum ImpulseType
+    {
+        Continuation,
+        Call
+    }
+
     public interface IImpulse
     {
         IOperation Target { get; set; }
+        ImpulseType ImpulseType { get; }
+    }
+
+    public interface ICall : IImpulse
+    {
+
+    }
+
+    public interface IContinuation : IImpulse
+    {
+
     }
 }

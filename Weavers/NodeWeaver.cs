@@ -472,7 +472,7 @@ namespace Weavers
             if (typename.Contains("ObjectOutputList"))
                 return ElementType.OutputList;
 
-            if (typename.Contains("ImpulseList"))
+            if (typename.Contains("CallList") || typename.Contains("ContinuationList"))
                 return ElementType.ImpulseList;
 
             if (typename.Contains("OperationList"))

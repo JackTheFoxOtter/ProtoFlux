@@ -36,7 +36,7 @@ namespace Spaghett.Core
         /// <summary>
         /// Walk only impulses that are implicit (automatically executed), skipping any that are dynamically executed
         /// </summary>
-        public bool OnlyImplicitImpulses;
+        public bool OnlyDirectFlows;
 
         public NodeRuntime OnlyRuntime;
         public Predicate<INode> NodeFilter;

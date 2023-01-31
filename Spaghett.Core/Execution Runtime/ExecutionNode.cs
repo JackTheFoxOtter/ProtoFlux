@@ -419,8 +419,7 @@ namespace Spaghett.Runtimes.Execution
     public abstract class ActionFlowNode<C> : ActionNode<C>
         where C : ExecutionContext
     {
-        [ImplicitImpulse]
-        public Impulse Next;
+        public Continuation Next;
 
         public sealed override void Run(C context)
         {
@@ -436,6 +435,6 @@ namespace Spaghett.Runtimes.Execution
     {
         public override void Run(C context) => context.ContinueWith(Do(context));
 
-        protected abstract Impulse Do(C context);
+        protected abstract Continuation Do(C context);
     }
 }

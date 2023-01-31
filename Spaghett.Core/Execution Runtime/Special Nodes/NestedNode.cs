@@ -151,7 +151,7 @@ namespace Spaghett.Runtimes.Execution
         public readonly InputList Inputs;
         public readonly OutputList Outputs;
         public readonly OperationList Operations;
-        public readonly ImpulseList Impulses;
+        public readonly CallList Impulses;
 
         public IOutput GetTargetExport(IOutput output)
         {

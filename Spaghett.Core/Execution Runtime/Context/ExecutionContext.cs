@@ -299,7 +299,7 @@ namespace Spaghett.Runtimes.Execution
             return frame.pinCount == 0;
         }
 
-        public void ContinueWith(Impulse impulse)
+        public void ContinueWith(Continuation impulse)
         {
             if (Continuation != null)
                 throw new InvalidOperationException("Continuation is already set!");
@@ -475,8 +475,29 @@ namespace Spaghett.Runtimes.Execution
 
         public static void Execute(this IImpulse impulse, ExecutionContext context)
         {
-            if(impulse.Target != null)
-                context.CurrentRuntime.Execute(impulse.Target, context);
+            if (impulse.ImpulseType != ImpulseType.Call)
+                throw new InvalidOperationException("Dynamic execution can only be invoked on Calls");
+
+            if (impulse.Target == null)
+                return;
+
+            context.CurrentRuntime.Execute(impulse.Target, context);
+        }
+
+        public static void Execute(this IContinuation continuation, ExecutionContext context)
+        {
+            if (continuation.Target == null)
+                return;
+
+            context.CurrentRuntime.Execute(continuation.Target, context);
+        }
+
+        public static void Execute(this Continuation continuation, ExecutionContext context)
+        {
+            if (continuation.Target == null)
+                return;
+
+            context.CurrentRuntime.Execute(continuation.Target, context);
         }
     }
 }

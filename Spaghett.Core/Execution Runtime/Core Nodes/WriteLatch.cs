@@ -10,9 +10,9 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public abstract class WriteLatchBase<C, T> : VoidNode<C>
         where C : ExecutionContext
     {
-        public Impulse OnSet;
-        public Impulse OnReset;
-        public Impulse OnFail;
+        public Continuation OnSet;
+        public Continuation OnReset;
+        public Continuation OnFail;
 
         public readonly Spaghett.Core.Operation Set;
         public readonly Spaghett.Core.Operation Reset;

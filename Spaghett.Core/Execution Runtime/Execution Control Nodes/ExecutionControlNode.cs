@@ -64,6 +64,8 @@ namespace Spaghett.Runtimes.Execution
 
         public int FixedObjectStoresSize => throw new NotImplementedException();
 
+        public bool HasSingleContinuation => throw new NotImplementedException();
+
         public abstract void Evaluate(C context);
 
         public IOperation GetOperation(int index)
@@ -186,7 +188,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public ImpulseList GetImpulseList(int index)
+        public IImpulseList GetImpulseList(int index)
         {
             throw new NotImplementedException();
         }
@@ -322,6 +324,11 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public string GetImpulseName(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ImpulseType GetImpulseType(int index)
         {
             throw new NotImplementedException();
         }

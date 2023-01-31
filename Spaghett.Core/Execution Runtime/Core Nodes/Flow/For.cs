@@ -14,10 +14,9 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public ValueInput<int> Count;
         public ValueInput<bool> Reverse;
 
-        public Impulse LoopStart;
-        public Impulse LoopIteration;
-        [ImplicitImpulse]
-        public Impulse LoopEnd;
+        public Call LoopStart;
+        public Call LoopIteration;
+        public Continuation LoopEnd;
 
         public readonly ValueOutput<int> Iteration;
 

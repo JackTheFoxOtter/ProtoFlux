@@ -9,8 +9,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
 {
     public class If : ActionNode<ExecutionContext>
     {
-        public Impulse OnTrue;
-        public Impulse OnFalse;
+        public Continuation OnTrue;
+        public Continuation OnFalse;
         public ValueInput<bool> Condition;
 
         public override void Run(ExecutionContext context)

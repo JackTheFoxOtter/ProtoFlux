@@ -72,9 +72,9 @@ namespace Spaghett.Core
                     else if (genericDefinition == typeof(Reference<>))
                         metadata.FixedReferences.Add(new ReferenceMetadata(metadata.FixedReferenceCount, field));
                 }
-                else if (field.FieldType == typeof(Impulse))
+                else if (field.FieldType == typeof(Continuation))
                     metadata.FixedImpulses.Add(new ImpulseMetadata(metadata.FixedImpulseCount, field));
-                else if (field.FieldType == typeof(ImpulseList))
+                else if (typeof(IImpulseList).IsAssignableFrom(field.FieldType))
                     metadata.DynamicImpulses.Add(new ImpulseListMetadata(metadata.DynamicImpulseCount, field));
                 else if (field.FieldType == typeof(Operation))
                     metadata.FixedOperations.Add(new ActionMetadata(metadata.FixedOperationCount, field));
@@ -115,6 +115,8 @@ namespace Spaghett.Core
 
             metadata.ListensToChanges = metadata.FixedInputs.Any(i => i.IsListeningToChanges) ||
                 metadata.DynamicInputs.Any(i => i.IsListeningToChanges);
+
+            metadata.ComputeMetadata();
 
             _metadataCache.TryAdd(type, metadata);
 
