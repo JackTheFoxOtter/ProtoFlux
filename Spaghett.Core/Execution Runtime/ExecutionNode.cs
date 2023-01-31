@@ -423,8 +423,8 @@ namespace Spaghett.Runtimes.Execution
 
         public sealed override void Run(C context)
         {
-            if (!Do(context))
-                context.BreakExecution();
+            if (Do(context))
+                context.ContinueWith(Next);
         }
 
         protected abstract bool Do(C context);

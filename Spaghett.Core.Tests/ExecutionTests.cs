@@ -344,12 +344,12 @@ namespace Spaghett.Core.Tests
 
             runtime.EndStackFrame(context);
 
-            Assert.AreEqual(5, sequence.Count);
-            Assert.AreEqual(-1, sequence[0]);
-            Assert.AreEqual(0, sequence[1]);
-            Assert.AreEqual(1, sequence[2]);
-            Assert.AreEqual(2, sequence[3]);
-            Assert.AreEqual(3, sequence[4]);
+            Assert.AreEqual(5, sequence.Count, "Sequence.Count");
+            Assert.AreEqual(-1, sequence[0], "Value 0");
+            Assert.AreEqual(0, sequence[1], "Value 1");
+            Assert.AreEqual(1, sequence[2], "Value 2");
+            Assert.AreEqual(2, sequence[3], "Value 3");
+            Assert.AreEqual(3, sequence[4], "Value 4");
         }
 
         [TestMethod]

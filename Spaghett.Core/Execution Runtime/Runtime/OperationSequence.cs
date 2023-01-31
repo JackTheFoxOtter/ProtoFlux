@@ -85,27 +85,15 @@ namespace Spaghett.Runtimes.Execution
         {
             foreach (var operation in operationSequence)
             {
-                if(context.Continuation != null)
-                {
-                    // must execute the continuation first
-                    var _continuation = context.Continuation;
-
-                    context.Continuation = null;
-
-                    Runtime.ExecuteSequence(_continuation, context);
-                }
+                context.Continuation = null;
 
                 if (Runtime.IsEvaluationDirty(context))
                     Runtime.ClearEvaluatedFlags(context);
 
                 operation(context);
 
-                if (context.Break)
-                {
-                    // Clear the break
-                    context.Break = false;
+                if (context.Continuation == null)
                     break;
-                }
             }
         }
     }
