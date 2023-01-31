@@ -17,8 +17,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
         [DefaultValue(1)]
         public ValueInput<int> StepSize;
 
-        public Continuation LoopStart;
-        public Continuation LoopIteration;
+        public Call LoopStart;
+        public Call LoopIteration;
         public Continuation LoopEnd;
 
         public readonly ValueOutput<int> Current;
