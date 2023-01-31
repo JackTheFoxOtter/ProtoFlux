@@ -72,7 +72,7 @@ namespace Spaghett.Core
                     else if (genericDefinition == typeof(Reference<>))
                         metadata.FixedReferences.Add(new ReferenceMetadata(metadata.FixedReferenceCount, field));
                 }
-                else if (field.FieldType == typeof(Continuation))
+                else if (typeof(IImpulse).IsAssignableFrom(field.FieldType))
                     metadata.FixedImpulses.Add(new ImpulseMetadata(metadata.FixedImpulseCount, field));
                 else if (typeof(IImpulseList).IsAssignableFrom(field.FieldType))
                     metadata.DynamicImpulses.Add(new ImpulseListMetadata(metadata.DynamicImpulseCount, field));
