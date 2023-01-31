@@ -42,6 +42,9 @@ namespace Spaghett.Runtimes.Execution
             if (node == null)
                 return;
 
+            if (!node.HasSingleContinuation)
+                return;
+
             for(int i = 0; i < node.FixedImpulseCount; i++)
             {
                 // Calls can never be sequenced 
