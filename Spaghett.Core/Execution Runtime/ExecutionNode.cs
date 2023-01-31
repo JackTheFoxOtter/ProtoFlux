@@ -87,9 +87,21 @@ namespace Spaghett.Runtimes.Execution
             else
                 method = operation.Method;
 
-            var targetType = typeof(ExecutionOperationHandler<T>);
+            if (method.ReturnType == typeof(void))
+            {
+                // use a void wrapper
+                var targetType = typeof(VoidExecutionOperationHandler<T>);
+                var voidHandler = (VoidExecutionOperationHandler<T>)Delegate.CreateDelegate(targetType, this, method);
 
-            return (ExecutionOperationHandler<T>)Delegate.CreateDelegate(targetType, this, method);
+                var wrapper = new VoidExecutionOperationWrapper<T>(voidHandler);
+                return wrapper.Run;
+            }
+            else
+            {
+                var targetType = typeof(ExecutionOperationHandler<T>);
+
+                return (ExecutionOperationHandler<T>)Delegate.CreateDelegate(targetType, this, method);
+            }
         }
 
         public virtual ExecutionOperationHandler<T> GetDynamicOperationHandler<T>(int listIndex, int index)
