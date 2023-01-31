@@ -87,13 +87,13 @@ namespace Spaghett.Runtimes.Execution
 
             foreach (var operation in operationSequence)
             {
-                if (next == null)
-                    return null;
-
                 if (Runtime.IsEvaluationDirty(context))
                     Runtime.ClearEvaluatedFlags(context);
 
                 next = operation(context);
+
+                if (next == null)
+                    return null;
             }
 
             return next;
