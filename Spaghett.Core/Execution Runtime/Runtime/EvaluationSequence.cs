@@ -14,6 +14,7 @@ namespace Spaghett.Runtimes.Execution
 
         bool isRoot;
         HashSet<IExecutionNode<C>> rootNodes = new HashSet<IExecutionNode<C>>();
+        IExecutionNode<C> firstNode;
         List<IOutput> outputs;
 
         public bool IsLocal { get; private set; }
@@ -31,8 +32,13 @@ namespace Spaghett.Runtimes.Execution
             // deduplicate the nodes - multiple outputs can actually come from the same node
             foreach (var output in outputs)
             {
-                if(output.OwnerNode is IExecutionNode<C> ownerNode)
+                if (output.OwnerNode is IExecutionNode<C> ownerNode)
+                {
                     rootNodes.Add(ownerNode);
+
+                    if (firstNode == null)
+                        firstNode = ownerNode;
+                }
             }
         }
 
@@ -41,6 +47,7 @@ namespace Spaghett.Runtimes.Execution
             this.Runtime = runtime;
 
             rootNodes.Add(node);
+            firstNode = node;
 
             // it'll always be local
             if (!node.CanBeEvaluated)
@@ -339,10 +346,11 @@ namespace Spaghett.Runtimes.Execution
             if (IsLocal && !isRoot)
             {
                 // already been evaluated, result is stored, so nothing more to do
-                if (Runtime.IsEvaluated(rootNodes.First(), context))
+                // TODO!!! Is this actually correct? There can be multiple nodes and some of them might be evaluated, while others not
+                if (Runtime.IsEvaluated(firstNode, context))
                     return;
 
-                Runtime.MarkEvaluated(rootNodes.First(), context);
+                Runtime.MarkEvaluated(firstNode, context);
             }
 
             // Evaluate all the nodes in the sequence
