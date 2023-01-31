@@ -17,7 +17,7 @@ namespace Spaghett.Core.TestNodes
         public override bool CanBeEvaluated => false;
 
         public readonly ValueOutput<int> Value;
-        public Continuation Pulse;
+        public Call Pulse;
 
         public void Run(ExecutionContext context, int value)
         {

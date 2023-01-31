@@ -484,20 +484,20 @@ namespace Spaghett.Runtimes.Execution
             context.CurrentRuntime.Execute(impulse.Target, context);
         }
 
-        public static void Execute(this IContinuation continuation, ExecutionContext context)
+        public static void Execute(this ICall call, ExecutionContext context)
         {
-            if (continuation.Target == null)
+            if (call.Target == null)
                 return;
 
-            context.CurrentRuntime.Execute(continuation.Target, context);
+            context.CurrentRuntime.Execute(call.Target, context);
         }
 
-        public static void Execute(this Continuation continuation, ExecutionContext context)
+        public static void Execute(this Call call, ExecutionContext context)
         {
-            if (continuation.Target == null)
+            if (call.Target == null)
                 return;
 
-            context.CurrentRuntime.Execute(continuation.Target, context);
+            context.CurrentRuntime.Execute(call.Target, context);
         }
     }
 }
