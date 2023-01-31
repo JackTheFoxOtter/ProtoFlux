@@ -413,7 +413,7 @@ namespace Spaghett.Runtimes.Execution
             return (ExecutionOperationHandler<T>)(ExecutionOperationHandler<C>)Run;
         }
 
-        public abstract void Run(C context);
+        public abstract IOperation Run(C context);
     }
 
     public abstract class ActionFlowNode<C> : ActionNode<C>
@@ -421,10 +421,26 @@ namespace Spaghett.Runtimes.Execution
     {
         public Continuation Next;
 
-        public sealed override void Run(C context)
+        public sealed override IOperation Run(C context)
+        {
+            Do(context);
+            return Next.Target;
+        }
+
+        protected abstract void Do(C context);
+    }
+
+    public abstract class ActionBreakableFlowNode<C> : ActionNode<C>
+        where C : ExecutionContext
+    {
+        public Continuation Next;
+
+        public sealed override IOperation Run(C context)
         {
             if (Do(context))
-                context.ContinueWith(Next);
+                return Next.Target;
+            else
+                return null;
         }
 
         protected abstract bool Do(C context);
@@ -433,7 +449,7 @@ namespace Spaghett.Runtimes.Execution
     public abstract class ActionBranchNode<C> : ActionNode<C>
         where C : ExecutionContext
     {
-        public override void Run(C context) => context.ContinueWith(Do(context));
+        public override IOperation Run(C context) => Do(context).Target;
 
         protected abstract Continuation Do(C context);
     }

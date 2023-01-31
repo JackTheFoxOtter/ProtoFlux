@@ -547,20 +547,14 @@ namespace Spaghett.Runtimes.Execution
 
         public void ExecuteSequence(IOperation action, C context)
         {
-            if (context.Continuation != null)
-                throw new InvalidOperationException("Cannot execute sequence while continuation is currently set.");
-
             context.PinFrame();
 
-            context.Continuation = action;
+            IOperation next = action;
 
-            while (context.Continuation != null)
+            do
             {
-                var targetAction = context.Continuation;
-                context.Continuation = null;
-
-                operationSequences[targetAction].Execute(context);
-            }
+                next = operationSequences[next].Execute(context);
+            } while (next != null);
 
             context.UnpinFrame();
         }

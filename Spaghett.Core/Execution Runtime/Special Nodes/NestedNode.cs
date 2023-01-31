@@ -275,7 +275,7 @@ namespace Spaghett.Runtimes.Execution
             FinishNestedFrame(context);
         }
 
-        protected void DoOperations(C context, int index)
+        protected IOperation DoOperations(C context, int index)
         {
             EnterTargetFrame(context);
 
@@ -285,10 +285,14 @@ namespace Spaghett.Runtimes.Execution
 
             if (context.ImpulseExport >= 0)
             {
-                context.Continuation = Impulses.GetImpulse(context.ImpulseExport).Target;
+                var next = Impulses.GetImpulseTarget(context.ImpulseExport);
 
                 context.ImpulseExport = -1;
+
+                return next;
             }
+
+            return null;
         }
 
         internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)

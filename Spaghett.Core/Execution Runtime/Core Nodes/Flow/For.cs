@@ -20,7 +20,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         public readonly ValueOutput<int> Iteration;
 
-        public override void Run(ExecutionContext context)
+        public override IOperation Run(ExecutionContext context)
         {
             var _count = Count.Evaluate(context);
             var _reverse = Reverse.Evaluate(context);
@@ -44,7 +44,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
                 }
             }
 
-            context.ContinueWith(LoopEnd);
+            return LoopEnd.Target;
         }
     }
 }

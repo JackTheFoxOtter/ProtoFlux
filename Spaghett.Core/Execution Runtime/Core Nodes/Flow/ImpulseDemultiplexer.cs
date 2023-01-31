@@ -15,10 +15,10 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Continuation OnTriggered;
         public readonly ValueOutput<int> Index;
 
-        public void DoTrigger(ExecutionContext context, int index)
+        public IOperation DoTrigger(ExecutionContext context, int index)
         {
             Index.Write(index, context);
-            context.ContinueWith(OnTriggered);
+            return OnTriggered.Target;
         }
     }
 }

@@ -81,20 +81,22 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        internal void Execute(C context)
+        internal IOperation Execute(C context)
         {
+            IOperation next = null;
+
             foreach (var operation in operationSequence)
             {
-                context.Continuation = null;
+                if (next == null)
+                    return null;
 
                 if (Runtime.IsEvaluationDirty(context))
                     Runtime.ClearEvaluatedFlags(context);
 
-                operation(context);
-
-                if (context.Continuation == null)
-                    break;
+                next = operation(context);
             }
+
+            return next;
         }
     }
 }

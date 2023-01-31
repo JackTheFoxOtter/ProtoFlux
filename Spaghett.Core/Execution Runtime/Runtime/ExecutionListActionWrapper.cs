@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Spaghett.Core;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,9 +19,6 @@ namespace Spaghett.Runtimes.Execution
             this.Index = index;
         }
 
-        public void Execute(C context)
-        {
-            Handler(context, Index);
-        }
+        public IOperation Execute(C context) => Handler(context, Index);
     }
 }

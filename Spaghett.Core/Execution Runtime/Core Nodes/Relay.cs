@@ -35,6 +35,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
     [NodeOverload("Core.ImpulseRelay")]
     public class ImpulseRelay : ActionFlowNode<ExecutionContext>
     {
-        protected override bool Do(ExecutionContext context) => true;
+        protected override void Do(ExecutionContext context) {  }
     }
 }

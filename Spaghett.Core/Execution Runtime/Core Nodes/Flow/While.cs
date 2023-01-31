@@ -15,14 +15,14 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Continuation LoopIteration;
         public Continuation LoopEnd;
 
-        public override void Run(ExecutionContext context)
+        public override IOperation Run(ExecutionContext context)
         {
             LoopStart.Execute(context);
 
             while (Condition.Evaluate(context))
                 LoopIteration.Execute(context);
 
-            context.ContinueWith(LoopEnd);
+            return LoopEnd.Target;
         }
     }
 }

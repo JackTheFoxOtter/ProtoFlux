@@ -17,24 +17,24 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public readonly Spaghett.Core.Operation Set;
         public readonly Spaghett.Core.Operation Reset;
 
-        public void DoSet(C context)
+        public IOperation DoSet(C context)
         {
             var variable = GetVariable(context);
 
             if (variable?.Write(GetSetValue(variable, context), context) ?? false)
-                context.ContinueWith(OnSet);
+                return OnSet.Target;
             else
-                context.ContinueWith(OnFail);
+                return OnFail.Target;
         }
 
-        public void DoReset(C context)
+        public IOperation DoReset(C context)
         {
             var variable = GetVariable(context);
 
             if (variable?.Write(GetResetValue(variable, context), context) ?? false)
-                context.ContinueWith(OnReset);
+                return OnReset.Target;
             else
-                context.ContinueWith(OnFail);
+                return OnFail.Target;
         }
 
         protected abstract IVariable<C, T> GetVariable(C context);

@@ -16,14 +16,14 @@ namespace Spaghett.Runtimes.Execution.Nodes
         protected abstract IVariable<C, T> GetVariable(C context);
         protected abstract T GetValue(IVariable<C, T> variable, C context);
 
-        public override void Run(C context)
+        public override IOperation Run(C context)
         {
             var variable = GetVariable(context);
 
             if (variable?.Write(GetValue(variable, context), context) ?? false)
-                context.ContinueWith(OnWritten);
+                return OnWritten.Target;
             else
-                context.ContinueWith(OnFail);
+                return OnFail.Target;
         }
     }
 

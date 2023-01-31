@@ -16,7 +16,6 @@ namespace Spaghett.Runtimes.Execution
         public byte[] ValuesStore { get; private set; }
         public object[] ObjectsStore { get; private set; }
 
-        public IOperation Continuation { get; internal set; }
         public int ImpulseExport { get; internal set; } = -1;
 
         public int CurrentFramePins => _frames[_currentFrameIndex].pinCount;
@@ -296,22 +295,6 @@ namespace Spaghett.Runtimes.Execution
             frame.pinCount--;
 
             return frame.pinCount == 0;
-        }
-
-        public void ContinueWith(Continuation impulse)
-        {
-            if (Continuation != null)
-                throw new InvalidOperationException("Continuation is already set!");
-
-            Continuation = impulse.Target;
-        }
-
-        public void ContinueWith(IOperation action)
-        {
-            if (Continuation != null)
-                throw new InvalidOperationException("Continuation is already set!");
-
-            Continuation = action;
         }
 
         internal void PopToLocal(in LocalNodeData mapping)

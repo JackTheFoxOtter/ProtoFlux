@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Spaghett.Core;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,7 +18,7 @@ namespace Spaghett.Runtimes.Execution
             this.Index = index;
         }
 
-        public void Execute(C context)
+        public IOperation Execute(C context)
         {
             // If the impulse export is the very last thing to be executed within given frame, then handle them
             // as exports, which will avoid recursive calls and keeping stack frames for longer than necessary
@@ -25,6 +26,9 @@ namespace Spaghett.Runtimes.Execution
                 context.ImpulseExport = Index;
             else
                 context.InvokeImpulseExport(Index);
+
+            // We cannot have any in-context continuations
+            return null;
         }
     }
 }

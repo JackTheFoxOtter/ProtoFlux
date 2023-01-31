@@ -13,12 +13,12 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Continuation OnFalse;
         public ValueInput<bool> Condition;
 
-        public override void Run(ExecutionContext context)
+        public override IOperation Run(ExecutionContext context)
         {
             if (Condition.Evaluate(context))
-                context.ContinueWith(OnTrue);
+                return OnTrue.Target;
             else
-                context.ContinueWith(OnFalse);
+                return OnFalse.Target;
         }
     }
 }

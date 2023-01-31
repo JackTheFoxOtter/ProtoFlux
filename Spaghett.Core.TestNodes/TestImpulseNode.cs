@@ -8,7 +8,7 @@ using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 
 namespace Spaghett.Core.TestNodes
 {
-    public class TestImpulseNode : ActionFlowNode<ExecutionContext>
+    public class TestImpulseNode : ActionBreakableFlowNode<ExecutionContext>
     {
         public System.Action OnTriggered;
         public bool Continue = true;

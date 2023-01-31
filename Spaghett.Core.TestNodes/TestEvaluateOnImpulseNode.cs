@@ -8,14 +8,14 @@ using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 
 namespace Spaghett.Core.TestNodes
 {
-    public class TestEvaluateOnImpulseNode<T> : ActionNode<ExecutionContext>
+    public class TestEvaluateOnImpulseNode<T> : ActionFlowNode<ExecutionContext>
         where T : unmanaged
     {
         public ValueInput<T> Value;
 
         public event Action<T> OnTriggered;
 
-        public override void Run(ExecutionContext context)
+        protected override void Do(ExecutionContext context)
         {
             var v = Value.Evaluate(context);
 
