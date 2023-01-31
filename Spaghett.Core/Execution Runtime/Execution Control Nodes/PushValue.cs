@@ -15,7 +15,6 @@ namespace Spaghett.Runtimes.Execution
         public override void Evaluate(C context)
         {
             context.Values.Push(Value);
-            Console.WriteLine("Push " + Value);
         }
 
         public PushValue(T value)
