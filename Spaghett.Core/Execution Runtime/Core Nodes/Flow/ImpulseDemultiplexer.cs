@@ -18,7 +18,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public void DoTrigger(ExecutionContext context, int index)
         {
             Index.Write(index, context);
-            context.ContinueWith(OnTriggered);
         }
     }
 }

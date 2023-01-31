@@ -19,6 +19,8 @@ namespace Spaghett.Core
                 this.Index = index;
                 this.List = list;
             }
+
+            public override string ToString() => $"Operation [{Index}] on {OwnerNode} ({GetHashCode()})";
         }
 
         public Node Owner { get; private set; }
