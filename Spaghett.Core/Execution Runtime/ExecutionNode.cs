@@ -457,12 +457,4 @@ namespace Spaghett.Runtimes.Execution
 
         protected abstract bool Do(C context);
     }
-
-    public abstract class ActionBranchNode<C> : ActionNode<C>
-        where C : ExecutionContext
-    {
-        public override IOperation Run(C context) => Do(context).Target;
-
-        protected abstract Continuation Do(C context);
-    }
 }
