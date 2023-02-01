@@ -100,7 +100,7 @@ namespace Spaghett.Core
                     metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, type, i.GenericTypeArguments[0], dataClass));
                 }
 
-                if (i == typeof(IOperation))
+                if (i == typeof(ISyncOperation))
                     metadata.FixedOperations.Add(new ActionMetadata(metadata.FixedOperationCount));
             }
 

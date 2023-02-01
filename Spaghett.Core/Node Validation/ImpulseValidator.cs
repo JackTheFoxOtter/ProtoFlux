@@ -35,7 +35,7 @@ namespace Spaghett.Core
         /// <param name="impulseIndex">Index of given impulse on the node</param>
         /// <param name="target">The target that this impulse would be set to.</param>
         /// <returns>Whether the given target can be impulse target</returns>
-        public static bool CanImpulse(this INode node, int impulseIndex, IOperation target)
+        public static bool CanImpulse(this INode node, int impulseIndex, ISyncOperation target)
         {
             if (!node.IsValidTarget(impulseIndex, target))
                 return false;

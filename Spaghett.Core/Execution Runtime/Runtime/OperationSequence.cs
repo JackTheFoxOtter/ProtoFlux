@@ -7,14 +7,14 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
 {
-    internal class OperationSequence<C>
+    internal class SyncOperationSequence<C>
         where C : ExecutionContext
     {
         public ExecutionRuntime<C> Runtime { get; private set; }
-        IOperation origin;
+        ISyncOperation origin;
         List<ExecutionOperationHandler<C>> operationSequence = new List<ExecutionOperationHandler<C>>();
 
-        public OperationSequence(ExecutionRuntime<C> runtime, IOperation origin)
+        public SyncOperationSequence(ExecutionRuntime<C> runtime, ISyncOperation origin)
         {
             this.Runtime = runtime;
             this.origin = origin;
@@ -32,7 +32,7 @@ namespace Spaghett.Runtimes.Execution
                 impulseExport.IsLast = true;
         }
 
-        void BuildRecursive(IOperation action)
+        void BuildRecursive(ISyncOperation action)
         {
             operationSequence.Add(GetHandler(action));
 
@@ -55,11 +55,16 @@ namespace Spaghett.Runtimes.Execution
                 var target = node.GetImpulseTarget(i);
 
                 if (target != null)
-                    BuildRecursive(target);
+                {
+                    if(target is ISyncOperation syncOperation)
+                        BuildRecursive(syncOperation);
+                    else
+                        throw new NotImplementedException($"Unsupported operation type: " + target.GetType());
+                }
             }
         }
 
-        ExecutionOperationHandler<C> GetHandler(IOperation action)
+        ExecutionOperationHandler<C> GetHandler(ISyncOperation action)
         {
             switch(action)
             {

@@ -406,7 +406,7 @@ namespace Spaghett.Runtimes.Execution
         protected virtual void Compute(C context) => throw new NotImplementedException();
     }
 
-    public interface IExecutionOperationNode : IOperation
+    public interface IExecutionOperationNode : ISyncOperation
     {
         ExecutionOperationHandler<C> GetHandler<C>() where C : ExecutionContext;
     }

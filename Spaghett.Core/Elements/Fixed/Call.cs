@@ -8,7 +8,13 @@ namespace Spaghett.Core
 {
     public struct Call : ICall
     {
-        public IOperation Target { get; set; }
+        public ISyncOperation Target { get; set; }
         public ImpulseType ImpulseType => ImpulseType.Call;
+
+        IOperation IImpulse.Target
+        {
+            get => Target;
+            set => Target = (ISyncOperation)value;
+        }
     }
 }

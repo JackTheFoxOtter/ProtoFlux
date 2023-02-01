@@ -10,10 +10,16 @@ namespace Spaghett.Core
     {
         List<InternalCall> calls = new List<InternalCall>();
 
-        class InternalCall : IImpulse
+        class InternalCall : ICall
         {
-            public IOperation Target { get; set; }
+            public ISyncOperation Target { get; set; }
             public ImpulseType ImpulseType => ImpulseType.Call;
+
+            IOperation IImpulse.Target
+            {
+                get => Target;
+                set => Target = (ISyncOperation)value;
+            }
         }
 
         public int Count => calls.Count;
@@ -21,7 +27,7 @@ namespace Spaghett.Core
         public IImpulse AddImpulse(IOperation target = null)
         {
             var impulse = new InternalCall();
-            impulse.Target = target;
+            impulse.Target = (ISyncOperation)target;
             calls.Add(impulse);
             return impulse;
         }
@@ -32,6 +38,6 @@ namespace Spaghett.Core
         public IImpulse GetImpulse(int index) => calls[index];
         public ImpulseType GetImpulseType(int index) => ImpulseType.Call;
         public IOperation GetImpulseTarget(int index) => calls[index].Target;
-        public void SetImpulseTarget(int index, IOperation target) => calls[index].Target = target;
+        public void SetImpulseTarget(int index, IOperation target) => calls[index].Target = (ISyncOperation)target;
     }
 }

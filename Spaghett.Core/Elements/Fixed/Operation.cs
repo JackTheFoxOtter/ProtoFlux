@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class Operation : IOperation
+    public class Operation : ISyncOperation
     {
         public Node OwnerNode { get; private set; }
         public int Index { get; private set; }

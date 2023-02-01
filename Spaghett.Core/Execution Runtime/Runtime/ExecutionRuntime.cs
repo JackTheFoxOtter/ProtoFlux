@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution
         Dictionary<IOutput, int> localValueMapping = new Dictionary<IOutput, int>();
         Dictionary<IExecutionNode<C>, LocalNodeData> localNodes = new Dictionary<IExecutionNode<C>, LocalNodeData>();
 
-        Dictionary<IOperation, OperationSequence<C>> operationSequences = new Dictionary<IOperation, OperationSequence<C>>();
+        Dictionary<IOperation, SyncOperationSequence<C>> operationSequences = new Dictionary<IOperation, SyncOperationSequence<C>>();
 
         // Stack frame layout of this group
         int _evaluationFlagsSize = 0;
@@ -199,8 +199,12 @@ namespace Spaghett.Runtimes.Execution
             // build action sequences
             for(int i = 0; i < ImpulseImportsCount; i++)
             {
-                var action = GetImpulseImport(i);
-                operationSequences.Add(action, new OperationSequence<C>(this, action));
+                var operation = GetImpulseImport(i);
+
+                if (operation is ISyncOperation syncOperation)
+                    operationSequences.Add(operation, new SyncOperationSequence<C>(this, syncOperation));
+                else
+                    throw new NotImplementedException("Unsupported operation type: " + operation?.GetType());
             }
 
             var analysisContext = new EvaluationAnalysisContext<C>(this);
@@ -352,7 +356,12 @@ namespace Spaghett.Runtimes.Execution
                         var target = node.GetImpulseTarget(i);
 
                         if (target != null && !operationSequences.ContainsKey(target))
-                            operationSequences.Add(target, new OperationSequence<C>(this, target));
+                        {
+                            if(target is ISyncOperation syncOperation)
+                                operationSequences.Add(target, new SyncOperationSequence<C>(this, syncOperation));
+                            else
+                                throw new NotImplementedException("Unsupported operation type: " + target.GetType());
+                        }
                     }
 
                 // Generate explicit sequences for all inputs for impulse targets

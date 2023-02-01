@@ -18,7 +18,7 @@ namespace Spaghett.Runtimes.Execution
             this.Index = index;
         }
 
-        public IOperation Execute(C context)
+        public ISyncOperation Execute(C context)
         {
             // If the impulse export is the very last thing to be executed within given frame, then handle them
             // as exports, which will avoid recursive calls and keeping stack frames for longer than necessary

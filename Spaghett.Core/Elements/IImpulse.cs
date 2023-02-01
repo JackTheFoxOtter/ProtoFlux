@@ -9,7 +9,8 @@ namespace Spaghett.Core
     public enum ImpulseType
     {
         Continuation,
-        Call
+        Call,
+        AsyncCall
     }
 
     public interface IImpulse
@@ -20,11 +21,16 @@ namespace Spaghett.Core
 
     public interface ICall : IImpulse
     {
-
+        new ISyncOperation Target { get; set; }
     }
 
     public interface IContinuation : IImpulse
     {
 
+    }
+
+    public interface IAsyncCall : IImpulse
+    {
+        new IAsyncOperation Target { get; set; }
     }
 }

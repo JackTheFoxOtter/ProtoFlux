@@ -8,7 +8,7 @@ namespace Spaghett.Core
 {
     public class OperationList
     {
-        public class Operation : IOperation
+        public class Operation : ISyncOperation
         {
             public int Index { get; private set; }
             public OperationList List { get; private set; }
@@ -30,7 +30,7 @@ namespace Spaghett.Core
 
         List<Operation> _operations = new List<Operation>();
 
-        public IOperation AddOperation()
+        public ISyncOperation AddOperation()
         {
             var operation = new Operation(Count, this);
             _operations.Add(operation);
@@ -39,7 +39,7 @@ namespace Spaghett.Core
 
         public void RemoveOperation() => _operations.RemoveAt(_operations.Count - 1);
 
-        public IOperation GetOperation(int index) => _operations[index];
+        public ISyncOperation GetOperation(int index) => _operations[index];
 
         public void Clear() => _operations.Clear();
 
