@@ -13,7 +13,7 @@ namespace Spaghett.Runtimes.Execution
         T EvaluateObject<T>(IOutput output, ExecutionContext context);
         void SetValue<T>(IOutput output, T value, ExecutionContext context) where T : unmanaged;
         void SetObject<T>(IOutput output, T value, ExecutionContext context);
-        void Execute(IOperation action, ExecutionContext context);
+        void Execute(ISyncOperation action, ExecutionContext context);
 
         bool RequiresScopeData { get; }
         int ValueStoreSize { get;  }
@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution
         Dictionary<IOutput, int> localValueMapping = new Dictionary<IOutput, int>();
         Dictionary<IExecutionNode<C>, LocalNodeData> localNodes = new Dictionary<IExecutionNode<C>, LocalNodeData>();
 
-        Dictionary<IOperation, SyncOperationSequence<C>> operationSequences = new Dictionary<IOperation, SyncOperationSequence<C>>();
+        Dictionary<ISyncOperation, SyncOperationSequence<C>> syncOperationSequences = new Dictionary<ISyncOperation, SyncOperationSequence<C>>();
 
         // Stack frame layout of this group
         int _evaluationFlagsSize = 0;
@@ -165,7 +165,7 @@ namespace Spaghett.Runtimes.Execution
             context.Objects.Write(mapping, value);
         }
 
-        public void Execute(IOperation action, ExecutionContext context)
+        public void Execute(ISyncOperation action, ExecutionContext context)
         {
             var typedContext = (C)context;
 
@@ -192,7 +192,7 @@ namespace Spaghett.Runtimes.Execution
             _valueStoresSize = 0;
             _objectStoresSize = 0;
 
-            operationSequences.Clear();
+            syncOperationSequences.Clear();
 
             ClearQueryCaches();
 
@@ -202,7 +202,7 @@ namespace Spaghett.Runtimes.Execution
                 var operation = GetImpulseImport(i);
 
                 if (operation is ISyncOperation syncOperation)
-                    operationSequences.Add(operation, new SyncOperationSequence<C>(this, syncOperation));
+                    syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
                 else
                     throw new NotImplementedException("Unsupported operation type: " + operation?.GetType());
             }
@@ -355,13 +355,13 @@ namespace Spaghett.Runtimes.Execution
                     {
                         var target = node.GetImpulseTarget(i);
 
-                        if (target != null && !operationSequences.ContainsKey(target))
-                        {
-                            if(target is ISyncOperation syncOperation)
-                                operationSequences.Add(target, new SyncOperationSequence<C>(this, syncOperation));
-                            else
-                                throw new NotImplementedException("Unsupported operation type: " + target.GetType());
-                        }
+                        if (target == null)
+                            continue;
+
+                        if (target is ISyncOperation syncOperation && !syncOperationSequences.ContainsKey(syncOperation))
+                            syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
+                        else
+                            throw new NotImplementedException("Unsupported operation type: " + target.GetType());
                     }
 
                 // Generate explicit sequences for all inputs for impulse targets
@@ -410,7 +410,7 @@ namespace Spaghett.Runtimes.Execution
             foreach (var sequence in evaluationSequences)
                 sequence.Value.Build(buildContext);
 
-            foreach (var sequence in operationSequences)
+            foreach (var sequence in syncOperationSequences)
                 sequence.Value.Build();
         }
 
@@ -552,17 +552,49 @@ namespace Spaghett.Runtimes.Execution
             pos = _localValueStackSize + intIndex * 4;
         }
 
-        public void ExecuteImpulseImport(int index, C context) => ExecuteSequence(GetImpulseImport(index), context);
+        public void ExecuteImpulseImport(int index, C context)
+        {
+            // TODO!!!!
+            ExecuteSequence((ISyncOperation)GetImpulseImport(index), context);
+        }
 
-        public void ExecuteSequence(IOperation action, C context)
+        public void ExecuteSequence(ISyncOperation operation, C context)
         {
             context.PinFrame();
 
-            IOperation next = action;
+            ISyncOperation next = operation;
 
             do
             {
-                next = operationSequences[next].Execute(context);
+                var newNext = syncOperationSequences[next].Execute(context);
+
+                if (newNext is null)
+                    next = null;
+                else if (newNext is ISyncOperation syncOperation)
+                    next = syncOperation;
+                else
+                    throw new InvalidOperationException($"Invalid next operation type: {newNext}");
+
+            } while (next != null);
+
+            context.UnpinFrame();
+        }
+
+        public async Task ExecuteAsyncSequence(IOperation operation, C context)
+        {
+            context.PinFrame();
+
+            IOperation next = operation;
+
+            do
+            {
+                if (next is ISyncOperation syncOperation)
+                    next = syncOperationSequences[syncOperation].Execute(context);
+                else if (next is IAsyncOperation asyncOperation)
+                    throw new NotImplementedException();
+                else
+                    throw new NotImplementedException("Unsupported operation type: " + next);
+
             } while (next != null);
 
             context.UnpinFrame();

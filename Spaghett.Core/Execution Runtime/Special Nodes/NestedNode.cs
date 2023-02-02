@@ -279,7 +279,8 @@ namespace Spaghett.Runtimes.Execution
         {
             EnterTargetFrame(context);
 
-            Target.ExecuteSequence(Target.GetImpulseImport(index), context);
+            // TODO!!! Make sure this is right type?
+            Target.ExecuteSequence((ISyncOperation)Target.GetImpulseImport(index), context);
 
             ExitTargetFrame(context);
 

@@ -449,13 +449,15 @@ namespace Spaghett.Runtimes.Execution
 
         public static void Execute(this IImpulse impulse, ExecutionContext context)
         {
-            if (impulse.ImpulseType != ImpulseType.Call)
+            if(impulse is ICall call)
+            {
+                if (call.Target == null)
+                    return;
+
+                context.CurrentRuntime.Execute(call.Target, context);
+            }
+            else
                 throw new InvalidOperationException("Dynamic execution can only be invoked on Calls");
-
-            if (impulse.Target == null)
-                return;
-
-            context.CurrentRuntime.Execute(impulse.Target, context);
         }
 
         public static void Execute(this ICall call, ExecutionContext context)

@@ -7,14 +7,16 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
 {
-    internal class SyncOperationSequence<C>
+    internal abstract class OperationSequence<C, O, H>
         where C : ExecutionContext
+        where O : IOperation
+        where H : Delegate
     {
         public ExecutionRuntime<C> Runtime { get; private set; }
-        ISyncOperation origin;
-        List<ExecutionOperationHandler<C>> operationSequence = new List<ExecutionOperationHandler<C>>();
+        O origin;
+        protected List<H> operationSequence { get; private set; } = new List<H>();
 
-        public SyncOperationSequence(ExecutionRuntime<C> runtime, ISyncOperation origin)
+        public OperationSequence(ExecutionRuntime<C> runtime, O origin)
         {
             this.Runtime = runtime;
             this.origin = origin;
@@ -32,7 +34,7 @@ namespace Spaghett.Runtimes.Execution
                 impulseExport.IsLast = true;
         }
 
-        void BuildRecursive(ISyncOperation action)
+        void BuildRecursive(O action)
         {
             operationSequence.Add(GetHandler(action));
 
@@ -45,7 +47,7 @@ namespace Spaghett.Runtimes.Execution
             if (!node.HasSingleContinuation)
                 return;
 
-            for(int i = 0; i < node.FixedImpulseCount; i++)
+            for (int i = 0; i < node.FixedImpulseCount; i++)
             {
                 // Calls can never be sequenced 
                 if (node.GetImpulseType(i) == ImpulseType.Call)
@@ -56,52 +58,16 @@ namespace Spaghett.Runtimes.Execution
 
                 if (target != null)
                 {
-                    if(target is ISyncOperation syncOperation)
-                        BuildRecursive(syncOperation);
+                    if (target is O operation)
+                        BuildRecursive(operation);
                     else
                         throw new NotImplementedException($"Unsupported operation type: " + target.GetType());
                 }
             }
         }
 
-        ExecutionOperationHandler<C> GetHandler(ISyncOperation action)
-        {
-            switch(action)
-            {
-                case Spaghett.Core.Operation nodeOperation:
-                    return ((IExecutionNode)nodeOperation.OwnerNode).GetOperationHandler<C>(nodeOperation.Index);
+        protected abstract H GetHandler(O operation);
 
-                case OperationList.Operation listOperation:
-                    return ((IExecutionNode)listOperation.OwnerNode).GetDynamicOperationHandler<C>(listOperation.List.Index, listOperation.Index);
-
-                case IExecutionOperationNode selfOperationNode:
-                    return selfOperationNode.GetHandler<C>();
-
-                case ImpulseExport export:
-                    var wrapper = new ImpulseExportWrapper<C>(export.Index);
-                    return wrapper.Execute;
-
-                default:
-                    throw new ArgumentException("Could not extract handler from: " + action);
-            }
-        }
-
-        internal IOperation Execute(C context)
-        {
-            IOperation next = null;
-
-            foreach (var operation in operationSequence)
-            {
-                if (Runtime.IsEvaluationDirty(context))
-                    Runtime.ClearEvaluatedFlags(context);
-
-                next = operation(context);
-
-                if (next == null)
-                    return null;
-            }
-
-            return next;
-        }
+        internal abstract IOperation Execute(C context);
     }
 }
