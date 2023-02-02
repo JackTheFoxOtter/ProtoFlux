@@ -24,12 +24,12 @@ namespace Spaghett.Core
         public List<InputMetadata> FixedInputs { get; private set; } = new List<InputMetadata>();
         public List<OutputMetadata> FixedOutputs { get; private set; } = new List<OutputMetadata>();
         public List<ImpulseMetadata> FixedImpulses { get; private set; } = new List<ImpulseMetadata>();
-        public List<ActionMetadata> FixedOperations { get; private set; } = new List<ActionMetadata>();
+        public List<OperationMetadata> FixedOperations { get; private set; } = new List<OperationMetadata>();
         public List<ReferenceMetadata> FixedReferences { get; private set; } = new List<ReferenceMetadata>();
         public List<InputListMetadata> DynamicInputs { get; private set; } = new List<InputListMetadata>();
         public List<OutputListMetadata> DynamicOutputs { get; private set; } = new List<OutputListMetadata>();
         public List<ImpulseListMetadata> DynamicImpulses { get; private set; } = new List<ImpulseListMetadata>();
-        public List<ActionListMetadata> DynamicOperations { get; private set; } = new List<ActionListMetadata>();
+        public List<OperationListMetadata> DynamicOperations { get; private set; } = new List<OperationListMetadata>();
         public bool HasDynamicInputs => DynamicInputs.Count > 0;
         public bool HasDynamicOutputs => DynamicOutputs.Count > 0;
         public bool HasDynamicImpulses => DynamicImpulses.Count > 0;
@@ -43,9 +43,9 @@ namespace Spaghett.Core
         Dictionary<string, InputListMetadata> _inputListsByName;
         Dictionary<string, OutputListMetadata> _outputListsByName;
         Dictionary<string, ImpulseMetadata> _impulsesByName;
-        Dictionary<string, ActionMetadata> _actionsByName;
+        Dictionary<string, OperationMetadata> _actionsByName;
         Dictionary<string, ImpulseListMetadata> _impulseListsByName;
-        Dictionary<string, ActionListMetadata> _actionListsByName;
+        Dictionary<string, OperationListMetadata> _actionListsByName;
         Dictionary<string, ReferenceMetadata> _referencesByName;
 
         T GetElementByName<T>(string name, List<T> list, ref Dictionary<string, T> dict)
@@ -88,11 +88,11 @@ namespace Spaghett.Core
         public InputMetadata GetInputByName(string name) => GetElementByName(name, FixedInputs, ref _inputsByName);
         public OutputMetadata GetOutputByName(string name) => GetElementByName(name, FixedOutputs, ref _outputsByName);
         public ImpulseMetadata GetImpulseByName(string name) => GetElementByName(name, FixedImpulses, ref _impulsesByName);
-        public ActionMetadata GetActionByName(string name) => GetElementByName(name, FixedOperations, ref _actionsByName);
+        public OperationMetadata GetActionByName(string name) => GetElementByName(name, FixedOperations, ref _actionsByName);
         public InputListMetadata GetInputListByName(string name) => GetElementByName(name, DynamicInputs, ref _inputListsByName);
         public OutputListMetadata GetOutputListByName(string name) => GetElementByName(name, DynamicOutputs, ref _outputListsByName);
         public ImpulseListMetadata GetImpulseListByName(string name) => GetElementByName(name, DynamicImpulses, ref _impulseListsByName);
-        public ActionListMetadata GetOperationListByName(string name) => GetElementByName(name, DynamicOperations, ref _actionListsByName);
+        public OperationListMetadata GetOperationListByName(string name) => GetElementByName(name, DynamicOperations, ref _actionListsByName);
         public ReferenceMetadata GetReferenceByName(string name) => GetElementByName(name, FixedReferences, ref _referencesByName);
     }
 }

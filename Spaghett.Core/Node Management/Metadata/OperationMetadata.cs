@@ -7,13 +7,20 @@ using System.Reflection;
 
 namespace Spaghett.Core
 {
-    public class ActionListMetadata : IElementMetadata
+    public class OperationMetadata : IElementMetadata
     {
         public int Index { get; internal set; }
         public string Name { get; internal set; }
         public FieldInfo Field { get; internal set; }
+        public bool IsSelf => Name == "*";
 
-        public ActionListMetadata(int index, FieldInfo field)
+        public OperationMetadata(int index)
+        {
+            Index = index;
+            Name = "*";
+        }
+
+        public OperationMetadata(int index, FieldInfo field)
         {
             Index = index;
             Name = field.Name;

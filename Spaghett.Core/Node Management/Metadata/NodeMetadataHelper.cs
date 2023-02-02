@@ -77,9 +77,9 @@ namespace Spaghett.Core
                 else if (typeof(IImpulseList).IsAssignableFrom(field.FieldType))
                     metadata.DynamicImpulses.Add(new ImpulseListMetadata(metadata.DynamicImpulseCount, field));
                 else if (field.FieldType == typeof(Operation))
-                    metadata.FixedOperations.Add(new ActionMetadata(metadata.FixedOperationCount, field));
+                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, field));
                 else if (field.FieldType == typeof(OperationList))
-                    metadata.DynamicOperations.Add(new ActionListMetadata(metadata.FixedOperationCount, field));
+                    metadata.DynamicOperations.Add(new OperationListMetadata(metadata.FixedOperationCount, field));
             }
 
             // TODO!!! Can be both self-output and have additional outputs?
@@ -101,7 +101,7 @@ namespace Spaghett.Core
                 }
 
                 if (i == typeof(ISyncOperation))
-                    metadata.FixedOperations.Add(new ActionMetadata(metadata.FixedOperationCount));
+                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount));
             }
 
             if(type.GetCustomAttribute<PassthroughNodeAttribute>() != null)
