@@ -441,6 +441,9 @@ namespace Spaghett.Runtimes.Execution
 
             foreach (var sequence in syncOperationSequences)
                 sequence.Value.Build();
+
+            foreach (var sequence in asyncOperationSequences)
+                sequence.Value.Build();
         }
 
         void MapLocalNode(IExecutionNode<C> node)
