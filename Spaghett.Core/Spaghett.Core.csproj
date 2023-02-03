@@ -197,10 +197,12 @@
     <Compile Include="Elements\Dynamic\ObjectOutputList.cs" />
     <Compile Include="Elements\Dynamic\ValueInputList.cs" />
     <Compile Include="INestedNode.cs" />
-    <Compile Include="Node Management\AsyncCallExport.cs" />
-    <Compile Include="Node Management\ContinuationExport.cs" />
-    <Compile Include="Node Management\ImpulseExportNode.cs" />
-    <Compile Include="Node Management\DataImportNode.cs" />
+    <Compile Include="Node Management\Exports\AsyncCallExport.cs" />
+    <Compile Include="Node Management\Exports\ContinuationExport.cs" />
+    <Compile Include="Node Management\Exports\ImpulseExport.cs" />
+    <Compile Include="Node Management\Exports\ImpulseExportNode.cs" />
+    <Compile Include="Node Management\Imports\DataImportNode.cs" />
+    <Compile Include="Node Management\Imports\ImpulseImport.cs" />
     <Compile Include="Node Management\Metadata\InputMetadataBase.cs" />
     <Compile Include="Node Management\Metadata\OutputMetadataBase.cs" />
     <Compile Include="Node Querying\ElementPath.cs" />
@@ -217,7 +219,7 @@
     <Compile Include="Node Management\ElementRef.cs" />
     <Compile Include="Node Management\Metadata\OperationListMetadata.cs" />
     <Compile Include="Node Management\Metadata\IElementMetadata.cs" />
-    <Compile Include="Node Management\CallExport.cs" />
+    <Compile Include="Node Management\Exports\CallExport.cs" />
     <Compile Include="Node Management\Metadata\ImpulseListMetadata.cs" />
     <Compile Include="Elements\Dynamic\InputList.cs" />
     <Compile Include="Elements\Dynamic\IOutputList.cs" />

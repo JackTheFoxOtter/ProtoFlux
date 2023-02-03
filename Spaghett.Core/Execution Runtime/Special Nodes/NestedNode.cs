@@ -285,6 +285,23 @@ namespace Spaghett.Runtimes.Execution
             // TODO!!! Make sure this is right type?
             Target.ExecuteSequence((ISyncOperation)Target.GetImpulseImport(index), context);
 
+            return FinishOperations(context);
+        }
+
+        protected async Task<IOperation> DoOperationsAsync(C context, int index)
+        {
+            EnterTargetFrame(context);
+
+            if (Target.IsImpulseImportAsync(index))
+                await Target.ExecuteAsyncSequence(Target.GetImpulseImport(index), context).ConfigureAwait(false);
+            else
+                Target.ExecuteSequence((ISyncOperation)Target.GetImpulseImport(index), context);
+
+            return FinishOperations(context);
+        }
+
+        IOperation FinishOperations(C context)
+        {
             ExitTargetFrame(context);
 
             if (context.ImpulseExport >= 0)
@@ -297,11 +314,6 @@ namespace Spaghett.Runtimes.Execution
             }
 
             return null;
-        }
-
-        protected Task<IOperation> DoOperationsAsync(C context, int index)
-        {
-            throw new NotImplementedException();
         }
 
         internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)

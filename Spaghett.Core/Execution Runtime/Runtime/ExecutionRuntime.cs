@@ -620,7 +620,7 @@ namespace Spaghett.Runtimes.Execution
                 if (next is ISyncOperation syncOperation)
                     next = syncOperationSequences[syncOperation].Execute(context);
                 else if (next is IAsyncOperation asyncOperation)
-                    throw new NotImplementedException();
+                    next = await asyncOperationSequences[asyncOperation].ExecuteAsync(context).ConfigureAwait(false);
                 else
                     throw new NotImplementedException("Unsupported operation type: " + next);
 

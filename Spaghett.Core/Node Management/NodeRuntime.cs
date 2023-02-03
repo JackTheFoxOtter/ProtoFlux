@@ -42,8 +42,8 @@ namespace Spaghett.Core
         ImpulseExportNode exportNode;
         List<IOutput> dataExports = new List<IOutput>();
         OutputList dataImports;
-        List<IOperation> impulseImports = new List<IOperation>();
-        List<IOperation> impulseExports = new List<IOperation>();
+        List<ImpulseImport> impulseImports = new List<ImpulseImport>();
+        List<ImpulseExport> impulseExports = new List<ImpulseExport>();
 
         public int DataImportsCount => dataImports.Count;
         public ValueOutput<T> AddValueImport<T>() where T : unmanaged => dataImports.AddValueOutput<T>();
@@ -64,12 +64,20 @@ namespace Spaghett.Core
         public void ClearValueExports() => dataExports.Clear();
 
         public int ImpulseImportsCount => impulseImports.Count;
-        public void AddImpulseImport(IOperation operation) => impulseImports.Add(operation);
-        public bool IsImpulseImportAsync(int index) => impulseImports[index] is IAsyncOperation;
+        public void AddImpulseImport(IOperation operation, bool isAsync = false)
+        {
+            if (!isAsync && operation is IAsyncOperation)
+                throw new ArgumentException("Cannot add async operation as sync impulse import");
+
+            impulseImports.Add(new ImpulseImport(operation, isAsync));
+        }
+        public void AddSyncImpulseImport(ISyncOperation operation) => AddImpulseImport(operation, false);
+        public void AddAsyncImpulseImport(IOperation operation) => AddImpulseImport(operation, true);
+        public bool IsImpulseImportAsync(int index) => impulseImports[index].isAsync;
         public void RemoveImpulseImport(int index) => impulseImports.RemoveAt(index);
-        public void SetImpulseImport(int index, IOperation operation) => impulseImports[index] = operation;
+        public void SetImpulseImport(int index, IOperation operation, bool isAsync) => impulseImports[index] = new ImpulseImport(operation, isAsync);
         public void ClearImpulseImports() => impulseImports.Clear();
-        public IOperation GetImpulseImport(int index) => impulseImports[index];
+        public IOperation GetImpulseImport(int index) => impulseImports[index].target;
 
         public int ImpulseExportCount => impulseExports.Count;
 
@@ -113,7 +121,7 @@ namespace Spaghett.Core
                 var remapped = import.RemapTarget(remappedNodes);
 
                 if (remapped != import)
-                    SetImpulseImport(i, remapped);
+                    SetImpulseImport(i, remapped, IsImpulseImportAsync(i));
             }
         }
 
