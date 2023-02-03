@@ -31,6 +31,5 @@ namespace Spaghett.Core
 
     public interface IAsyncCall : IImpulse
     {
-        new IAsyncOperation Target { get; set; }
     }
 }
