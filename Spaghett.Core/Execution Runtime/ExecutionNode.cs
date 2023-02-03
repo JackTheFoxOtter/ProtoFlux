@@ -481,6 +481,8 @@ namespace Spaghett.Runtimes.Execution
         AsyncExecutionOperationHandler<C> GetAsyncHandler<C>() where C : ExecutionContext;
     }
 
+    #region SYNC
+
     public abstract class ActionNode<C> : ExecutionNode<C>, IExecutionOperationNode
         where C : ExecutionContext
     {
@@ -495,7 +497,7 @@ namespace Spaghett.Runtimes.Execution
             return (ExecutionOperationHandler<T>)(ExecutionOperationHandler<C>)Run;
         }
 
-        public abstract IOperation Run(C context);
+        protected abstract IOperation Run(C context);
     }
 
     public abstract class ActionFlowNode<C> : ActionNode<C>
@@ -503,7 +505,7 @@ namespace Spaghett.Runtimes.Execution
     {
         public Continuation Next;
 
-        public sealed override IOperation Run(C context)
+        protected sealed override IOperation Run(C context)
         {
             Do(context);
             return Next.Target;
@@ -517,7 +519,7 @@ namespace Spaghett.Runtimes.Execution
     {
         public Continuation Next;
 
-        public sealed override IOperation Run(C context)
+        protected sealed override IOperation Run(C context)
         {
             if (Do(context))
                 return Next.Target;
@@ -527,4 +529,56 @@ namespace Spaghett.Runtimes.Execution
 
         protected abstract bool Do(C context);
     }
+
+    #endregion
+
+    #region ASYNC
+
+    public abstract class AsyncActionNode<C> : ExecutionNode<C>, IExecutionAsyncOperationNode
+        where C : ExecutionContext
+    {
+        public Node OwnerNode => this;
+        public override bool CanBeEvaluated => false;
+        public override void Evaluate(C context) => throw new NotSupportedException("Evaluation is not supported for action nodes.");
+
+        public AsyncExecutionOperationHandler<T> GetAsyncHandler<T>() 
+            where T : ExecutionContext
+        {
+            return (AsyncExecutionOperationHandler<T>)(AsyncExecutionOperationHandler<C>)RunAsync;
+        }
+
+        protected abstract Task<IOperation> RunAsync(C context);
+    }
+
+    public abstract class AsyncActionFlowNode<C> : AsyncActionNode<C>
+        where C : ExecutionContext
+    {
+        public Continuation Next;
+
+        protected sealed override async Task<IOperation> RunAsync(C context)
+        {
+            await Do(context).ConfigureAwait(false);
+            return Next.Target;
+        }
+
+        protected abstract Task Do(C context);
+    }
+
+    public abstract class AsyncActionBreakableFlowNode<C> : AsyncActionNode<C>
+        where C : ExecutionContext
+    {
+        public Continuation Next;
+
+        protected sealed override async Task<IOperation> RunAsync(C context)
+        {
+            if (await Do(context).ConfigureAwait(false))
+                return Next.Target;
+            else
+                return null;
+        }
+
+        protected abstract Task<bool> Do(C context);
+    }
+
+    #endregion
 }

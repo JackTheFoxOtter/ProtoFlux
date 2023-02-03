@@ -15,7 +15,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Continuation LoopIteration;
         public Continuation LoopEnd;
 
-        public override IOperation Run(ExecutionContext context)
+        protected override IOperation Run(ExecutionContext context)
         {
             LoopStart.Execute(context);
 

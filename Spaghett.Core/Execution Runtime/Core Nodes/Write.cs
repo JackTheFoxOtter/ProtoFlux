@@ -16,7 +16,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         protected abstract IVariable<C, T> GetVariable(C context);
         protected abstract T GetValue(IVariable<C, T> variable, C context);
 
-        public override IOperation Run(C context)
+        protected override IOperation Run(C context)
         {
             var variable = GetVariable(context);
 

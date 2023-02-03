@@ -12,7 +12,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public ValueInput<int> Index;
         public readonly ContinuationList Impulses;
 
-        public override IOperation Run(ExecutionContext context)
+        protected override IOperation Run(ExecutionContext context)
         {
             var _index = Index.Evaluate(context);
 

@@ -583,8 +583,18 @@ namespace Spaghett.Runtimes.Execution
 
         public void ExecuteImpulseImport(int index, C context)
         {
-            // TODO!!!!
+            if (IsImpulseImportAsync(index))
+                throw new InvalidOperationException($"Impulse import {index} is async, cannot execute synchronously!");
+
             ExecuteSequence((ISyncOperation)GetImpulseImport(index), context);
+        }
+
+        public Task ExecuteAsyncImpulseImport(int index, C context)
+        {
+            if (!IsImpulseImportAsync(index))
+                throw new InvalidOperationException($"Impulse import {index} is sync, cannot execute asynchronously!");
+
+            return ExecuteAsyncSequence(GetImpulseImport(index), context);
         }
 
         public void ExecuteSequence(ISyncOperation operation, C context)

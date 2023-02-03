@@ -13,7 +13,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Continuation OnFalse;
         public ValueInput<bool> Condition;
 
-        public override IOperation Run(ExecutionContext context)
+        protected override IOperation Run(ExecutionContext context)
         {
             if (Condition.Evaluate(context))
                 return OnTrue.Target;

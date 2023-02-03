@@ -23,7 +23,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         public readonly ValueOutput<int> Current;
 
-        public override IOperation Run(ExecutionContext context)
+        protected override IOperation Run(ExecutionContext context)
         {
             var _start = Start.Evaluate(context);
             var _end = End.Evaluate(context);

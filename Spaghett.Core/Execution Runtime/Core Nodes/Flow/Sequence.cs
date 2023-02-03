@@ -11,7 +11,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public readonly CallList Impulses;
 
-        public override IOperation Run(ExecutionContext context)
+        protected override IOperation Run(ExecutionContext context)
         {
             if (Impulses.Count == 0)
                 return null;

@@ -46,6 +46,7 @@
     <Compile Include="InheritedStoreTestNode.cs" />
     <Compile Include="TestAddNode.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="TestAsyncImpulseNode.cs" />
     <Compile Include="TestCastNodes.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
