@@ -79,5 +79,49 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(1, sequence[1]);
             Assert.AreEqual(2, sequence[2]);
         }
+
+        [TestMethod]
+        public async Task MixedImpulsedFlow()
+        {
+            var sequence = new List<int>();
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var step0 = runtime.AddNode<TestAsyncImpulseNode>();
+            var step1 = runtime.AddNode<TestAsyncImpulseNode>();
+            var step2 = runtime.AddNode<TestImpulseNode>();
+            var step3 = runtime.AddNode<TestImpulseNode>();
+            var step4 = runtime.AddNode<TestAsyncImpulseNode>();
+            var step5 = runtime.AddNode<TestAsyncImpulseNode>();
+
+            step0.OnTriggered += async () => { sequence.Add(0); Console.WriteLine("Step 0"); await Task.Delay(50); };
+            step1.OnTriggered += async () => { sequence.Add(1); Console.WriteLine("Step 1"); await Task.Delay(50); };
+            step2.OnTriggered += () => { sequence.Add(2); Console.WriteLine("Step 2"); };
+            step3.OnTriggered += () => { sequence.Add(3); Console.WriteLine("Step 3"); };
+            step4.OnTriggered += async () => { sequence.Add(4); Console.WriteLine("Step 4"); await Task.Delay(50); };
+            step5.OnTriggered += async () => { sequence.Add(5); Console.WriteLine("Step 5"); await Task.Delay(50); };
+
+            step0.Next.Target = step1;
+            step1.Next.Target = step2;
+            step2.Next.Target = step3;
+            step3.Next.Target = step4;
+            step4.Next.Target = step5;
+
+            runtime.AddImpulseImport(step0, true);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            await runtime.ExecuteAsyncImpulseImport(0, context).ConfigureAwait(false);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(6, sequence.Count);
+
+            for(int i = 0; i < sequence.Count; i++)
+                Assert.AreEqual(i, sequence[i]);
+        }
     }
 }
