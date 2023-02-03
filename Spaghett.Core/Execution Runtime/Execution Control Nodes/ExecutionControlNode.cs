@@ -193,7 +193,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public OperationList GetOperationList(int index)
+        public SyncOperationList GetOperationList(int index)
         {
             throw new NotImplementedException();
         }
@@ -329,6 +329,31 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public ImpulseType GetImpulseType(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsOperationAsync(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsOperationListAsync(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public AsyncExecutionOperationHandler<T> GetAsyncOperationHandler<T>(int index) where T : ExecutionContext
+        {
+            throw new NotImplementedException();
+        }
+
+        public AsyncExecutionOperationHandler<T> GetDynamicAsyncOperationHandler<T>(int listIndex, int index) where T : ExecutionContext
+        {
+            throw new NotImplementedException();
+        }
+
+        IOperationList INode.GetOperationList(int index)
         {
             throw new NotImplementedException();
         }

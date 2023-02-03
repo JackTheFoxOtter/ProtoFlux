@@ -6,15 +6,15 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class OperationList
+    public class SyncOperationList : IOperationList
     {
         public class Operation : ISyncOperation
         {
             public int Index { get; private set; }
-            public OperationList List { get; private set; }
+            public SyncOperationList List { get; private set; }
             public Node OwnerNode => List.Owner;
 
-            public Operation(int index, OperationList list)
+            public Operation(int index, SyncOperationList list)
             {
                 this.Index = index;
                 this.List = list;
@@ -43,10 +43,14 @@ namespace Spaghett.Core
 
         public void Clear() => _operations.Clear();
 
-        public OperationList(Node owner, int index)
+        public SyncOperationList(Node owner, int index)
         {
             this.Owner = owner;
             this.Index = index;
         }
+
+        IOperation IOperationList.AddOperation() => AddOperation();
+        IOperation IOperationList.GetOperation(int index) => GetOperation(index);
+        bool IOperationList.IsOperationAsync(int index) => false;
     }
 }

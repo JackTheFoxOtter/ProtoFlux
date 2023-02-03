@@ -60,9 +60,10 @@ namespace Spaghett.Core
         IOperation GetImpulseTarget(int index);
         void SetImpulseTarget(int index, IOperation target);
         IOperation GetOperation(int index);
+        bool IsOperationAsync(int index);
         IImpulseList GetImpulseList(int index);
         string GetImpulseListName(int index);
-        OperationList GetOperationList(int index);
+        IOperationList GetOperationList(int index);
         string GetOperationListName(int index);
         ImpulseType GetImpulseType(int index);
         bool HasSingleContinuation { get; }
@@ -549,12 +550,51 @@ namespace Spaghett.Core
             return field.GetValue(this) as IOperation;
         }
 
-        public virtual OperationList GetOperationList(int index)
+        public virtual IOperationList GetDynamicOperationList(ref int index, out OutputListMetadata listMetadata)
+        {
+            index -= FixedOperationCount;
+
+            if (index < 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            var metadata = Metadata;
+
+            for(int i = 0; i < metadata.DynamicOperationCount; i++)
+            {
+                var list = GetOperationList(i);
+
+                if(index < list.Count)
+                {
+                    listMetadata = metadata.DynamicOutputs[i];
+                    return list;
+                }
+
+                index -= list.Count;
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
+        public virtual bool IsOperationAsync(int index)
+        {
+            var metadata = Metadata;
+
+            if(index < metadata.FixedOperationCount)
+                return metadata.FixedOperations[index].IsAsync;
+
+            GetDynamicOperationList(ref index, out var listMetadata);
+
+            var list = GetOperationList(listMetadata.Index);
+
+            return list.IsOperationAsync(index);
+        }
+
+        public virtual IOperationList GetOperationList(int index)
         {
             var metadata = Metadata;
             var field = metadata.DynamicOperations[index].Field;
 
-            return field.GetValue(this) as OperationList;
+            return field.GetValue(this) as IOperationList;
         }
 
         public virtual string GetOperationListName(int index) => Metadata.DynamicOperations[index].Name;

@@ -28,6 +28,8 @@ namespace Spaghett.Runtimes.Execution
         int GetValueOutputSize(int index);
         ExecutionOperationHandler<T> GetOperationHandler<T>(int index) where T : ExecutionContext;
         ExecutionOperationHandler<T> GetDynamicOperationHandler<T>(int listIndex, int index) where T : ExecutionContext;
+        AsyncExecutionOperationHandler<T> GetAsyncOperationHandler<T>(int index) where T : ExecutionContext;
+        AsyncExecutionOperationHandler<T> GetDynamicAsyncOperationHandler<T>(int listIndex, int index) where T : ExecutionContext;
 
         DataClass GetLocalDataClass(int index);
         Type GetLocalType(int index);

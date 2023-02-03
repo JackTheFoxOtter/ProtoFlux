@@ -88,7 +88,7 @@ namespace Spaghett.Core
         public InputMetadata GetInputByName(string name) => GetElementByName(name, FixedInputs, ref _inputsByName);
         public OutputMetadata GetOutputByName(string name) => GetElementByName(name, FixedOutputs, ref _outputsByName);
         public ImpulseMetadata GetImpulseByName(string name) => GetElementByName(name, FixedImpulses, ref _impulsesByName);
-        public OperationMetadata GetActionByName(string name) => GetElementByName(name, FixedOperations, ref _actionsByName);
+        public OperationMetadata GetOperationByName(string name) => GetElementByName(name, FixedOperations, ref _actionsByName);
         public InputListMetadata GetInputListByName(string name) => GetElementByName(name, DynamicInputs, ref _inputListsByName);
         public OutputListMetadata GetOutputListByName(string name) => GetElementByName(name, DynamicOutputs, ref _outputListsByName);
         public ImpulseListMetadata GetImpulseListByName(string name) => GetElementByName(name, DynamicImpulses, ref _impulseListsByName);

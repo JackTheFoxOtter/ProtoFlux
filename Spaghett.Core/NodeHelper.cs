@@ -66,7 +66,7 @@ namespace Spaghett.Core
             }
 
             // list
-            var listAction = (OperationList.Operation)action;
+            var listAction = (SyncOperationList.Operation)action;
 
             for(int i = 0; i < node.DynamicOperationCount; i++)
             {
@@ -135,7 +135,7 @@ namespace Spaghett.Core
 
                 if(listIndex < 0)
                 {
-                    var replacementAction = replacementMetadata.GetActionByName(ownerMetadata.FixedOperations[index].Name);
+                    var replacementAction = replacementMetadata.GetOperationByName(ownerMetadata.FixedOperations[index].Name);
 
                     if (replacementAction == null)
                         return null;
@@ -144,7 +144,7 @@ namespace Spaghett.Core
                 }
                 else
                 {
-                    var replacementList = replacementMetadata.GetActionByName(ownerMetadata.DynamicOutputs[listIndex].Name);
+                    var replacementList = replacementMetadata.GetOperationByName(ownerMetadata.DynamicOutputs[listIndex].Name);
 
                     if (replacementList == null)
                         return null;

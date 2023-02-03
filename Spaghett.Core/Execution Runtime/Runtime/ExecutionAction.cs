@@ -14,6 +14,7 @@ namespace Spaghett.Runtimes.Execution
     public delegate Task<IOperation> AsyncExecutionListOperationHandler<in C>(C context, int index) where C : ExecutionContext;
 
     public delegate void ExecutionImpulseExportHandler(ExecutionContext context, int index);
+    public delegate Task ExecutionAsyncImpulseExportHandler(ExecutionContext context, int index);
 
     public delegate void VoidExecutionOperationHandler<in C>(C context) where C : ExecutionContext;
     public delegate Task AsyncVoidExecutionOperationHandler<in C>(C context) where C : ExecutionContext;
@@ -45,7 +46,7 @@ namespace Spaghett.Runtimes.Execution
             this.handler = handler;
         }
 
-        public async Task<IOperation> Run(C context)
+        public async Task<IOperation> RunAsync(C context)
         {
             await handler(context).ConfigureAwait(false);
             return null;

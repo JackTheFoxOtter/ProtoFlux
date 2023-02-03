@@ -11,7 +11,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public override bool CanBeEvaluated => false;
 
-        public readonly OperationList Trigger;
+        public readonly SyncOperationList Trigger;
         public Continuation OnTriggered;
         public readonly ValueOutput<int> Index;
 

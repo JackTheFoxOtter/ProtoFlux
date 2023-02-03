@@ -48,6 +48,7 @@ namespace Spaghett.Runtimes.Execution
         }
 
         Stack<ExecutionImpulseExportHandler> _impulseExportHandlers = new Stack<ExecutionImpulseExportHandler>();
+        Stack<ExecutionAsyncImpulseExportHandler> _asyncImpulseExportHandlers = new Stack<ExecutionAsyncImpulseExportHandler>();
 
         struct StackFrame
         {
@@ -322,14 +323,29 @@ namespace Spaghett.Runtimes.Execution
             _impulseExportHandlers.Push(handler);
         }
 
+        internal void PushAsyncImpulseExportHandler(ExecutionAsyncImpulseExportHandler handler)
+        {
+            _asyncImpulseExportHandlers.Push(handler);
+        }
+
         internal void PopImpulseExportHandler() => _impulseExportHandlers.Pop();
+        internal void PopAsyncImpulseExportHandler() => _asyncImpulseExportHandlers.Pop();
 
         internal void InvokeImpulseExport(int index)
         {
+            // TODO!!! Should this throw exception?
             if (_impulseExportHandlers.Count == 0)
                 return;
 
             _impulseExportHandlers.Peek()(this, index);
+        }
+
+        internal Task InvokeAsyncImpulseExport(int index)
+        {
+            if (_asyncImpulseExportHandlers.Count == 0)
+                return Task.CompletedTask;
+
+            return _asyncImpulseExportHandlers.Peek()(this, index);
         }
 
         public void ClearStores()

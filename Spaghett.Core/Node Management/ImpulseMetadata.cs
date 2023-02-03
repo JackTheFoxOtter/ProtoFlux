@@ -24,6 +24,8 @@ namespace Spaghett.Core
                 Type = ImpulseType.Continuation;
             else if (field.FieldType == typeof(Call))
                 Type = ImpulseType.Call;
+            else if (field.FieldType == typeof(AsyncCall))
+                Type = ImpulseType.AsyncCall;
             else
                 throw new NotImplementedException("Unsupported type of call: " + field.FieldType);
         }

@@ -150,7 +150,7 @@ namespace Spaghett.Runtimes.Execution
 
         public readonly InputList Inputs;
         public readonly OutputList Outputs;
-        public readonly OperationList Operations;
+        public readonly MixedOperationList Operations;
         public readonly CallList Impulses;
 
         public IOutput GetTargetExport(IOutput output)
@@ -245,7 +245,10 @@ namespace Spaghett.Runtimes.Execution
 
             for (int i = 0; i < Target.ImpulseImportsCount; i++)
             {
-                Operations.AddOperation();
+                if (Target.IsImpulseImportAsync(i))
+                    Operations.AddAsyncOperation();
+                else
+                    Operations.AddSyncOperation();
             }
         }
 
@@ -294,6 +297,11 @@ namespace Spaghett.Runtimes.Execution
             }
 
             return null;
+        }
+
+        protected Task<IOperation> DoOperationsAsync(C context, int index)
+        {
+            throw new NotImplementedException();
         }
 
         internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)

@@ -366,7 +366,7 @@ namespace Spaghett.Core.Tests
             var nested = runtime.AddNode<NestedNode<ExecutionContext>>();
             var nestedOut = runtime.AddNode<TestImpulseNode>();
 
-            var export = runtime.AddImpulseExport();
+            var export = runtime.AddCallExport();
             runtime.AddImpulseImport(startStep);
             var valueImport = runtime.AddValueImport<float>();
 
@@ -411,7 +411,7 @@ namespace Spaghett.Core.Tests
             var nestedOut = runtime.AddNode<TestEvaluateOnImpulseNode<int>>();
             var ifNode = runtime.AddNode<If>();
 
-            var export = runtime.AddImpulseExport();
+            var export = runtime.AddCallExport();
             runtime.AddImpulseImport(startStep);
             var iterations = runtime.AddNode<ValueConstant<int>>();
             var condition = runtime.AddValueImport<bool>();
@@ -521,7 +521,7 @@ namespace Spaghett.Core.Tests
             var operationNode = nestedRuntime.AddNode<TestExecutionOperationNode>();
             var add = nestedRuntime.AddNode<TestAddNodeInt>();
 
-            var impulseExport = nestedRuntime.AddImpulseExport();
+            var impulseExport = nestedRuntime.AddCallExport();
             var valueImport = nestedRuntime.AddValueImport<int>();
             nestedRuntime.AddExport(add);
 

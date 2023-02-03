@@ -4,16 +4,19 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
+using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
 {
     public readonly struct OperationListExecutionMetadata
     {
-        public readonly MethodInfo Method;
+        public readonly MethodInfo SyncMethod;
+        public readonly MethodInfo AsyncMethod;
 
-        public OperationListExecutionMetadata(MethodInfo method)
+        public OperationListExecutionMetadata(MethodInfo syncMethod, MethodInfo asyncMethod)
         {
-            this.Method = method;
+            this.SyncMethod = syncMethod;
+            this.AsyncMethod = asyncMethod;
         }
     }
 }

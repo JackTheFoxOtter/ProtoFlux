@@ -12,12 +12,16 @@ namespace Spaghett.Core
         public int Index { get; internal set; }
         public string Name { get; internal set; }
         public FieldInfo Field { get; internal set; }
+        public bool SupportsSync { get; internal set; }
+        public bool SupportsAsync { get; internal set; }
 
-        public OperationListMetadata(int index, FieldInfo field)
+        public OperationListMetadata(int index, FieldInfo field, bool supportsSync, bool supportsAsync)
         {
             Index = index;
             Name = field.Name;
             Field = field;
+            SupportsSync = supportsSync;
+            SupportsAsync = supportsAsync;
         }
     }
 }

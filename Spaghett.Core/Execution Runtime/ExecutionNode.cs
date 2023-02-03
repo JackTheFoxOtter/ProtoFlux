@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Reflection;
 using Spaghett.Core;
+using System.Xml.Linq;
 
 namespace Spaghett.Runtimes.Execution
 {
@@ -74,18 +75,7 @@ namespace Spaghett.Runtimes.Execution
         public virtual ExecutionOperationHandler<T> GetOperationHandler<T>(int index)
             where T : ExecutionContext
         {
-            var metadata = ExecutionMetadata;
-            var operation = metadata.FixedOperations[index];
-
-            MethodInfo method;
-
-            if (operation.Method == null)
-            {
-                // is self operation
-                method = GetType().GetMethod("Run");
-            }
-            else
-                method = operation.Method;
+            var method = GetHandlerMethod(index, false);
 
             if (method.ReturnType == typeof(void))
             {
@@ -104,18 +94,79 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        public virtual AsyncExecutionOperationHandler<T> GetAsyncOperationHandler<T>(int index)
+            where T : ExecutionContext
+        {
+            var method = GetHandlerMethod(index, true);
+
+            if(method.ReturnType == typeof(Task))
+            {
+                // use a void wrapper
+                var targetType = typeof(AsyncVoidExecutionOperationHandler<T>);
+                var voidHandler = (AsyncVoidExecutionOperationHandler<T>)Delegate.CreateDelegate(targetType, this, method);
+
+                var wrapper = new AsyncVoidExecutionOperationWrapper<T>(voidHandler);
+
+                return wrapper.RunAsync;
+            }
+            else
+            {
+                var targetType = typeof(AsyncExecutionOperationHandler<T>);
+
+                return (AsyncExecutionOperationHandler<T>)Delegate.CreateDelegate(targetType, this, method);
+            }
+        }
+
+        MethodInfo GetHandlerMethod(int index, bool async)
+        {
+            var metadata = ExecutionMetadata;
+            var operation = metadata.FixedOperations[index];
+
+            MethodInfo method;
+
+            if (operation.Method == null)
+            {
+                // is self operation
+                method = GetType().GetMethod(async ? "RunAsync" : "Run");
+            }
+            else
+                method = operation.Method;
+
+            return method;
+        }
+
         public virtual ExecutionOperationHandler<T> GetDynamicOperationHandler<T>(int listIndex, int index)
             where T : ExecutionContext
         {
             var metadata = ExecutionMetadata;
             var list = metadata.DynamicOperations[listIndex];
 
+            if (list.SyncMethod == null)
+                throw new InvalidOperationException("Operation list doesn't support sync operations");
+
             var targetType = typeof(ExecutionListOperationHandler<T>);
-            var target = (ExecutionListOperationHandler<T>)Delegate.CreateDelegate(targetType, this, list.Method);
+            var target = (ExecutionListOperationHandler<T>)Delegate.CreateDelegate(targetType, this, list.SyncMethod);
             var wrapper = new ExecutionListOperationWrapper<T>(target, index);
 
             return wrapper.Execute;
         }
+
+        public virtual AsyncExecutionOperationHandler<T> GetDynamicAsyncOperationHandler<T>(int listIndex, int index)
+            where T : ExecutionContext
+        {
+            var metadata = ExecutionMetadata;
+            var list = metadata.DynamicOperations[listIndex];
+
+            if (list.AsyncMethod == null)
+                throw new InvalidOperationException("Operation list doesn't support async operations");
+
+            var targetType = typeof(AsyncExecutionListOperationHandler<T>);
+            var target = (AsyncExecutionListOperationHandler<T>)Delegate.CreateDelegate(targetType, this, list.AsyncMethod);
+            var wrapper = new AsyncExecutionListOperationWrapper<T>(target, index);
+
+            return wrapper.ExecuteAsync;
+        }
+
 
         public virtual DataClass GetLocalDataClass(int index) => ExecutionMetadata.FixedLocals[index].dataClass;
         public virtual Type GetLocalType(int index) => ExecutionMetadata.FixedLocals[index].type;
@@ -248,12 +299,26 @@ namespace Spaghett.Runtimes.Execution
 
                 foreach (var operationList in baseMetadata.DynamicOperations)
                 {
-                    var method = type.GetMethod("Do" + operationList.Name, OPERATION_BIND_FLAGS);
+                    MethodInfo syncMethod = null;
+                    MethodInfo asyncMethod = null;
 
-                    if (method == null)
-                        throw new Exception($"Matching method not found for operation list {operationList.Name}");
+                    if(operationList.SupportsSync)
+                    {
+                        syncMethod = type.GetMethod($"Do{operationList.Name}", OPERATION_BIND_FLAGS);
+                       
+                        if(syncMethod == null)
+                            throw new Exception($"Matching sync method not found for operation list {operationList.Name}");
+                    }
 
-                    metadata.DynamicOperations.Add(new OperationListExecutionMetadata(method));
+                    if(operationList.SupportsAsync)
+                    {
+                        asyncMethod = type.GetMethod($"Do{operationList.Name}Async", OPERATION_BIND_FLAGS);
+
+                        if(asyncMethod == null)
+                            throw new Exception($"Matching async method not found for operation list {operationList.Name}");
+                    }                        
+
+                    metadata.DynamicOperations.Add(new OperationListExecutionMetadata(syncMethod, asyncMethod));
                 }
 
                 foreach (var field in type.EnumerateAllInstanceFields(t => !t.IsGenericType || t.GetGenericTypeDefinition() != typeof(ExecutionNode<>)))
@@ -409,6 +474,11 @@ namespace Spaghett.Runtimes.Execution
     public interface IExecutionOperationNode : ISyncOperation
     {
         ExecutionOperationHandler<C> GetHandler<C>() where C : ExecutionContext;
+    }
+
+    public interface IExecutionAsyncOperationNode : IAsyncOperation
+    {
+        AsyncExecutionOperationHandler<C> GetAsyncHandler<C>() where C : ExecutionContext;
     }
 
     public abstract class ActionNode<C> : ExecutionNode<C>, IExecutionOperationNode

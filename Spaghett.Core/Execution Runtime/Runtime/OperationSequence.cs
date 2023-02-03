@@ -67,7 +67,5 @@ namespace Spaghett.Runtimes.Execution
         }
 
         protected abstract H GetHandler(O operation);
-
-        internal abstract IOperation Execute(C context);
     }
 }

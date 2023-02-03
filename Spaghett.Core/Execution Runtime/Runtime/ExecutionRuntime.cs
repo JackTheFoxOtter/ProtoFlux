@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -41,6 +42,7 @@ namespace Spaghett.Runtimes.Execution
         Dictionary<IExecutionNode<C>, LocalNodeData> localNodes = new Dictionary<IExecutionNode<C>, LocalNodeData>();
 
         Dictionary<ISyncOperation, SyncOperationSequence<C>> syncOperationSequences = new Dictionary<ISyncOperation, SyncOperationSequence<C>>();
+        Dictionary<IAsyncOperation, AsyncOperationSequence<C>> asyncOperationSequences = new Dictionary<IAsyncOperation, AsyncOperationSequence<C>>();
 
         // Stack frame layout of this group
         int _evaluationFlagsSize = 0;
@@ -193,6 +195,7 @@ namespace Spaghett.Runtimes.Execution
             _objectStoresSize = 0;
 
             syncOperationSequences.Clear();
+            asyncOperationSequences.Clear();
 
             ClearQueryCaches();
 
@@ -201,10 +204,22 @@ namespace Spaghett.Runtimes.Execution
             {
                 var operation = GetImpulseImport(i);
 
-                if (operation is ISyncOperation syncOperation)
-                    syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
-                else
-                    throw new NotImplementedException("Unsupported operation type: " + operation?.GetType());
+                switch(operation)
+                {
+                    case ISyncOperation syncOperation:
+                        syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
+                        break;
+
+                    case IAsyncOperation asyncOperation:
+                        asyncOperationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
+                        break;
+
+                    case null:
+                        break;
+
+                    default:
+                        throw new NotImplementedException("Unsupported operation type: " + operation?.GetType());
+                }                    
             }
 
             var analysisContext = new EvaluationAnalysisContext<C>(this);
@@ -355,13 +370,27 @@ namespace Spaghett.Runtimes.Execution
                     {
                         var target = node.GetImpulseTarget(i);
 
-                        if (target == null)
-                            continue;
+                        switch(target)
+                        {
+                            case ISyncOperation syncOperation:
+                                if(!syncOperationSequences.ContainsKey(syncOperation))
+                                    syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
+                                break;
 
-                        if (target is ISyncOperation syncOperation && !syncOperationSequences.ContainsKey(syncOperation))
-                            syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
-                        else
-                            throw new NotImplementedException("Unsupported operation type: " + target.GetType());
+                            case IAsyncOperation asyncOperation:
+                                if (!asyncOperationSequences.ContainsKey(asyncOperation))
+                                    asyncOperationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
+                                break;
+
+                            case null:
+                                break;
+
+                            default:
+                                throw new NotImplementedException("Unsupported operation type: " + target.GetType());
+                        }
+
+                        if (target == null)
+                            continue;                            
                     }
 
                 // Generate explicit sequences for all inputs for impulse targets

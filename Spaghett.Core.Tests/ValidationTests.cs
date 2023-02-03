@@ -39,7 +39,7 @@ namespace Spaghett.Core.Tests
 
             var relay0 = runtime.AddNode<ImpulseRelay>();
             var relay1 = runtime.AddNode<ImpulseRelay>();
-            var export = runtime.AddImpulseExport();
+            var export = runtime.AddCallExport();
             runtime.AddImpulseImport(relay0);
 
             relay0.Next.Target = relay1;

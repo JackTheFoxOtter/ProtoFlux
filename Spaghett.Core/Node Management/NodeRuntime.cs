@@ -43,7 +43,7 @@ namespace Spaghett.Core
         List<IOutput> dataExports = new List<IOutput>();
         OutputList dataImports;
         List<IOperation> impulseImports = new List<IOperation>();
-        List<ImpulseExport> impulseExports = new List<ImpulseExport>();
+        List<IOperation> impulseExports = new List<IOperation>();
 
         public int DataImportsCount => dataImports.Count;
         public ValueOutput<T> AddValueImport<T>() where T : unmanaged => dataImports.AddValueOutput<T>();
@@ -65,18 +65,35 @@ namespace Spaghett.Core
 
         public int ImpulseImportsCount => impulseImports.Count;
         public void AddImpulseImport(IOperation operation) => impulseImports.Add(operation);
+        public bool IsImpulseImportAsync(int index) => impulseImports[index] is IAsyncOperation;
         public void RemoveImpulseImport(int index) => impulseImports.RemoveAt(index);
         public void SetImpulseImport(int index, IOperation operation) => impulseImports[index] = operation;
         public void ClearImpulseImports() => impulseImports.Clear();
         public IOperation GetImpulseImport(int index) => impulseImports[index];
 
         public int ImpulseExportCount => impulseExports.Count;
-        public ImpulseExport AddImpulseExport()
+
+        public ContinuationExport AddContinuationExport()
         {
-            var export = new ImpulseExport(exportNode, impulseExports.Count);
+            var export = new ContinuationExport(exportNode, impulseExports.Count);
             impulseExports.Add(export);
             return export;
         }
+
+        public CallExport AddCallExport()
+        {
+            var export = new CallExport(exportNode, impulseExports.Count);
+            impulseExports.Add(export);
+            return export;
+        }
+
+        public AsyncCallExport AddAsyncCallExport()
+        {
+            var export = new AsyncCallExport(exportNode, impulseExports.Count);
+            impulseExports.Add(export);
+            return export;
+        }
+
         public void ClearImpulseExports() => impulseExports.Clear();
 
         public void RemapImportsAndExports(Dictionary<INode, INode> remappedNodes)

@@ -13,11 +13,13 @@ namespace Spaghett.Core
         public string Name { get; internal set; }
         public FieldInfo Field { get; internal set; }
         public bool IsSelf => Name == "*";
+        public bool IsAsync { get; internal set; }
 
-        public OperationMetadata(int index)
+        public OperationMetadata(int index, bool isAsync)
         {
             Index = index;
             Name = "*";
+            IsAsync = isAsync;
         }
 
         public OperationMetadata(int index, FieldInfo field)
@@ -25,6 +27,9 @@ namespace Spaghett.Core
             Index = index;
             Name = field.Name;
             Field = field;
+
+            if (field.FieldType == typeof(AsyncOperation))
+                IsAsync = true;
         }
     }
 }

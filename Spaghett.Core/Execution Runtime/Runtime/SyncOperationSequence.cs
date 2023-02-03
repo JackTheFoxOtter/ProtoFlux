@@ -14,29 +14,39 @@ namespace Spaghett.Runtimes.Execution
         {
         }
 
-        protected override ExecutionOperationHandler<C> GetHandler(ISyncOperation action)
+        protected override ExecutionOperationHandler<C> GetHandler(ISyncOperation operation)
         {
-            switch(action)
+            switch(operation)
             {
                 case Spaghett.Core.Operation nodeOperation:
                     return ((IExecutionNode)nodeOperation.OwnerNode).GetOperationHandler<C>(nodeOperation.Index);
 
-                case OperationList.Operation listOperation:
+                case SyncOperationList.Operation listOperation:
                     return ((IExecutionNode)listOperation.OwnerNode).GetDynamicOperationHandler<C>(listOperation.List.Index, listOperation.Index);
+
+                case MixedOperationList.Operation mixedListOperation:
+                    if (mixedListOperation.IsAsync)
+                        throw new InvalidOperationException("Target list operation is async, cannot get handler for SyncOperationSequence");
+
+                    return ((IExecutionNode)mixedListOperation.OwnerNode).GetDynamicOperationHandler<C>(mixedListOperation.List.Index, mixedListOperation.Index);
 
                 case IExecutionOperationNode selfOperationNode:
                     return selfOperationNode.GetHandler<C>();
 
-                case ImpulseExport export:
-                    var wrapper = new ImpulseExportWrapper<C>(export.Index);
-                    return wrapper.Execute;
+                case CallExport callExport:
+                    var callWrapper = new CallExportWrapper<C>(callExport.Index);
+                    return callWrapper.Execute;
+
+                case ContinuationExport continuationExport:
+                    var continationWrapper = new ContinuationExportWrapper<C>(continuationExport.Index);
+                    return continationWrapper.Execute;
 
                 default:
-                    throw new ArgumentException("Could not extract handler from: " + action);
+                    throw new ArgumentException("Could not extract handler from: " + operation);
             }
         }
 
-        internal override IOperation Execute(C context)
+        internal IOperation Execute(C context)
         {
             IOperation next = null;
 
