@@ -81,7 +81,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestConditionalFlow()
+        public void ConditionalFlow()
         {
             var sequence = new List<bool>();
 
@@ -128,7 +128,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestForLoop()
+        public void ForLoop()
         {
             var sequence = new List<int>();
 
@@ -192,7 +192,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestMultiActionNode()
+        public void MultiActionNode()
         {
             var sequence = new List<int>();
 
@@ -236,7 +236,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestImpulseList()
+        public void ImpulseList()
         {
             var sequence = new List<int>();
 
@@ -290,7 +290,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestActionList()
+        public void ActionList()
         {
             var sequence = new List<int>();
 
@@ -480,7 +480,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void TestStackOverflow()
+        public void StackOverflow()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();

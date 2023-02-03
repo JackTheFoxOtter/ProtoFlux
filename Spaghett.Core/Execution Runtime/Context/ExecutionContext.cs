@@ -491,5 +491,13 @@ namespace Spaghett.Runtimes.Execution
 
             context.CurrentRuntime.Execute(call.Target, context);
         }
+
+        public static Task ExecuteAsync(this AsyncCall call, ExecutionContext context)
+        {
+            if (call.Target == null)
+                return Task.CompletedTask;
+
+            return context.CurrentRuntime.ExecuteAsync(call.Target, context);
+        }
     }
 }

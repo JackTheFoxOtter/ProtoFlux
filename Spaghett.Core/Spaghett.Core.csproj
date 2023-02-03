@@ -121,6 +121,9 @@
     <Compile Include="Execution Runtime\Core Nodes\ContinuouslyChangingRelay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Demultiplex.cs" />
     <Compile Include="Execution Runtime\Core Nodes\EvaluationPoint.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncFor.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncRangeLoop.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncWhile.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\For.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\RangeLoop.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\If.cs" />

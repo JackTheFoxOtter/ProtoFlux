@@ -15,6 +15,7 @@ namespace Spaghett.Runtimes.Execution
         void SetValue<T>(IOutput output, T value, ExecutionContext context) where T : unmanaged;
         void SetObject<T>(IOutput output, T value, ExecutionContext context);
         void Execute(ISyncOperation action, ExecutionContext context);
+        Task ExecuteAsync(IOperation action, ExecutionContext context);
 
         bool RequiresScopeData { get; }
         int ValueStoreSize { get;  }
@@ -172,6 +173,13 @@ namespace Spaghett.Runtimes.Execution
             var typedContext = (C)context;
 
             ExecuteSequence(action, typedContext);
+        }
+
+        public Task ExecuteAsync(IOperation operation, ExecutionContext context)
+        {
+            var typedContext = (C)context;
+
+            return ExecuteAsyncSequence(operation, typedContext);
         }
 
         public void Rebuild()
