@@ -3,9 +3,26 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EnumsNET;
 
 namespace Spaghett.Core
 {
+    [Flags]
+    public enum OperationInvokeSource
+    {
+        FromSyncImport = 1,
+        FromAsyncImport = 2,
+        FromContinuations = 4,
+        FromSyncCall = 8,
+        FromAsyncCall = 16,
+
+        FromNONE = 0,
+        FromCall = FromSyncCall | FromAsyncCall,
+        FromSync = FromSyncCall | FromSyncImport,
+        FromAsync = FromAsyncCall | FromAsyncImport,
+        FromALL = FromSyncImport | FromAsyncImport | FromContinuations | FromSyncCall | FromAsyncCall,
+    }
+
     public static class ImpulseValidator
     {
         /// <summary>
@@ -24,6 +41,16 @@ namespace Spaghett.Core
             if (node.Runtime != target.OwnerNode.Runtime)
                 return false;
 
+            // Sync calls cannot impulse async operations
+            if (target is IAsyncOperation && node.GetImpulseType(impulseIndex) == ImpulseType.Call)
+                return false;
+
+            // Continuation exports can only be targetted by other continuations
+            // Note that this doesn't do any deeper checking - everything that leads to this impulse must also be
+            // a pure continuation flow - no calls!
+            if (target is ContinuationExport && node.GetImpulseType(impulseIndex) != ImpulseType.Continuation)
+                return false;
+
             return true;
         }
 
@@ -35,18 +62,53 @@ namespace Spaghett.Core
         /// <param name="impulseIndex">Index of given impulse on the node</param>
         /// <param name="target">The target that this impulse would be set to.</param>
         /// <returns>Whether the given target can be impulse target</returns>
-        public static bool CanImpulse(this INode node, int impulseIndex, ISyncOperation target)
+        public static bool CanImpulse(this INode node, int impulseIndex, IOperation target)
         {
             if (!node.IsValidTarget(impulseIndex, target))
                 return false;
 
-            // If the impulse is a call, it can always impulse the target - those are dynamic
-            if (node.GetImpulseType(impulseIndex) == ImpulseType.Call)
-                return true;
-
             // continuations cannot form any loops - other impulses are ok (those will be dynamically checked and
             // broken during execution if they end up forming infinite loops
-            foreach(var targetNode in target.OwnerNode.EnumerateNodes(new NodeQueryContext()
+            if (node.WouldFormContinuationLoop(impulseIndex, target))
+                return false;
+
+            if(target.ReachesAsyncOperation())
+            {
+                // This target reaches an async operation. This means that this target will only be valid if the node
+                // is actually being called from async context
+                var sources = node.ComputeOperationInvokeSources();
+
+                // It's being invoked from sync call or import, meaning it's not a valid target
+                if (sources.HasAnyFlags(OperationInvokeSource.FromSync))
+                    return false;
+            }
+
+            if(target is ContinuationExport)
+            {
+                // Continuation exports must be reached purely from continuations, never any calls!
+                var sources = node.ComputeOperationInvokeSources();
+
+                if (sources.HasAnyFlags(OperationInvokeSource.FromCall))
+                    return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Determines if given impulse targetting specific target would form an infinite continuation loop
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="impulseIndex"></param>
+        /// <param name="target"></param>
+        /// <returns></returns>
+        public static bool WouldFormContinuationLoop(this INode node, int impulseIndex, IOperation target)
+        {
+            // It's not a continuation - continuation loop can't be formed
+            if (node.GetImpulseType(impulseIndex) != ImpulseType.Continuation)
+                return false;
+
+            foreach (var targetNode in target.OwnerNode.EnumerateNodes(new NodeQueryContext()
             {
                 WalkImpulseTargets = true,
                 OnlyDirectFlows = true,
@@ -56,12 +118,235 @@ namespace Spaghett.Core
                 // we reached the source node from the target by following only continuations
                 // meaning we'd end up forming an infinite sequence
                 if (targetNode == node)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// This determines the sources in which the operations on given node are invoked
+        /// </summary>
+        /// <param name="node"></param>
+        /// <returns></returns>
+        public static OperationInvokeSource ComputeOperationInvokeSources(this INode node)
+        {
+            var runtime = node.Runtime;
+
+            var sources = OperationInvokeSource.FromNONE;
+
+            for (int i = 0; i < runtime.ImpulseImportsCount; i++)
+                sources |= ComputeOperationInvokeSourcesFromImpulseImport(runtime, i, node);
+
+            return sources;
+        }
+
+        /// <summary>
+        /// Determines the sources in which given target node is reached from this particular impulse import (if any at all)
+        /// </summary>
+        /// <param name="runtime"></param>
+        /// <param name="importIndex"></param>
+        /// <param name="target"></param>
+        /// <returns></returns>
+        public static OperationInvokeSource ComputeOperationInvokeSourcesFromImpulseImport(NodeRuntime runtime, int importIndex, INode target)
+        {
+            var import = runtime.GetImpulseImport(importIndex);
+
+            if (import == null)
+                return OperationInvokeSource.FromNONE;
+
+            var sources = ComputeOperationInvokeSourcesFromSource(import.OwnerNode, target);
+
+            // If it's not being hit at all, just return none
+            if(sources == OperationInvokeSource.FromNONE)
+                return OperationInvokeSource.FromNONE;
+
+            // It's hit from this impulse, flag the type of impulse this is
+            sources |= runtime.IsImpulseImportAsync(importIndex) ? OperationInvokeSource.FromAsyncImport : OperationInvokeSource.FromSyncImport;
+
+            return sources;
+        }
+
+        /// <summary>
+        /// Determines the sources in which given target node is invoked from given source node (if any at all)
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="target"></param>
+        /// <returns></returns>
+        public static OperationInvokeSource ComputeOperationInvokeSourcesFromSource(this INode node, INode target)
+        {
+            var sources = OperationInvokeSource.FromNONE;
+
+            for (int i = 0; i < node.ImpulseCount; i++)
+            {
+                var impulseTarget = node.GetImpulseTarget(i);
+
+                if(impulseTarget == null) 
+                    continue;
+
+                // The node was hit. Update the flags
+                if(impulseTarget.OwnerNode == target)
+                {
+                    switch(node.GetImpulseType(i))
+                    {
+                        case ImpulseType.Continuation:
+                            sources |= OperationInvokeSource.FromContinuations;
+                            break;
+
+                        case ImpulseType.Call:
+                            sources |= OperationInvokeSource.FromSyncCall;
+                            break;
+
+                        case ImpulseType.AsyncCall:
+                            sources |= OperationInvokeSource.FromAsyncCall;
+                            break;
+                    }
+
+                    // It's being called from all, no point in searching further
+                    if (sources == OperationInvokeSource.FromALL)
+                        return sources;
+                }
+                else
+                {
+                    // search recursively and add the results 
+                    sources |= ComputeOperationInvokeSourcesFromSource(impulseTarget.OwnerNode, target);
+                }
+            }
+
+            return sources;
+        }
+
+        /// <summary>
+        /// Determines if given operation and any potential operations it invokes further down the chain are async
+        /// </summary>
+        /// <param name="operation">Operation to start the search from</param>
+        /// <returns></returns>
+        public static bool ReachesAsyncOperation(this IOperation operation)
+        {
+            if (operation == null)
+                return false;
+
+            // We have reached the async operation!
+            if (operation is IAsyncOperation)
+                return true;
+
+            var node = operation.OwnerNode;
+
+            for(int i = 0; i < node.ImpulseCount; i++)
+            {
+                // If it's a synchronous call, we know for sure that it won't reach asynchronous operation 
+                // (assuming that all connections prior to this have been validated)
+                if (node.GetImpulseType(i) == ImpulseType.Call)
+                    continue;
+
+                // We can ignore async calls here, because we're sure that they won't be called at this point
+                // We checked earlier that the operation that's being targetted is not an async operation,
+                // meaning that whatever it does - it can't call any of the async impulses (unless it does something nasty,
+                // but we don't care about that)
+                if (node.GetImpulseType(i) == ImpulseType.AsyncCall)
+                    continue;
+
+                var target = node.GetImpulseTarget(i);
+
+                if (target == null)
+                    continue;
+
+                if (target.ReachesAsyncOperation())
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Determines if impulse flow is valid for given node in given context. This determines if there are any 
+        /// illegal flow references - e.g. trying to continue to an async operation from sync context or
+        /// doing a continuation export from a call.
+        /// </summary>
+        /// <param name="node">Those node from which to search from</param>
+        /// <param name="isAsyncContext">Whether this node is called from async context</param>
+        /// <param name="isContinuation">Whther this node is called from a continuation</param>
+        /// <returns></returns>
+        public static bool IsImpulseFlowValid(this INode node, bool isAsyncContext, bool isContinuation)
+        {
+            for(int i = 0; i < node.ImpulseCount; i++)
+            {
+                var target = node.GetImpulseTarget(i);
+
+                if (target == null)
+                    continue;
+
+                // We reached a continuation export, but we're in a continuation, This is invalid!
+                if (target is ContinuationExport && !isContinuation)
+                    return false;
+
+                // We reached an async operation, but we're not in async context! This is also invalid.
+                if (target is IAsyncOperation && !isAsyncContext)
+                    return false;
+
+                var continuation = isContinuation;
+
+                if (continuation)
+                {
+                    var type = node.GetImpulseType(i);
+
+                    if (type != ImpulseType.Continuation)
+                        continuation = false;
+                }                
+
+                // Test recursively
+                if(!IsImpulseFlowValid(target.OwnerNode, isAsyncContext, continuation))
                     return false;
             }
 
             return true;
         }
 
+        public static void GetCallingNodesUnreachableFromImports(this NodeRuntime runtime, HashSet<INode> nodes)
+        {
+            if (nodes.Count > 0)
+                throw new ArgumentException("Node hash set must be empty!");
+
+            // fill it will all the nodes that have calls first
+            for(int i = 0; i < runtime.NodeCount; i++)
+            {
+                var node = runtime.GetNodeGeneric(i);
+
+                // Can skip any nodes that have no impulses at all
+                if (node.FixedImpulseCount == 0 && node.DynamicImpulseCount == 0)
+                    continue;
+
+                for(int n = 0; n < node.ImpulseCount; n++)
+                {
+                    if (node.GetImpulseType(n) != ImpulseType.Continuation)
+                        nodes.Add(node);
+                }    
+            }
+
+            var context = new NodeQueryContext()
+            {
+                WalkImpulseTargets = true,
+            };
+
+            for(int i = 0; i < runtime.ImpulseImportsCount; i++)
+            {
+                var target = runtime.GetImpulseImport(i);
+
+                if (target == null)
+                    continue;
+
+                nodes.Remove(target.OwnerNode);
+
+                foreach (var reachedNode in target.OwnerNode.EnumerateNodes(context))
+                    nodes.Remove(reachedNode);
+            }
+        }
+
+        /// <summary>
+        /// Determines if all impulse connections within all runtimes of a given node group are valid
+        /// </summary>
+        /// <param name="group"></param>
+        /// <returns></returns>
         public static bool AreImpulseConnectionsValid(this NodeGroup group)
         {
             foreach (var runtime in group.Runtimes)
@@ -71,6 +356,11 @@ namespace Spaghett.Core
             return true;
         }
 
+        /// <summary>
+        /// Determines if all impulse connections within a given node runtime are valid and the runtime can be built and executed.
+        /// </summary>
+        /// <param name="runtime"></param>
+        /// <returns></returns>
         public static bool AreImpulseConnectionsValid(this NodeRuntime runtime)
         {
             // Check if there are any invalid sources
@@ -83,6 +373,41 @@ namespace Spaghett.Core
                     var target = node.GetImpulseTarget(j);
 
                     if (target != null && !node.IsValidTarget(j, target))
+                        return false;
+                }
+            }
+
+            // Determine if all impulse flows are valid
+            for(int i = 0; i < runtime.ImpulseImportsCount; i++)
+            {
+                var target = runtime.GetImpulseImport(i);
+
+                if (target == null)
+                    continue;
+
+                if (!target.OwnerNode.IsImpulseFlowValid(runtime.IsImpulseImportAsync(i), true))
+                    return false;
+            }
+
+            // Validate remainder nodes that have calls, but are not reachable from imports
+            var callingNodes = new HashSet<INode>();
+            runtime.GetCallingNodesUnreachableFromImports(callingNodes);
+
+            foreach(var node in callingNodes)
+            {
+                for(int i = 0; i < node.ImpulseCount; i++)
+                {
+                    var type = node.GetImpulseType(i);
+
+                    if (type == ImpulseType.Continuation)
+                        continue;
+
+                    var target = node.GetImpulseTarget(i);
+
+                    if (target == null)
+                        continue;
+
+                    if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall, false))
                         return false;
                 }
             }
