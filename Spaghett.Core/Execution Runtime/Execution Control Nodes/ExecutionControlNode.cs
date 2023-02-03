@@ -66,6 +66,8 @@ namespace Spaghett.Runtimes.Execution
 
         public bool HasSingleContinuation => throw new NotImplementedException();
 
+        public bool HasSyncAsyncTransition => throw new NotImplementedException();
+
         public abstract void Evaluate(C context);
 
         public IOperation GetOperation(int index)

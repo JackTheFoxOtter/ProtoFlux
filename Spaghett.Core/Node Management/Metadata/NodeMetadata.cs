@@ -37,6 +37,10 @@ namespace Spaghett.Core
 
         public int FixedContinuationCount { get; private set; }
         public int FixedCallCount { get; private set; }
+        public int FixedAsyncCallCount { get; private set; }
+
+        public int FixedSyncOperationCount { get; private set; }
+        public int FixedAsyncOperationCount { get; private set; }
 
         Dictionary<string, InputMetadata> _inputsByName;
         Dictionary<string, OutputMetadata> _outputsByName;
@@ -83,6 +87,10 @@ namespace Spaghett.Core
         {
             FixedContinuationCount = FixedImpulses.Count(c => c.Type == ImpulseType.Continuation);
             FixedCallCount = FixedImpulses.Count(c => c.Type == ImpulseType.Call);
+            FixedAsyncCallCount = FixedImpulses.Count(c => c.Type == ImpulseType.AsyncCall);
+
+            FixedSyncOperationCount = FixedOperations.Count(c => !c.IsAsync);
+            FixedAsyncOperationCount = FixedOperations.Count(c => c.IsAsync);
         }
 
         public InputMetadata GetInputByName(string name) => GetElementByName(name, FixedInputs, ref _inputsByName);

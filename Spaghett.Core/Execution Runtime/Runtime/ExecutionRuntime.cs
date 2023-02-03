@@ -363,10 +363,16 @@ namespace Spaghett.Runtimes.Execution
                 // operation sequences need to be built for any sites where execution will start:
                 // Calls - those are always called dynamically
                 // Multiple Continuations - if node has multiple continuations, it will branch off
-                var hasSingleContinuation = node.HasSingleContinuation;
+                // Sync <---> Async transitions - if the flow transitions from one to the other, it needs to be split into separate sequences
+                var requiresFlowSplit = false;
+
+                if (!node.HasSingleContinuation)
+                    requiresFlowSplit = true;
+                else if (node.HasSyncAsyncTransition)
+                    requiresFlowSplit = true;
 
                 for(int i = 0; i < node.ImpulseCount; i++)
-                    if(!hasSingleContinuation || node.GetImpulseType(i) == ImpulseType.Call)
+                    if(requiresFlowSplit || node.GetImpulseType(i) != ImpulseType.Continuation)
                     {
                         var target = node.GetImpulseTarget(i);
 

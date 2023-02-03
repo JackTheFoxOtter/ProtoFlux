@@ -49,20 +49,15 @@ namespace Spaghett.Runtimes.Execution
 
             for (int i = 0; i < node.FixedImpulseCount; i++)
             {
-                // Calls can never be sequenced 
-                if (node.GetImpulseType(i) == ImpulseType.Call)
+                // Only continuations can be sequenced
+                if (node.GetImpulseType(i) != ImpulseType.Continuation)
                     continue;
 
                 // automatically sequence any implicit impulse targets
                 var target = node.GetImpulseTarget(i);
 
-                if (target != null)
-                {
-                    if (target is O operation)
-                        BuildRecursive(operation);
-                    else
-                        throw new NotImplementedException($"Unsupported operation type: " + target.GetType());
-                }
+                if (target != null && target is O operation)
+                    BuildRecursive(operation);
             }
         }
 

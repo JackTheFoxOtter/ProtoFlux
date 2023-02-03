@@ -67,6 +67,7 @@ namespace Spaghett.Core
         string GetOperationListName(int index);
         ImpulseType GetImpulseType(int index);
         bool HasSingleContinuation { get; }
+        bool HasSyncAsyncTransition { get; }
 
         string GetReferenceName(int index);
         Type GetReferenceType(int index);
@@ -636,6 +637,50 @@ namespace Spaghett.Core
                     }
 
                 return foundContinuation;
+            }
+        }
+
+        public virtual bool HasSyncAsyncTransition
+        {
+            get
+            {
+                var metadata = Metadata;
+
+                var hasSyncOps = metadata.FixedSyncOperationCount > 0;
+                var hasAsyncOps = metadata.FixedAsyncOperationCount > 0;
+
+                // If it has both types of operation, then there is a guaranteed transition
+                if (hasSyncOps && hasAsyncOps)
+                    return true;
+
+                // must check all the dynamic ones too
+                for(int i = 0; i < OperationCount; i++)
+                {
+                    if (IsOperationAsync(i))
+                        hasAsyncOps = true;
+                    else
+                        hasSyncOps = true;
+
+                    if (hasSyncOps && hasAsyncOps)
+                        return true;
+                }
+
+                // At this point we're sure that it has only one type of operation - sync or async, we must check the impulses
+                for(int i = 0; i < ImpulseCount; i++)
+                {
+                    var target = GetImpulseTarget(i);
+
+                    if (target == null)
+                        continue;
+
+                    if (hasSyncOps && target is IAsyncOperation)
+                        return true;
+
+                    if (hasAsyncOps && target is ISyncOperation)
+                        return true;
+                }
+
+                return false;
             }
         }
 
