@@ -109,6 +109,7 @@ namespace Spaghett.Core.Tests
 
             Assert.IsFalse(runtime.AreImpulseConnectionsValid(), "Iteration reaches async, should not be valid");
 
+            @for.LoopIteration.Target = null;
             @for.LoopEnd.Target = syncNode;
 
             Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "LoopEnd is continuation, can reach async");

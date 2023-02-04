@@ -299,10 +299,10 @@ namespace Spaghett.Core
         /// doing a continuation export from a call.
         /// </summary>
         /// <param name="node">Those node from which to search from</param>
-        /// <param name="isAsyncContext">Whether this node is called from async context</param>
+        /// <param name="isAsync">Whether this node is called from async context</param>
         /// <param name="isContinuation">Whther this node is called from a continuation</param>
         /// <returns></returns>
-        public static bool IsImpulseFlowValid(this INode node, bool isAsyncContext, bool isContinuation)
+        public static bool IsImpulseFlowValid(this INode node, bool isAsync, bool isContinuation)
         {
             for(int i = 0; i < node.ImpulseCount; i++)
             {
@@ -316,21 +316,30 @@ namespace Spaghett.Core
                     return false;
 
                 // We reached an async operation, but we're not in async context! This is also invalid.
-                if (target is IAsyncOperation && !isAsyncContext)
+                if (target is IAsyncOperation && !isAsync)
                     return false;
 
-                var continuation = isContinuation;
+                var type = node.GetImpulseType(i);
 
-                if (continuation)
+                var nextIsContinuation = isContinuation;
+                var nextIsAsync = isAsync;
+
+                if (nextIsContinuation)
                 {
-                    var type = node.GetImpulseType(i);
-
+                    // If the impulse is not a continuation, we are now within an explicit call context, must clear the flag
                     if (type != ImpulseType.Continuation)
-                        continuation = false;
+                        nextIsContinuation = false;
                 }                
 
+                if(nextIsAsync)
+                {
+                    // If the impulse is a sync call, we need to clear the async status
+                    if (type == ImpulseType.Call)
+                        nextIsAsync = false;
+                }
+
                 // Test recursively
-                if(!IsImpulseFlowValid(target.OwnerNode, isAsyncContext, continuation))
+                if(!IsImpulseFlowValid(target.OwnerNode, nextIsAsync, nextIsContinuation))
                     return false;
             }
 
