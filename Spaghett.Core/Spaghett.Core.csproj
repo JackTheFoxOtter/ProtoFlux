@@ -116,7 +116,8 @@
     <Compile Include="Elements\Fixed\Reference.cs" />
     <Compile Include="Elements\IAsyncOperation.cs" />
     <Compile Include="Elements\ISyncOperation.cs" />
-    <Compile Include="Execution Runtime\Context\ScopeData.cs" />
+    <Compile Include="Execution Runtime\Context\SharedExecutionScope.cs" />
+    <Compile Include="Execution Runtime\Context\ScopeNode.cs" />
     <Compile Include="Execution Runtime\Core Interfaces\IVariable.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Box.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Cast\Cast.cs" />

@@ -73,7 +73,7 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(1, context.Values.Pop<int>(), "Local - Iteration 3");
             Assert.AreEqual(3, context.Values.Pop<int>(), "Store - Iteration 3");
 
-            context.ClearStores();
+            context.SharedScope.Clear();
 
             runtime.BeginStackFrame(context);
             runtime.ExecuteImpulseImport(0, context);

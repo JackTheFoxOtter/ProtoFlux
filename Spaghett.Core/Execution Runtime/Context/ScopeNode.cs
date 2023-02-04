@@ -1,5 +1,6 @@
 ﻿using Spaghett.Runtimes.Execution;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class ScopeData
+    public class ScopeNode
     {
-        public ScopeData Parent { get; private set; }
+        public ScopeNode Parent { get; private set; }
         public IExecutionRuntime Runtime { get; private set; }
         public bool IsRoot => Parent == null;
 
@@ -19,14 +20,14 @@ namespace Spaghett.Core
         public int ObjectsStoreOffset { get; private set; }
 
 
-        Dictionary<IExecutionRuntime, ScopeData> nestedScopes;
+        ConcurrentDictionary<IExecutionRuntime, ScopeNode> nestedScopes;
 
-        public ScopeData()
+        public ScopeNode()
         {
             // Root scope, has no offsetse or parents
         }
 
-        public ScopeData(ScopeData parent, IExecutionRuntime runtime, int valuesStoreOffset, int objectsStoreOffset)
+        public ScopeNode(ScopeNode parent, IExecutionRuntime runtime, int valuesStoreOffset, int objectsStoreOffset)
         {
             this.Parent = parent;
             this.Runtime = runtime;
@@ -34,7 +35,7 @@ namespace Spaghett.Core
             this.ObjectsStoreOffset = objectsStoreOffset;
         }
 
-        public ScopeData GetNestedScope(IExecutionRuntime runtime)
+        public ScopeNode GetNestedScope(IExecutionRuntime runtime)
         {
             if (nestedScopes == null)
                 return null;
@@ -45,14 +46,15 @@ namespace Spaghett.Core
             return null;
         }
 
-        public ScopeData AllocateScope(IExecutionRuntime runtime, int valuesStoreOffset, int objectsStoreOffset)
+        public ScopeNode AllocateScope(IExecutionRuntime runtime, int valuesStoreOffset, int objectsStoreOffset)
         {
             if (nestedScopes == null)
-                nestedScopes = new Dictionary<IExecutionRuntime, ScopeData>();
+                nestedScopes = new ConcurrentDictionary<IExecutionRuntime, ScopeNode>();
 
-            var scope = new ScopeData(this, runtime, valuesStoreOffset, objectsStoreOffset);
+            var scope = new ScopeNode(this, runtime, valuesStoreOffset, objectsStoreOffset);
 
-            nestedScopes.Add(runtime, scope);
+            if (!nestedScopes.TryAdd(runtime, scope))
+                throw new InvalidOperationException("Nested scope for given runtime already exists! This indicates a potential race condition.");
 
             return scope;
         }

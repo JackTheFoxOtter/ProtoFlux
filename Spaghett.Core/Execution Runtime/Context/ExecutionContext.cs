@@ -13,9 +13,6 @@ namespace Spaghett.Runtimes.Execution
         public ValueStack Values { get; private set; }
         public ObjectStack Objects { get; private set; }
 
-        public byte[] ValuesStore { get; private set; }
-        public object[] ObjectsStore { get; private set; }
-
         public int ImpulseExport { get; internal set; } = -1;
 
         public int CurrentFramePins => _frames[_currentFrameIndex].pinCount;
@@ -23,7 +20,7 @@ namespace Spaghett.Runtimes.Execution
         public int CurrentValueStoreOffset => _frames[_currentFrameIndex].valueStoreOffset;
         public int CurrentObjectStoreOffset => _frames[_currentFrameIndex].objectStoreOffset;
 
-        public ScopeData RootScope { get; private set; }
+        public SharedExecutionScope SharedScope { get; set; }
 
         public IExecutionRuntime CurrentRuntime
         {
@@ -36,12 +33,12 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        public ScopeData CurrentScope
+        public ScopeNode CurrentScope
         {
             get
             {
                 if (_allocatedFrames == 0)
-                    return RootScope;
+                    return SharedScope.RootScope;
 
                 return _frames[_currentFrameIndex].scope;
             }
@@ -59,7 +56,7 @@ namespace Spaghett.Runtimes.Execution
             public ushort sourceFrame;
 
             public IExecutionRuntime runtime;
-            public ScopeData scope;
+            public ScopeNode scope;
 
             public int valueStoreOffset;
             public int objectStoreOffset;
@@ -83,18 +80,12 @@ namespace Spaghett.Runtimes.Execution
 
         Stack<StackLayout> stackLayouts = new Stack<StackLayout>();
 
-        int _allocatedValueStoreSize;
-        int _allocatedObjectStoreSize;
-
-        public ExecutionContext()
+        public ExecutionContext(SharedExecutionScope scope = null)
         {
             Values = new ValueStack();
             Objects = new ObjectStack();
 
-            ValuesStore = new byte[1024 * 4]; // 4 kB? Just eyeballed this, will probably make this dynamically expandable later, but might need a limit
-            ObjectsStore = new object[1024];
-
-            RootScope = new ScopeData();
+            SharedScope = scope ?? new SharedExecutionScope();
         }
 
         public void SetStackLayout(short[] layout, short valueSize, short objectSize)
@@ -150,27 +141,27 @@ namespace Spaghett.Runtimes.Execution
         public T ReadStoredValue<T>(int offset)
             where T : unmanaged
         {
-            ref var data = ref ValuesStore[CurrentValueStoreOffset + offset];
+            ref var data = ref SharedScope.ValuesStore[CurrentValueStoreOffset + offset];
 
             return Unsafe.ReadUnaligned<T>(ref data);
         }
 
         public void WriteStoredValue<T>(int offset, T value)
         {
-            ref var data = ref ValuesStore[CurrentValueStoreOffset + offset];
+            ref var data = ref SharedScope.ValuesStore[CurrentValueStoreOffset + offset];
 
             Unsafe.WriteUnaligned<T>(ref data, value);
         }
 
         public ref T AccessStoredValue<T>(int offset)
         {
-            ref var data = ref ValuesStore[CurrentValueStoreOffset + offset];
+            ref var data = ref SharedScope.ValuesStore[CurrentValueStoreOffset + offset];
 
             return ref Unsafe.As<byte, T>(ref data);
         }
 
-        public T ReadStoredObject<T>(int offset) => (T)ObjectsStore[CurrentObjectStoreOffset + offset];
-        public void WriteStoredObject<T>(int offset, T value) => ObjectsStore[CurrentObjectStoreOffset + offset] = value;
+        public T ReadStoredObject<T>(int offset) => (T)SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset];
+        public void WriteStoredObject<T>(int offset, T value) => SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset] = value;
 
         public void AllocateFrame(int valueSize, int objectSize, IExecutionRuntime runtime)
         {
@@ -200,22 +191,7 @@ namespace Spaghett.Runtimes.Execution
             if (runtime.RequiresScopeData)
             {
                 // must nest into the scope
-                var scope = CurrentScope.GetNestedScope(runtime);
-
-                if (scope == null)
-                {
-                    // hasn't been allocated yet, must allocate it!
-                    scope = CurrentScope.AllocateScope(runtime, _allocatedValueStoreSize, _allocatedObjectStoreSize);
-
-                    _allocatedValueStoreSize += runtime.ValueStoreSize;
-                    _allocatedObjectStoreSize += runtime.ObjectStoreSize;
-
-                    if (_allocatedValueStoreSize > ValuesStore.Length)
-                        throw new OverflowException("ValueStore overflow");
-
-                    if (_allocatedObjectStoreSize > ObjectsStore.Length)
-                        throw new OverflowException("ObjectStore overflow");
-                }
+                var scope = SharedScope.GetNestedScopeOrAllocate(CurrentScope, runtime);
 
                 newFrame.scope = scope;
                 newFrame.valueStoreOffset = scope.ValuesStoresOffset;
@@ -348,16 +324,15 @@ namespace Spaghett.Runtimes.Execution
             return _asyncImpulseExportHandlers.Peek()(this, index);
         }
 
-        public void ClearStores()
+        public void CloneFrom(ExecutionContext source)
         {
-            RootScope = new ScopeData();
+            // Clone the stack
+            _allocatedFrames = source._allocatedFrames;
+            _currentFrameIndex = source._currentFrameIndex;
+            stackLayout = source.stackLayout;
+            Array.Copy(source._frames, _frames, _allocatedFrames);
 
-            // Clear the arrays, so there's no garbage data
-            Array.Clear(ValuesStore, 0, _allocatedValueStoreSize);
-            Array.Clear(ObjectsStore, 0, _allocatedObjectStoreSize);
-
-            _allocatedValueStoreSize = 0;
-            _allocatedObjectStoreSize = 0;
+            // Clone store sizes
         }
     }
 
