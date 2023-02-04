@@ -84,5 +84,39 @@ namespace Spaghett.Core.Tests
 
             Assert.IsFalse(runtime.AreImpulseConnectionsValid(), "Flows are now invalid, sync0 reaches into async operation, but it's triggered from sync import");
         }
+
+        [TestMethod]
+        public void AsyncFromSyncCall()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var @for = runtime.AddNode<For>();
+            var syncNode = runtime.AddNode<ImpulseRelay>();
+            var asyncNode = runtime.AddNode<TestAsyncImpulseNode>();
+            
+            runtime.AddAsyncImpulseImport(@for);
+
+            syncNode.Next.Target = asyncNode;
+
+            Assert.IsFalse(@for.CanImpulse(nameof(@for.LoopStart), syncNode), "LoopStart can't impulse - it's a sync call that will reach async");
+            Assert.IsFalse(@for.CanImpulse(nameof(@for.LoopIteration), syncNode), "LoopIteration can't impulse - it's a sync call that will reach async");
+            Assert.IsTrue(@for.CanImpulse(nameof(@for.LoopEnd), syncNode), "LoopEnd can impulse - it's a continuation");
+
+            Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "Nodes aren't plugged yet, connections should be valid");
+
+            @for.LoopIteration.Target = syncNode;
+
+            Assert.IsFalse(runtime.AreImpulseConnectionsValid(), "Iteration reaches async, should not be valid");
+
+            @for.LoopEnd.Target = syncNode;
+
+            Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "LoopEnd is continuation, can reach async");
+
+            @for.LoopIteration.Target = syncNode;
+            syncNode.Next.Target = null;
+
+            Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "Sync node no longer reaches async, iteration can target it now");
+        }
     }
 }

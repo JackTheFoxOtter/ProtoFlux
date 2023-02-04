@@ -54,6 +54,14 @@ namespace Spaghett.Core
             return true;
         }
 
+        public static bool CanImpulse(this INode node, string impulseName, IOperation target)
+        {
+            var metadata = node.Metadata;
+            var data = metadata.GetImpulseByName(impulseName);
+
+            return node.CanImpulse(data.Index, target);
+        }
+
         /// <summary>
         /// Checks if given target can be impulsed from given impulse of given node in the current node setup.
         /// This is to be used for any UI as a way to determine if a given connection can be made, before it's actually made.
@@ -76,7 +84,7 @@ namespace Spaghett.Core
             {
                 // This target reaches an async operation. This means that this target will only be valid if the node
                 // is actually being called from async context
-                var sources = node.ComputeOperationInvokeSources();
+                var sources = node.ComputeOperationInvokeSourcesForImpulse(impulseIndex);
 
                 // It's being invoked from sync call or import, meaning it's not a valid target
                 if (sources.HasAnyFlags(OperationInvokeSource.FromSync))
@@ -86,7 +94,7 @@ namespace Spaghett.Core
             if(target is ContinuationExport)
             {
                 // Continuation exports must be reached purely from continuations, never any calls!
-                var sources = node.ComputeOperationInvokeSources();
+                var sources = node.ComputeOperationInvokeSourcesForImpulse(impulseIndex);
 
                 if (sources.HasAnyFlags(OperationInvokeSource.FromCall))
                     return false;
@@ -124,12 +132,32 @@ namespace Spaghett.Core
             return false;
         }
 
+        public static OperationInvokeSource ComputeOperationInvokeSourcesForImpulse(this INode node, int impulseIndex)
+        {
+            // Compute sources for the node itself
+            var sources = node.ComputeNodeOperationInvokeSources();
+
+            // Include the source of the referenced impulse
+            switch (node.GetImpulseType(impulseIndex))
+            {
+                case ImpulseType.Call:
+                    sources |= OperationInvokeSource.FromSyncCall;
+                    break;
+
+                case ImpulseType.AsyncCall:
+                    sources |= OperationInvokeSource.FromAsyncCall;
+                    break;
+            }
+
+            return sources;            
+        }
+
         /// <summary>
         /// This determines the sources in which the operations on given node are invoked
         /// </summary>
         /// <param name="node"></param>
         /// <returns></returns>
-        public static OperationInvokeSource ComputeOperationInvokeSources(this INode node)
+        public static OperationInvokeSource ComputeNodeOperationInvokeSources(this INode node)
         {
             var runtime = node.Runtime;
 
