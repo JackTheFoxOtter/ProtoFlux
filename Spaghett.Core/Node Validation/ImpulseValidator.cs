@@ -155,11 +155,18 @@ namespace Spaghett.Core
             if (import == null)
                 return OperationInvokeSource.FromNONE;
 
-            var sources = ComputeOperationInvokeSourcesFromSource(import.OwnerNode, target);
+            OperationInvokeSource sources;
 
-            // If it's not being hit at all, just return none
-            if(sources == OperationInvokeSource.FromNONE)
-                return OperationInvokeSource.FromNONE;
+            if (import != target)
+            {
+                sources = ComputeOperationInvokeSourcesFromSource(import.OwnerNode, target);
+
+                // If it's not being hit at all, just return none
+                if (sources == OperationInvokeSource.FromNONE)
+                    return OperationInvokeSource.FromNONE;
+            }
+            else
+                sources = OperationInvokeSource.FromNONE;
 
             // It's hit from this impulse, flag the type of impulse this is
             sources |= runtime.IsImpulseImportAsync(importIndex) ? OperationInvokeSource.FromAsyncImport : OperationInvokeSource.FromSyncImport;
