@@ -7,8 +7,13 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
 {
+    public interface IExecutionNestedNode : INestedNode
+    {
+        new IExecutionRuntime TargetRuntime { get; }
+    }
+
     [NodeOverload("Core.Nest")]
-    public class NestedNode<C> : VoidNode<C>, INestedNode
+    public class NestedNode<C> : VoidNode<C>, IExecutionNestedNode
         where C : ExecutionContext
     {
         static readonly Type _valueInputMapping = typeof(ValueInputMapping<>);
@@ -140,6 +145,7 @@ namespace Spaghett.Runtimes.Execution
 
         NodeGroup INestedNode.TargetGroup => Target?.Group;
         NodeRuntime INestedNode.TargetRuntime => Target;
+        IExecutionRuntime IExecutionNestedNode.TargetRuntime => Target;
 
         public override bool CanBeEvaluated => Operations.Count == 0 && Impulses.Count == 0;
 
@@ -260,7 +266,7 @@ namespace Spaghett.Runtimes.Execution
             for (int i = 0; i < _inputMappings.Count; i++)
                 _inputMappings[i].EvaluateInput(selfRuntime, context);
 
-            Target.BeginStackFrame(context);
+            Target.BeginStackFrame(context, this);
 
             // Assign all the imports
             for (int i = _inputMappings.Count - 1; i >= 0; i--)
@@ -360,7 +366,7 @@ namespace Spaghett.Runtimes.Execution
             var _prevValueBottom = context.Values.Bottom;
             var _prevObjectBottom = context.Objects.Bottom;
 
-            Target.BeginStackFrame(context);
+            Target.BeginStackFrame(context, this);
 
             var valueDelta = context.Values.Bottom - _prevValueBottom;
             var objectDelta = context.Objects.Bottom - _prevObjectBottom;

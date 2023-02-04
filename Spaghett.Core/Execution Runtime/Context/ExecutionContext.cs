@@ -163,7 +163,7 @@ namespace Spaghett.Runtimes.Execution
         public T ReadStoredObject<T>(int offset) => (T)SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset];
         public void WriteStoredObject<T>(int offset, T value) => SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset] = value;
 
-        public void AllocateFrame(int valueSize, int objectSize, IExecutionRuntime runtime)
+        public void AllocateFrame(int valueSize, int objectSize, IExecutionRuntime runtime, IExecutionNestedNode nestedNode)
         {
             if(_allocatedFrames > 0)
             {
@@ -191,7 +191,7 @@ namespace Spaghett.Runtimes.Execution
             if (runtime.RequiresScopeData)
             {
                 // must nest into the scope
-                var scope = SharedScope.GetNestedScopeOrAllocate(CurrentScope, runtime);
+                var scope = SharedScope.GetNestedScopeOrAllocate(CurrentScope, runtime, nestedNode);
 
                 newFrame.scope = scope;
                 newFrame.valueStoreOffset = scope.ValuesStoresOffset;

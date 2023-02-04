@@ -1,11 +1,12 @@
-﻿using Spaghett.Runtimes.Execution;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using Spaghett.Core;
 
-namespace Spaghett.Core
+namespace Spaghett.Runtimes.Execution
 {
     public class SharedExecutionScope
     {
@@ -26,9 +27,11 @@ namespace Spaghett.Core
             ObjectsStore = new object[1024];
         }
 
-        public ScopePoint GetNestedScopeOrAllocate(ScopePoint sourceNode, IExecutionRuntime runtime)
+        public ScopePoint GetNestedScopeOrAllocate(ScopePoint sourcePoint, IExecutionRuntime runtime, IExecutionNestedNode node)
         {
-            var nestedScope = sourceNode.GetNestedScope(runtime);
+            var scopeKey = new ScopeKey(runtime, node);
+
+            var nestedScope = sourcePoint.GetNestedScope(scopeKey);
 
             if (nestedScope != null)
                 return nestedScope;
@@ -37,12 +40,12 @@ namespace Spaghett.Core
             lock(_lock)
             {
                 // try again, it's possible another thread has allocated it in the meanwhile
-                nestedScope = sourceNode.GetNestedScope(runtime);
+                nestedScope = sourcePoint.GetNestedScope(scopeKey);
 
                 if (nestedScope != null)
                     return nestedScope;
 
-                nestedScope = sourceNode.AllocateScope(runtime, _allocatedValueStoreSize, _allocatedObjectStoreSize);
+                nestedScope = sourcePoint.AllocateScope(scopeKey, _allocatedValueStoreSize, _allocatedObjectStoreSize);
 
                 _allocatedValueStoreSize += runtime.ValueStoreSize;
                 _allocatedObjectStoreSize += runtime.ObjectStoreSize;

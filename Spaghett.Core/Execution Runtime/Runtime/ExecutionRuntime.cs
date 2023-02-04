@@ -678,9 +678,9 @@ namespace Spaghett.Runtimes.Execution
             context.Objects.Write<T>(GetLocalValueMapping(output), value);
         }
 
-        public void BeginStackFrame(C context)
+        public void BeginStackFrame(C context, IExecutionNestedNode nestedNode = null)
         {
-            context.AllocateFrame(TotalValueStackSize, TotalObjectStackSize, this);
+            context.AllocateFrame(TotalValueStackSize, TotalObjectStackSize, this, nestedNode);
 
             if (_evaluationFlagsSize > 0)
                 ClearEvaluatedFlags(context);
