@@ -163,9 +163,38 @@ namespace Spaghett.Runtimes.Execution
         public T ReadStoredObject<T>(int offset) => (T)SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset];
         public void WriteStoredObject<T>(int offset, T value) => SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset] = value;
 
-        public void AllocateFrame(int valueSize, int objectSize, IExecutionRuntime runtime, IExecutionNestedNode nestedNode)
+        public void AllocateFrame(IExecutionRuntime runtime, IExecutionNestedNode nestedNode)
         {
-            if(_allocatedFrames > 0)
+            var newFrameIndex = _allocatedFrames;
+            var currentScope = CurrentScope;
+
+            ref var newFrame = ref CreateStackFrame(runtime);
+
+            if (runtime.RequiresScopeData)
+            {
+                // must nest into the scope
+                var scope = SharedScope.GetNestedScopeOrAllocate(currentScope, runtime, nestedNode);
+
+                newFrame.scope = scope;
+                newFrame.valueStoreOffset = scope.ValuesStoresOffset;
+                newFrame.objectStoreOffset = scope.ObjectsStoreOffset;
+            }
+            else
+            {
+                newFrame.scope = currentScope; // just keep the current scope, it won't be accessed
+
+                // Since this frame will not access the stores, use the minimum value
+                // in case there's a bug, this will help catch invalid accessed, since a negative offset would be computed
+                newFrame.valueStoreOffset = int.MinValue;
+                newFrame.objectStoreOffset = int.MinValue;
+            }
+
+            _currentFrameIndex = newFrameIndex;
+        }
+
+        ref StackFrame CreateStackFrame(IExecutionRuntime runtime)
+        {
+            if (_allocatedFrames > 0)
             {
                 // ensure that values and objects are set to the proper bottom
                 ref var topFrame = ref _frames[_allocatedFrames - 1];
@@ -173,6 +202,9 @@ namespace Spaghett.Runtimes.Execution
                 Values.Bottom = topFrame.valueBottom;
                 Objects.Bottom = topFrame.objectBottom;
             }
+
+            var valueSize = runtime.TotalValueStackSize;
+            var objectSize = runtime.TotalObjectStackSize;
 
             if (valueSize > 0)
                 Values.Allocate(valueSize);
@@ -188,28 +220,9 @@ namespace Spaghett.Runtimes.Execution
             newFrame.sourceFrame = _currentFrameIndex;
             newFrame.runtime = runtime;
 
-            if (runtime.RequiresScopeData)
-            {
-                // must nest into the scope
-                var scope = SharedScope.GetNestedScopeOrAllocate(CurrentScope, runtime, nestedNode);
-
-                newFrame.scope = scope;
-                newFrame.valueStoreOffset = scope.ValuesStoresOffset;
-                newFrame.objectStoreOffset = scope.ObjectsStoreOffset;
-            }
-            else
-            {
-                newFrame.scope = CurrentScope; // just keep the current scope, it won't be accessed
-
-                // Since this frame will not access the stores, use the minimum value
-                // in case there's a bug, this will help catch invalid accessed, since a negative offset would be computed
-                newFrame.valueStoreOffset = int.MinValue;
-                newFrame.objectStoreOffset = int.MinValue;
-            }
-
-            _currentFrameIndex = _allocatedFrames;
-
             _allocatedFrames++;
+
+            return ref newFrame;
         }
 
         public void DeallocateFrame()
@@ -324,15 +337,23 @@ namespace Spaghett.Runtimes.Execution
             return _asyncImpulseExportHandlers.Peek()(this, index);
         }
 
-        public void CloneFrom(ExecutionContext source)
+        public void CaptureContextFrom(ExecutionContext source)
         {
-            // Clone the stack
-            _allocatedFrames = source._allocatedFrames;
-            _currentFrameIndex = source._currentFrameIndex;
-            stackLayout = source.stackLayout;
-            Array.Copy(source._frames, _frames, _allocatedFrames);
+            if (_allocatedFrames > 0)
+                throw new InvalidOperationException("Cannot capture context when there are already allocated frames.");
 
-            // Clone store sizes
+
+        }
+
+        void WalkStackAndCopyTo(ushort frameIndex, ExecutionContext target)
+        {
+            ref var frame = ref _frames[frameIndex];
+
+            // Walk all the way to the top of the frames first
+            if (frame.sourceFrame != frameIndex)
+                WalkStackAndCopyTo(frame.sourceFrame, target);
+
+
         }
     }
 

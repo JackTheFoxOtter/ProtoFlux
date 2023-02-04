@@ -680,7 +680,7 @@ namespace Spaghett.Runtimes.Execution
 
         public void BeginStackFrame(C context, IExecutionNestedNode nestedNode = null)
         {
-            context.AllocateFrame(TotalValueStackSize, TotalObjectStackSize, this, nestedNode);
+            context.AllocateFrame(this, nestedNode);
 
             if (_evaluationFlagsSize > 0)
                 ClearEvaluatedFlags(context);
