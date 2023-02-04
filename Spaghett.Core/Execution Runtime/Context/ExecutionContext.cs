@@ -33,7 +33,7 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        public ScopeNode CurrentScope
+        public ScopePoint CurrentScope
         {
             get
             {
@@ -56,7 +56,7 @@ namespace Spaghett.Runtimes.Execution
             public ushort sourceFrame;
 
             public IExecutionRuntime runtime;
-            public ScopeNode scope;
+            public ScopePoint scope;
 
             public int valueStoreOffset;
             public int objectStoreOffset;

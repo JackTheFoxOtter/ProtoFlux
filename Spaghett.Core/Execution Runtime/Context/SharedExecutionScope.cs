@@ -9,7 +9,7 @@ namespace Spaghett.Core
 {
     public class SharedExecutionScope
     {
-        public ScopeNode RootScope { get; private set; }
+        public ScopePoint RootScope { get; private set; }
         public byte[] ValuesStore { get; private set; }
         public object[] ObjectsStore { get; private set; }
 
@@ -20,13 +20,13 @@ namespace Spaghett.Core
 
         public SharedExecutionScope()
         {
-            RootScope = new ScopeNode();
+            RootScope = new ScopePoint();
 
             ValuesStore = new byte[1024 * 4]; // 4 kB? Just eyeballed this, will probably make this dynamically expandable later, but might need a limit
             ObjectsStore = new object[1024];
         }
 
-        public ScopeNode GetNestedScopeOrAllocate(ScopeNode sourceNode, IExecutionRuntime runtime)
+        public ScopePoint GetNestedScopeOrAllocate(ScopePoint sourceNode, IExecutionRuntime runtime)
         {
             var nestedScope = sourceNode.GetNestedScope(runtime);
 
@@ -59,7 +59,7 @@ namespace Spaghett.Core
 
         public void Clear()
         {
-            RootScope = new ScopeNode();
+            RootScope = new ScopePoint();
 
             // Clear the arrays, so there's no garbage data
             Array.Clear(ValuesStore, 0, _allocatedValueStoreSize);
