@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution
                 if (_allocatedFrames == 0)
                     return SharedScope.RootScope;
 
-                return _frames[_currentFrameIndex].scope;
+                return _frames[_currentFrameIndex].sharedScope;
             }
         }
 
@@ -56,7 +56,7 @@ namespace Spaghett.Runtimes.Execution
             public ushort sourceFrame;
 
             public IExecutionRuntime runtime;
-            public ScopePoint scope;
+            public ScopePoint sharedScope;
 
             public int valueStoreOffset;
             public int objectStoreOffset;
@@ -175,13 +175,13 @@ namespace Spaghett.Runtimes.Execution
                 // must nest into the scope
                 var scope = SharedScope.GetNestedScopeOrAllocate(currentScope, runtime, nestedNode);
 
-                newFrame.scope = scope;
+                newFrame.sharedScope = scope;
                 newFrame.valueStoreOffset = scope.ValuesStoresOffset;
                 newFrame.objectStoreOffset = scope.ObjectsStoreOffset;
             }
             else
             {
-                newFrame.scope = currentScope; // just keep the current scope, it won't be accessed
+                newFrame.sharedScope = currentScope; // just keep the current scope, it won't be accessed
 
                 // Since this frame will not access the stores, use the minimum value
                 // in case there's a bug, this will help catch invalid accessed, since a negative offset would be computed
@@ -342,7 +342,7 @@ namespace Spaghett.Runtimes.Execution
             if (_allocatedFrames > 0)
                 throw new InvalidOperationException("Cannot capture context when there are already allocated frames.");
 
-
+            source.WalkStackAndCopyTo(source._currentFrameIndex, this);
         }
 
         void WalkStackAndCopyTo(ushort frameIndex, ExecutionContext target)
@@ -353,7 +353,14 @@ namespace Spaghett.Runtimes.Execution
             if (frame.sourceFrame != frameIndex)
                 WalkStackAndCopyTo(frame.sourceFrame, target);
 
+            ref var targetFrame = ref target.CreateStackFrame(frame.runtime);
 
+            // The shared scope is shared, so we can just assign it directly, no copy needed
+            targetFrame.sharedScope = frame.sharedScope;
+
+            // Copy the value and object bottoms
+            Values.CopyBottomTo(frame.valueBottom, targetFrame.valueBottom, frame.runtime.TotalValueStackSize, target.Values);
+            Objects.CopyBottomTo(frame.objectBottom, targetFrame.objectBottom, frame.runtime.TotalObjectStackSize, target.Objects);
         }
     }
 

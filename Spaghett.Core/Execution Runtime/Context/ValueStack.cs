@@ -14,6 +14,8 @@ namespace Spaghett.Runtimes.Execution
 
         byte[] stack = new byte[10 * 1024];
 
+        int GetBottomPosition(int bottom, int offset) => stack.Length - bottom + offset;
+
         public unsafe void Push<T>(T value)
             where T : unmanaged
         {
@@ -45,7 +47,7 @@ namespace Spaghett.Runtimes.Execution
             else
             {
                 // read from the bottom
-                var pos = stack.Length - Bottom + offset;
+                var pos = GetBottomPosition(Bottom, offset);
 
                 if (pos < Top || pos + sizeof(T) > stack.Length)
                     throw new ArgumentOutOfRangeException("Read location is out of range");
@@ -160,6 +162,14 @@ namespace Spaghett.Runtimes.Execution
                 Bottom += size;
                 throw new InvalidOperationException("Stack underflow");
             }
+        }
+
+        public void CopyBottomTo(int sourceBottom, int targetBottom, int size, ValueStack target)
+        {
+            var sourcePos = GetBottomPosition(sourceBottom, 0);
+            var targetPos = target.GetBottomPosition(targetBottom, 0);
+
+            Buffer.BlockCopy(stack, sourcePos, target.stack, targetPos, size);
         }
     }
 }

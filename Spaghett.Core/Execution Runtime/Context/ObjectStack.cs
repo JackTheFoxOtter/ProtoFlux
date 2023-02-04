@@ -13,6 +13,8 @@ namespace Spaghett.Runtimes.Execution
 
         object[] stack = new object[1024 * 10];
 
+        int GetBottomPosition(int bottom, int offset) => stack.Length - bottom + offset;
+
         int GetPosition(int offset)
         {
             if (offset < 0)
@@ -58,32 +60,8 @@ namespace Spaghett.Runtimes.Execution
             return obj;
         }
 
-        public T Read<T>(int offset)
-        {
-            try
-            {
-                return (T)stack[GetPosition(offset)];
-            }
-            catch(InvalidCastException ex)
-            {
-                var str = new StringBuilder();
-
-                for (int b = 0; b < Bottom; b++)
-                    str.AppendLine($"{b} - {stack[GetPosition(b)]}");
-
-                throw new InvalidCastException($"Trying to cast {stack[GetPosition(offset)]?.GetType()} to {typeof(T)}.\n" +
-                    $"Offset: {offset}\n" +
-                    $"Position: {GetPosition(offset)}\n" +
-                    $"Top: {Top}\n" +
-                    $"Bottom: {Bottom}\n" +
-                    $"Data:\n{str}");
-            }
-        }
-
-        public void Write<T>(int offset, T obj)
-        {
-            stack[GetPosition(offset)] = obj;
-        }
+        public T Read<T>(int offset) => (T)stack[GetPosition(offset)];
+        public void Write<T>(int offset, T obj) => stack[GetPosition(offset)] = obj;
 
         public void Pop(int size)
         {
@@ -157,6 +135,14 @@ namespace Spaghett.Runtimes.Execution
             }
 
             Array.Clear(stack, stack.Length - Bottom - size, size);
+        }
+
+        public void CopyBottomTo(int sourceBottom, int targetBottom, int count, ObjectStack target)
+        {
+            var sourcePos = GetBottomPosition(sourceBottom, 0);
+            var targetPos = GetBottomPosition(targetBottom, 0);
+
+            Array.Copy(stack, sourcePos, target.stack, targetPos, count);
         }
     }
 }
