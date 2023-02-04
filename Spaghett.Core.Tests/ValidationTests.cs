@@ -51,5 +51,38 @@ namespace Spaghett.Core.Tests
 
             Assert.IsFalse(group.AreImpulseConnectionsValid());
         }
+
+        [TestMethod]
+        public void SyncToAsyncContinuation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sync0 = runtime.AddNode<ImpulseRelay>();
+            var sync1 = runtime.AddNode<ImpulseRelay>();
+            var async2 = runtime.AddNode<TestAsyncImpulseNode>();
+            var async3 = runtime.AddNode<TestAsyncImpulseNode>();
+            var sync4 = runtime.AddNode<ImpulseRelay>();
+
+            runtime.AddSyncImpulseImport(sync0);
+            runtime.AddAsyncImpulseImport(sync1);
+
+            sync1.Next.Target = async2;
+            async2.Next.Target = async3;
+            async3.Next.Target = sync4;
+
+            sync0.Next.Target = sync4;
+
+            Assert.IsTrue(sync1.ReachesAsyncOperation(), "Sync1 reaches async operation");
+            Assert.IsFalse(sync0.ReachesAsyncOperation(), "Sync0 doesn't reach async operation");
+
+            Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "All flows are currently valid, sync doesn't flow into async");
+
+            Assert.IsFalse(sync0.CanImpulse(0, sync1), "Sync0 cannot impulse sync1, because it sync1 reaches async operation");
+
+            sync0.Next.Target = sync1;
+
+            Assert.IsFalse(runtime.AreImpulseConnectionsValid(), "Flows are now invalid, sync0 reaches into async operation, but it's triggered from sync import");
+        }
     }
 }

@@ -377,41 +377,6 @@ namespace Spaghett.Core
                 }
             }
 
-            // Determine if all impulse flows are valid
-            for(int i = 0; i < runtime.ImpulseImportsCount; i++)
-            {
-                var target = runtime.GetImpulseImport(i);
-
-                if (target == null)
-                    continue;
-
-                if (!target.OwnerNode.IsImpulseFlowValid(runtime.IsImpulseImportAsync(i), true))
-                    return false;
-            }
-
-            // Validate remainder nodes that have calls, but are not reachable from imports
-            var callingNodes = new HashSet<INode>();
-            runtime.GetCallingNodesUnreachableFromImports(callingNodes);
-
-            foreach(var node in callingNodes)
-            {
-                for(int i = 0; i < node.ImpulseCount; i++)
-                {
-                    var type = node.GetImpulseType(i);
-
-                    if (type == ImpulseType.Continuation)
-                        continue;
-
-                    var target = node.GetImpulseTarget(i);
-
-                    if (target == null)
-                        continue;
-
-                    if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall, false))
-                        return false;
-                }
-            }
-
             var context = new NodeQueryContext();
 
             context.WalkImpulseTargets = true;
@@ -431,6 +396,41 @@ namespace Spaghett.Core
 
                 if (context.DetectedAnyLoops)
                     return false;
+            }
+
+            // Determine if all impulse flows are valid
+            for (int i = 0; i < runtime.ImpulseImportsCount; i++)
+            {
+                var target = runtime.GetImpulseImport(i);
+
+                if (target == null)
+                    continue;
+
+                if (!target.OwnerNode.IsImpulseFlowValid(runtime.IsImpulseImportAsync(i), true))
+                    return false;
+            }
+
+            // Validate remainder nodes that have calls, but are not reachable from imports
+            var callingNodes = new HashSet<INode>();
+            runtime.GetCallingNodesUnreachableFromImports(callingNodes);
+
+            foreach (var node in callingNodes)
+            {
+                for (int i = 0; i < node.ImpulseCount; i++)
+                {
+                    var type = node.GetImpulseType(i);
+
+                    if (type == ImpulseType.Continuation)
+                        continue;
+
+                    var target = node.GetImpulseTarget(i);
+
+                    if (target == null)
+                        continue;
+
+                    if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall, false))
+                        return false;
+                }
             }
 
             return true;
