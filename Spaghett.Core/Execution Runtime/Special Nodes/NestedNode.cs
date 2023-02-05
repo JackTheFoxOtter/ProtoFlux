@@ -336,11 +336,12 @@ namespace Spaghett.Runtimes.Execution
         {
             var typedContext = (C)context;
 
+            context.PopImpulseExportHandler();
+
             // Evaluate the exports at this point
             Target.RunEvaluation(typedContext);
 
             var previousFrame = context.ReturnToPreviousFrame();
-            context.PopImpulseExportHandler();
 
             ExtractExports(typedContext);
 
