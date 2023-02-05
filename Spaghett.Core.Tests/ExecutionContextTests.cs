@@ -146,6 +146,10 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual((1 + 2) + (1 + 2), capturedNestedValue, "Initial value, with context capture.");
             Assert.AreEqual((1 + 2), capturedRootValue, "Initial value in root context");
+
+            // Reset the value so we can distinguish scenario where the values are left-over from previous run
+            capturedNestedValue = 0;
+            capturedRootValue = 0;
             
             // Null it so the context doesn't get captured on this run
             nestedCapture.TargetContext = null;
@@ -157,6 +161,9 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual((3 + 4) + (3 + 4), capturedNestedValue, "New value, without context capture.");
             Assert.AreEqual((3 + 4), capturedRootValue, "New value in root context");
+
+            capturedNestedValue = 0;
+            capturedRootValue = 0;
 
             rootRuntime.EndStackFrame(mainContext);
 
