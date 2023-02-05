@@ -14,7 +14,7 @@ namespace Spaghett.Runtimes.Execution
         {
         }
 
-        protected override AsyncExecutionOperationHandler<C> GetHandler(IAsyncOperation operation)
+        protected override AsyncExecutionOperationHandler<C> GetHandler(IOperation operation)
         {
             switch (operation)
             {

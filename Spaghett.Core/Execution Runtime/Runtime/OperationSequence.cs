@@ -34,11 +34,11 @@ namespace Spaghett.Runtimes.Execution
                 impulseExport.IsLast = true;
         }
 
-        void BuildRecursive(O action)
+        void BuildRecursive(IOperation operation)
         {
-            operationSequence.Add(GetHandler(action));
+            operationSequence.Add(GetHandler(operation));
 
-            var node = action.OwnerNode;
+            var node = operation.OwnerNode;
 
             // it's likely an impulse export
             if (node == null)
@@ -56,11 +56,13 @@ namespace Spaghett.Runtimes.Execution
                 // automatically sequence any implicit impulse targets
                 var target = node.GetImpulseTarget(i);
 
-                if (target != null && target is O operation)
-                    BuildRecursive(operation);
+                if (target != null && IsSupported(target))
+                    BuildRecursive(target);
             }
         }
 
-        protected abstract H GetHandler(O operation);
+        protected virtual bool IsSupported(IOperation operation) => operation is O || operation is ContinuationExport;
+
+        protected abstract H GetHandler(IOperation operation);
     }
 }
