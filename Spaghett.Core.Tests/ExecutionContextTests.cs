@@ -65,7 +65,8 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public void CaptureContextInNestedNode()
         {
-            var capturedValue = 0;
+            var capturedNestedValue = 0;
+            var capturedRootValue = 0;
 
             var rootGroup = new NodeGroup("Root Group");
             var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -75,6 +76,10 @@ namespace Spaghett.Core.Tests
 
             var rootValue = rootRuntime.AddNode<ValueConstant<int>>();
             var rootRelaySetAndEval = rootRuntime.AddNode<ImpulseRelay>();
+            var rootEval = rootRuntime.AddNode<TestEvaluateOnImpulseNode<int>>();
+
+            rootEval.OnTriggered += v => capturedRootValue = v;
+
             rootRuntime.AddImpulseImport(rootRelaySetAndEval);
 
             var nestedValueImport = nestedRuntime.AddValueImport<int>();
@@ -87,6 +92,7 @@ namespace Spaghett.Core.Tests
             var nestedAdd1 = nestedRuntime.AddNode<TestAddNodeInt>();
             var nestedEval = nestedRuntime.AddNode<TestEvaluateOnImpulseNode<int>>();
             var nestedStore = nestedRuntime.AddNode<StoredValue<int>>();
+            var nestedExport = nestedRuntime.AddContinuationExport();
 
             nestedRuntime.AddImpulseImport(nestedWriteLocal);
             nestedRuntime.AddImpulseImport(nestedEval);
@@ -109,13 +115,20 @@ namespace Spaghett.Core.Tests
 
             nestedEval.Value.Source = nestedAdd1;
 
-            nestedEval.OnTriggered += v => capturedValue = v;
+            nestedEval.OnTriggered += v => capturedNestedValue = v;
+
+            nestedEval.Next.Target = nestedExport;
+
+            nestedRuntime.AddExport(nestedAdd0);
 
             var nested = rootRuntime.AddNestedNode(nestedRuntime);
 
             rootRelaySetAndEval.Next.Target = nested.Operations.GetOperation(0);
 
             nested.Inputs.SetInputSource(0, rootValue);
+            nested.Impulses.SetImpulseTarget(0, rootEval);
+
+            rootEval.Value.Source = nested.Outputs.GetValueOutput<int>(0);
 
             rootRuntime.Rebuild();
             nestedRuntime.Rebuild();
@@ -131,7 +144,8 @@ namespace Spaghett.Core.Tests
             rootRuntime.BeginStackFrame(mainContext);
             rootRuntime.ExecuteImpulseImport(0, mainContext);
 
-            Assert.AreEqual((1 + 2) + (1 + 2), capturedValue, "Initial value, with context capture.");
+            Assert.AreEqual((1 + 2) + (1 + 2), capturedNestedValue, "Initial value, with context capture.");
+            Assert.AreEqual((1 + 2), capturedRootValue, "Initial value in root context");
             
             // Null it so the context doesn't get captured on this run
             nestedCapture.TargetContext = null;
@@ -141,14 +155,16 @@ namespace Spaghett.Core.Tests
 
             rootRuntime.ExecuteImpulseImport(0, mainContext);
 
-            Assert.AreEqual((3 + 4) + (3 + 4), capturedValue, "New value, without context capture.");
+            Assert.AreEqual((3 + 4) + (3 + 4), capturedNestedValue, "New value, without context capture.");
+            Assert.AreEqual((3 + 4), capturedRootValue, "New value in root context");
 
             rootRuntime.EndStackFrame(mainContext);
 
             // Run the evaluation only in the captured context, this should produce the initial value
             nestedRuntime.ExecuteImpulseImport(1, capturedContext);
 
-            Assert.AreEqual((1 + 2) + (3 + 4), capturedValue, "Same value as first from the captured context, except the store, which is shared.");
+            Assert.AreEqual((1 + 2) + (3 + 4), capturedNestedValue, "Same value as first from the captured context, except the store, which is shared.");
+            Assert.AreEqual((1 + 2), capturedRootValue, "Same value in root context as in the first");
         }
     }
 }
