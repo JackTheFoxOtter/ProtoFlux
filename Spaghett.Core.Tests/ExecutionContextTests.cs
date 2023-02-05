@@ -61,5 +61,94 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(const0.Value, evaluatedValue, "Should get the first value, because the context was captured before the second value was written");
         }
+
+        [TestMethod]
+        public void CaptureContextInNestedNode()
+        {
+            var capturedValue = 0;
+
+            var rootGroup = new NodeGroup("Root Group");
+            var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var nestedGroup = new NodeGroup("Nested Group");
+            var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var rootValue = rootRuntime.AddNode<ValueConstant<int>>();
+            var rootRelaySetAndEval = rootRuntime.AddNode<ImpulseRelay>();
+            rootRuntime.AddImpulseImport(rootRelaySetAndEval);
+
+            var nestedValueImport = nestedRuntime.AddValueImport<int>();
+            var nestedValue = nestedRuntime.AddNode<ValueConstant<int>>();
+            var nestedWriteLocal = nestedRuntime.AddNode<DirectValueWrite<int>>();
+            var nestedWriteStore = nestedRuntime.AddNode<DirectValueWrite<int>>();
+            var nestedLocal = nestedRuntime.AddNode<LocalValue<int>>();
+            var nestedCapture = nestedRuntime.AddNode<TestCaptureContextNode>();
+            var nestedAdd0 = nestedRuntime.AddNode<TestAddNodeInt>();
+            var nestedAdd1 = nestedRuntime.AddNode<TestAddNodeInt>();
+            var nestedEval = nestedRuntime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var nestedStore = nestedRuntime.AddNode<StoredValue<int>>();
+
+            nestedRuntime.AddImpulseImport(nestedWriteLocal);
+            nestedRuntime.AddImpulseImport(nestedEval);
+
+            nestedWriteLocal.Variable.Target = nestedLocal;
+            nestedWriteLocal.Value.Source = nestedValue;
+            nestedWriteLocal.OnWritten.Target = nestedWriteStore;
+
+            nestedWriteStore.Variable.Target = nestedStore;
+            nestedWriteStore.Value.Source = nestedAdd0;
+            nestedWriteStore.OnWritten.Target = nestedCapture;
+
+            nestedCapture.Next.Target = nestedEval;
+
+            nestedAdd0.A.Source = nestedValueImport;
+            nestedAdd0.B.Source = nestedLocal;
+
+            nestedAdd1.A.Source = nestedAdd0;
+            nestedAdd1.B.Source = nestedStore;
+
+            nestedEval.Value.Source = nestedAdd1;
+
+            nestedEval.OnTriggered += v => capturedValue = v;
+
+            var nested = rootRuntime.AddNestedNode(nestedRuntime);
+
+            rootRelaySetAndEval.Next.Target = nested.Operations.GetOperation(0);
+
+            nested.Inputs.SetInputSource(0, rootValue);
+
+            rootRuntime.Rebuild();
+            nestedRuntime.Rebuild();
+
+            var mainContext = new ExecutionContext();
+            var capturedContext = new ExecutionContext();
+
+            rootValue.Value = 1;
+            nestedValue.Value = 2;
+
+            nestedCapture.TargetContext = capturedContext;
+
+            rootRuntime.BeginStackFrame(mainContext);
+            rootRuntime.ExecuteImpulseImport(0, mainContext);
+
+            Assert.AreEqual((1 + 2) + (1 + 2), capturedValue, "Initial value, with context capture.");
+            
+            // Null it so the context doesn't get captured on this run
+            nestedCapture.TargetContext = null;
+
+            rootValue.Value = 3;
+            nestedValue.Value = 4;
+
+            rootRuntime.ExecuteImpulseImport(0, mainContext);
+
+            Assert.AreEqual((3 + 4) + (3 + 4), capturedValue, "New value, without context capture.");
+
+            rootRuntime.EndStackFrame(mainContext);
+
+            // Run the evaluation only in the captured context, this should produce the initial value
+            nestedRuntime.ExecuteImpulseImport(1, capturedContext);
+
+            Assert.AreEqual((1 + 2) + (3 + 4), capturedValue, "Same value as first from the captured context, except the store, which is shared.");
+        }
     }
 }

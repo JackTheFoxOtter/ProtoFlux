@@ -342,7 +342,12 @@ namespace Spaghett.Runtimes.Execution
             if (_allocatedFrames > 0)
                 throw new InvalidOperationException("Cannot capture context when there are already allocated frames.");
 
+            // Copy the shared scope reference (it's shared after all!)
+            SharedScope = source.SharedScope;
+
             source.WalkStackAndCopyTo(source._currentFrameIndex, this);
+
+            _currentFrameIndex = (ushort)(_allocatedFrames - 1);
         }
 
         void WalkStackAndCopyTo(ushort frameIndex, ExecutionContext target)
