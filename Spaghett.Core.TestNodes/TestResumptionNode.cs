@@ -9,6 +9,6 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestResumptionNode : VoidNode<ExecutionContext>
     {
-        public Resumption Next;
+        public SyncResumption Next;
     }
 }

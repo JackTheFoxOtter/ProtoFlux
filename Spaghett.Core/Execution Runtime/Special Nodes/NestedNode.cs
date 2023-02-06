@@ -10,7 +10,7 @@ namespace Spaghett.Runtimes.Execution
     public interface IExecutionNestedNode : INestedNode
     {
         new IExecutionRuntime TargetRuntime { get; }
-        IOperation ResumeExecution(Resumption resumption, ExecutionContext context);
+        IOperation ResumeExecution(SyncResumption resumption, ExecutionContext context);
     }
 
     [NodeOverload("Core.Nest")]
@@ -323,7 +323,7 @@ namespace Spaghett.Runtimes.Execution
             return null;
         }
 
-        public IOperation ResumeExecution(Resumption resumption, ExecutionContext context)
+        public IOperation ResumeExecution(SyncResumption resumption, ExecutionContext context)
         {
             var typedContext = (C)context;
 

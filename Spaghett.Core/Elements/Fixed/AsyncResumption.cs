@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public struct Resumption : IResumption
+    public struct AsyncResumption : IAsyncResumption
     {
         public IOperation Target { get; set; }
-        public ImpulseType ImpulseType => ImpulseType.Resumption;
+        public ImpulseType ImpulseType => ImpulseType.AsyncResumption;
     }
 }

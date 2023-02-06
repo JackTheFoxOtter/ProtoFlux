@@ -656,7 +656,7 @@ namespace Spaghett.Runtimes.Execution
             context.UnpinFrame();
         }
 
-        public void ExecuteResumption(Resumption resumption, C context)
+        public void ExecuteResumption(SyncResumption resumption, C context)
         {
             // Since this method is called from the top, we step into the first frame and recursively step deeper and deeper until we're at the last frame
             context.StepIntoFrame(0);
@@ -670,7 +670,7 @@ namespace Spaghett.Runtimes.Execution
             EndStackFrame(context);
         }
 
-        internal void ResumeExecution(Resumption resumption, C context)
+        internal void ResumeExecution(SyncResumption resumption, C context)
         {
             if (!context.CurrentFrameIsTop)
             {

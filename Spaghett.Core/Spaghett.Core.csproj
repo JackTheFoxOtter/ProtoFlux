@@ -107,6 +107,7 @@
     <Compile Include="Elements\Dynamic\MixedOperationList.cs" />
     <Compile Include="Elements\Fixed\AsyncCall.cs" />
     <Compile Include="Elements\Fixed\AsyncOperation.cs" />
+    <Compile Include="Elements\Fixed\AsyncResumption.cs" />
     <Compile Include="Elements\Fixed\Call.cs" />
     <Compile Include="Elements\Fixed\Operation.cs" />
     <Compile Include="Elements\Dynamic\SyncOperationList.cs" />
@@ -114,7 +115,7 @@
     <Compile Include="DataClass.cs" />
     <Compile Include="DefaultValue.cs" />
     <Compile Include="Elements\Fixed\Reference.cs" />
-    <Compile Include="Elements\Fixed\Resumption.cs" />
+    <Compile Include="Elements\Fixed\SyncResumption.cs" />
     <Compile Include="Elements\IAsyncOperation.cs" />
     <Compile Include="Elements\ISyncOperation.cs" />
     <Compile Include="Execution Runtime\Context\ScopeKey.cs" />

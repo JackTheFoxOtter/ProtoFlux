@@ -10,17 +10,21 @@ namespace Spaghett.Core
     [Flags]
     public enum OperationInvokeSource
     {
-        FromSyncImport = 1,
-        FromAsyncImport = 2,
-        FromContinuations = 4,
-        FromSyncCall = 8,
-        FromAsyncCall = 16,
+        SyncImport = 1,
+        AsyncImport = 2,
+        Continuation = 4,
+        SyncCall = 8,
+        AsyncCall = 16,
+        SyncResumption = 32,
+        AsyncResumption = 64,
 
-        FromNONE = 0,
-        FromCall = FromSyncCall | FromAsyncCall,
-        FromSync = FromSyncCall | FromSyncImport,
-        FromAsync = FromAsyncCall | FromAsyncImport,
-        FromALL = FromSyncImport | FromAsyncImport | FromContinuations | FromSyncCall | FromAsyncCall,
+        NONE = 0,
+        ALL_Imports = SyncImport | AsyncImport,
+        ALL_Calls = SyncCall | AsyncCall,
+        ALL_Sync = SyncCall | SyncImport | SyncResumption,
+        ALL_Async = AsyncCall | AsyncImport | AsyncResumption,
+        ALL_Resumptions = SyncResumption | AsyncResumption,
+        ALL = ALL_Imports | ALL_Calls | ALL_Resumptions | Continuation,
     }
 
     public static class ImpulseValidator
@@ -41,20 +45,17 @@ namespace Spaghett.Core
             if (node.Runtime != target.OwnerNode.Runtime)
                 return false;
 
-            // Sync calls cannot impulse async operations
-            if (target is IAsyncOperation && node.GetImpulseType(impulseIndex) == ImpulseType.Call)
+            var type = node.GetImpulseType(impulseIndex);
+
+            // Sync calls and resumptions cannot impulse async operations
+            if (target is IAsyncOperation && (type == ImpulseType.Call || type == ImpulseType.SyncResumption))
                 return false;
 
             // Continuation exports can only be targetted by other continuations
             // Note that this doesn't do any deeper checking - everything that leads to this impulse must also be
             // a pure continuation flow - no calls!
-            if (target is ContinuationExport)
-            {
-                var type = node.GetImpulseType(impulseIndex);
-                
-                if(type != ImpulseType.Continuation && type != ImpulseType.Resumption)
-                    return false;
-            }
+            if (target is ContinuationExport && type != ImpulseType.Continuation && type != ImpulseType.SyncResumption && type != ImpulseType.AsyncResumption)
+                return false;
 
             return true;
         }
@@ -92,7 +93,7 @@ namespace Spaghett.Core
                 var sources = node.ComputeOperationInvokeSourcesForImpulse(impulseIndex);
 
                 // It's being invoked from sync call or import, meaning it's not a valid target
-                if (sources.HasAnyFlags(OperationInvokeSource.FromSync))
+                if (sources.HasAnyFlags(OperationInvokeSource.ALL_Sync))
                     return false;
             }
 
@@ -101,7 +102,7 @@ namespace Spaghett.Core
                 // Continuation exports must be reached purely from continuations, never any calls!
                 var sources = node.ComputeOperationInvokeSourcesForImpulse(impulseIndex);
 
-                if (sources.HasAnyFlags(OperationInvokeSource.FromCall))
+                if (sources.HasAnyFlags(OperationInvokeSource.ALL_Calls))
                     return false;
             }
 
@@ -146,11 +147,19 @@ namespace Spaghett.Core
             switch (node.GetImpulseType(impulseIndex))
             {
                 case ImpulseType.Call:
-                    sources |= OperationInvokeSource.FromSyncCall;
+                    sources |= OperationInvokeSource.SyncCall;
                     break;
 
                 case ImpulseType.AsyncCall:
-                    sources |= OperationInvokeSource.FromAsyncCall;
+                    sources |= OperationInvokeSource.AsyncCall;
+                    break;
+
+                case ImpulseType.SyncResumption:
+                    sources |= OperationInvokeSource.SyncResumption;
+                    break;
+
+                case ImpulseType.AsyncResumption:
+                    sources |= OperationInvokeSource.AsyncResumption;
                     break;
             }
 
@@ -166,7 +175,7 @@ namespace Spaghett.Core
         {
             var runtime = node.Runtime;
 
-            var sources = OperationInvokeSource.FromNONE;
+            var sources = OperationInvokeSource.NONE;
 
             for (int i = 0; i < runtime.ImpulseImportsCount; i++)
                 sources |= ComputeOperationInvokeSourcesFromImpulseImport(runtime, i, node);
@@ -186,7 +195,7 @@ namespace Spaghett.Core
             var import = runtime.GetImpulseImport(importIndex);
 
             if (import == null)
-                return OperationInvokeSource.FromNONE;
+                return OperationInvokeSource.NONE;
 
             OperationInvokeSource sources;
 
@@ -195,14 +204,14 @@ namespace Spaghett.Core
                 sources = ComputeOperationInvokeSourcesFromSource(import.OwnerNode, target);
 
                 // If it's not being hit at all, just return none
-                if (sources == OperationInvokeSource.FromNONE)
-                    return OperationInvokeSource.FromNONE;
+                if (sources == OperationInvokeSource.NONE)
+                    return OperationInvokeSource.NONE;
             }
             else
-                sources = OperationInvokeSource.FromNONE;
+                sources = OperationInvokeSource.NONE;
 
             // It's hit from this impulse, flag the type of impulse this is
-            sources |= runtime.IsImpulseImportAsync(importIndex) ? OperationInvokeSource.FromAsyncImport : OperationInvokeSource.FromSyncImport;
+            sources |= runtime.IsImpulseImportAsync(importIndex) ? OperationInvokeSource.AsyncImport : OperationInvokeSource.SyncImport;
 
             return sources;
         }
@@ -215,7 +224,7 @@ namespace Spaghett.Core
         /// <returns></returns>
         public static OperationInvokeSource ComputeOperationInvokeSourcesFromSource(this INode node, INode target)
         {
-            var sources = OperationInvokeSource.FromNONE;
+            var sources = OperationInvokeSource.NONE;
 
             for (int i = 0; i < node.ImpulseCount; i++)
             {
@@ -230,20 +239,28 @@ namespace Spaghett.Core
                     switch(node.GetImpulseType(i))
                     {
                         case ImpulseType.Continuation:
-                            sources |= OperationInvokeSource.FromContinuations;
+                            sources |= OperationInvokeSource.Continuation;
                             break;
 
                         case ImpulseType.Call:
-                            sources |= OperationInvokeSource.FromSyncCall;
+                            sources |= OperationInvokeSource.SyncCall;
                             break;
 
                         case ImpulseType.AsyncCall:
-                            sources |= OperationInvokeSource.FromAsyncCall;
+                            sources |= OperationInvokeSource.AsyncCall;
+                            break;
+
+                        case ImpulseType.SyncResumption:
+                            sources |= OperationInvokeSource.SyncResumption;
+                            break;
+
+                        case ImpulseType.AsyncResumption:
+                            sources |= OperationInvokeSource.AsyncResumption;
                             break;
                     }
 
                     // It's being called from all, no point in searching further
-                    if (sources == OperationInvokeSource.FromALL)
+                    if (sources == OperationInvokeSource.ALL)
                         return sources;
                 }
                 else
@@ -332,14 +349,14 @@ namespace Spaghett.Core
                 if (nextIsContinuation)
                 {
                     // If the impulse is not a continuation, we are now within an explicit call context, must clear the flag
-                    if (type != ImpulseType.Continuation && type != ImpulseType.Resumption)
+                    if (type != ImpulseType.Continuation && type != ImpulseType.SyncResumption && type != ImpulseType.AsyncResumption)
                         nextIsContinuation = false;
                 }                
 
                 if(nextIsAsync)
                 {
                     // If the impulse is a sync call, we need to clear the async status
-                    if (type == ImpulseType.Call)
+                    if (type == ImpulseType.Call || type == ImpulseType.SyncResumption)
                         nextIsAsync = false;
                 }
 
@@ -477,10 +494,8 @@ namespace Spaghett.Core
                     if (target == null)
                         continue;
 
-                    // TODO!!! Here we consider resumptions to be async, even though they can be sync as well
-                    // Resumptions are inherently neither - it's up to the invoker to make sure to resume them correctly
-                    // Should we handle the validation differently? Perhaps make Resumptions explicitly Sync or Async?
-                    if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall || type == ImpulseType.Resumption, type == ImpulseType.Resumption))
+                    if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption, 
+                            type == ImpulseType.SyncResumption || type == ImpulseType.AsyncResumption))
                         return false;
                 }
             }

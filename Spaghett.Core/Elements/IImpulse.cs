@@ -11,7 +11,8 @@ namespace Spaghett.Core
         Continuation,
         Call,
         AsyncCall,
-        Resumption,
+        SyncResumption,
+        AsyncResumption,
     }
 
     public interface IImpulse
@@ -25,6 +26,11 @@ namespace Spaghett.Core
         new ISyncOperation Target { get; set; }
     }
 
+    public interface IAsyncCall : IImpulse
+    {
+
+    }
+
     public interface IContinuation : IImpulse
     {
 
@@ -35,7 +41,13 @@ namespace Spaghett.Core
 
     }
 
-    public interface IAsyncCall : IImpulse
+    public interface ISyncResumption : IResumption
     {
+        new ISyncOperation Target { get; set; }
+    }
+
+    public interface IAsyncResumption : IResumption
+    {
+        
     }
 }
