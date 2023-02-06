@@ -656,6 +656,43 @@ namespace Spaghett.Runtimes.Execution
             context.UnpinFrame();
         }
 
+        public void ExecuteResumption(Resumption resumption, C context)
+        {
+            // Since this method is called from the top, we step into the first frame and recursively step deeper and deeper until we're at the last frame
+            context.StepIntoFrame(0);
+
+            if (context.CurrentRuntime != this)
+                throw new InvalidOperationException("Runtime mistmach! The first frame of the context doesn't match the runtime the resumption is called on.");
+
+            ResumeExecution(resumption, context);
+
+            // We're done with the resumption, we can now exit the final stack frame
+            EndStackFrame(context);
+        }
+
+        internal void ResumeExecution(Resumption resumption, C context)
+        {
+            if (!context.CurrentFrameIsTop)
+            {
+                // We haven't reached the top frame yet, must step deeper in
+                context.StepIntoFrame((ushort)(context.CurrentFrameIndex + 1));
+
+                // Resume the execution recursively. If the target frame is the top one
+                // the flow will actually resume at this point
+                var next = context.CurrentNestedNode.ResumeExecution(resumption, context);
+
+                // If there was an impulse export, we execute it in this frame before we continue further
+                if (next != null)
+                    ExecuteSequence((ISyncOperation)next, context);
+            }
+            else
+            {
+                // We are in the actual top frame, we can now resume!
+                // Note that we run the sequence directly, we do not pin the frame!
+                ExecuteSequence((ISyncOperation)resumption.Target, context);
+            }
+        }
+
         public void SetValueImport<T>(int index, T value, C context)
             where T : unmanaged
         {

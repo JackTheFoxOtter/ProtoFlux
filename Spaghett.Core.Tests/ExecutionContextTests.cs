@@ -92,10 +92,12 @@ namespace Spaghett.Core.Tests
             var nestedAdd1 = nestedRuntime.AddNode<TestAddNodeInt>();
             var nestedEval = nestedRuntime.AddNode<TestEvaluateOnImpulseNode<int>>();
             var nestedStore = nestedRuntime.AddNode<StoredValue<int>>();
+            var nestedResumption = nestedRuntime.AddNode<TestResumptionNode>();
             var nestedExport = nestedRuntime.AddContinuationExport();
 
             nestedRuntime.AddImpulseImport(nestedWriteLocal);
-            nestedRuntime.AddImpulseImport(nestedEval);
+
+            nestedResumption.Next.Target = nestedEval;
 
             nestedWriteLocal.Variable.Target = nestedLocal;
             nestedWriteLocal.Value.Source = nestedValue;
@@ -129,6 +131,9 @@ namespace Spaghett.Core.Tests
             nested.Impulses.SetImpulseTarget(0, rootEval);
 
             rootEval.Value.Source = nested.Outputs.GetValueOutput<int>(0);
+
+            Assert.IsTrue(rootRuntime.AreImpulseConnectionsValid(), "RootRuntime has valid impulse flow");
+            Assert.IsTrue(nestedRuntime.AreImpulseConnectionsValid(), "NestedRuntime has valid impulse flow");
 
             rootRuntime.Rebuild();
             nestedRuntime.Rebuild();
@@ -168,7 +173,7 @@ namespace Spaghett.Core.Tests
             rootRuntime.EndStackFrame(mainContext);
 
             // Run the evaluation only in the captured context, this should produce the initial value
-            nestedRuntime.ExecuteImpulseImport(1, capturedContext);
+            rootRuntime.ExecuteResumption(nestedResumption.Next, capturedContext);
 
             Assert.AreEqual((1 + 2) + (3 + 4), capturedNestedValue, "Same value as first from the captured context, except the store, which is shared.");
             Assert.AreEqual((1 + 2), capturedRootValue, "Same value in root context as in the first");

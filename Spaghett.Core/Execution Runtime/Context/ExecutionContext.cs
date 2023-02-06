@@ -22,6 +22,9 @@ namespace Spaghett.Runtimes.Execution
 
         public SharedExecutionScope SharedScope { get; set; }
 
+        public ushort CurrentFrameIndex => _currentFrameIndex;
+        public bool CurrentFrameIsTop => _currentFrameIndex == (_allocatedFrames - 1);
+
         public IExecutionRuntime CurrentRuntime
         {
             get
@@ -30,6 +33,17 @@ namespace Spaghett.Runtimes.Execution
                     return null;
 
                 return _frames[_currentFrameIndex].runtime;
+            }
+        }
+
+        public IExecutionNestedNode CurrentNestedNode
+        {
+            get
+            {
+                if (_allocatedFrames == 0)
+                    return null;
+
+                return _frames[_currentFrameIndex].nestedNode;
             }
         }
 
@@ -55,11 +69,12 @@ namespace Spaghett.Runtimes.Execution
             public ushort pinCount;
             public ushort sourceFrame;
 
-            public IExecutionRuntime runtime;
-            public ScopePoint sharedScope;
-
             public int valueStoreOffset;
             public int objectStoreOffset;
+
+            public IExecutionRuntime runtime;
+            public IExecutionNestedNode nestedNode;
+            public ScopePoint sharedScope;
 
             public override string ToString() => $"Value: {valueBottom}; Object: {objectBottom}; Pins: {pinCount}; Source: {sourceFrame}; ValueStore: {valueStoreOffset}; ObjectStore: {objectStoreOffset}; Runtime: {runtime}";
         }
@@ -168,7 +183,7 @@ namespace Spaghett.Runtimes.Execution
             var newFrameIndex = _allocatedFrames;
             var currentScope = CurrentScope;
 
-            ref var newFrame = ref CreateStackFrame(runtime);
+            ref var newFrame = ref CreateStackFrame(runtime, nestedNode);
 
             if (runtime.RequiresScopeData)
             {
@@ -192,7 +207,7 @@ namespace Spaghett.Runtimes.Execution
             _currentFrameIndex = newFrameIndex;
         }
 
-        ref StackFrame CreateStackFrame(IExecutionRuntime runtime)
+        ref StackFrame CreateStackFrame(IExecutionRuntime runtime, IExecutionNestedNode nestedNode)
         {
             if (_allocatedFrames > 0)
             {
@@ -219,6 +234,7 @@ namespace Spaghett.Runtimes.Execution
             newFrame.pinCount = 0;
             newFrame.sourceFrame = _currentFrameIndex;
             newFrame.runtime = runtime;
+            newFrame.nestedNode = nestedNode;
 
             _allocatedFrames++;
 
@@ -230,14 +246,18 @@ namespace Spaghett.Runtimes.Execution
             if (_currentFrameIndex != _allocatedFrames - 1)
                 throw new InvalidOperationException("Cannot deallocate frame that's not on the top");
 
+            if (_allocatedFrames == 0)
+                throw new InvalidOperationException("There are currently no allocated frames");
+
             ref var frame = ref _frames[_currentFrameIndex];
 
             if (frame.pinCount > 0)
                 throw new InvalidOperationException("Current frame is still pinned, cannot deallocated");
 
-            // don't keep references to runtimes, so GC can do its job
+            // don't keep references to runtimes and nodes, so GC can do its job
             // the rest is fine to be left as is, it's just values that'll be recycled
             frame.runtime = null;
+            frame.nestedNode = null;
 
             _allocatedFrames--;
 
@@ -254,7 +274,14 @@ namespace Spaghett.Runtimes.Execution
         public void PinFrame()
         {
             ref var frame = ref _frames[_currentFrameIndex];
-            frame.pinCount++;
+
+            // We check increment here to make sure it doesn't overflow, which would cause issues
+            // This could happen if for some reason there's a huge amount of pins on the given frame
+            // but this should pretty much never happen (maybe for some insane setups)
+            checked
+            {
+                frame.pinCount++;
+            }
         }
 
         public ushort ReturnToPreviousFrame()
@@ -282,7 +309,12 @@ namespace Spaghett.Runtimes.Execution
         {
             ref var frame = ref _frames[_currentFrameIndex];
 
-            frame.pinCount--;
+            // We check the decrement to make sure this doesn't overflow, which would be a bug
+            // meaning that there's mismatch in number of pins and unpins
+            checked
+            {
+                frame.pinCount--;
+            }
 
             return frame.pinCount == 0;
         }
@@ -358,7 +390,7 @@ namespace Spaghett.Runtimes.Execution
             if (frame.sourceFrame != frameIndex)
                 WalkStackAndCopyTo(frame.sourceFrame, target);
 
-            ref var targetFrame = ref target.CreateStackFrame(frame.runtime);
+            ref var targetFrame = ref target.CreateStackFrame(frame.runtime, frame.nestedNode);
 
             // The shared scope is shared, so we can just assign it directly, no copy needed
             targetFrame.sharedScope = frame.sharedScope;

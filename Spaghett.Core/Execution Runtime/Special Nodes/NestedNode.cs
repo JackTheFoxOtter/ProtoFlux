@@ -10,6 +10,7 @@ namespace Spaghett.Runtimes.Execution
     public interface IExecutionNestedNode : INestedNode
     {
         new IExecutionRuntime TargetRuntime { get; }
+        IOperation ResumeExecution(Resumption resumption, ExecutionContext context);
     }
 
     [NodeOverload("Core.Nest")]
@@ -320,6 +321,22 @@ namespace Spaghett.Runtimes.Execution
             }
 
             return null;
+        }
+
+        public IOperation ResumeExecution(Resumption resumption, ExecutionContext context)
+        {
+            var typedContext = (C)context;
+
+            // Note that we do not actually enter the target frame - it's already been entered on the stack
+            // We are just matching the existing stack frame and making sure we can resume the execution flow appropriatelly
+
+            // We do however push impulse export handler, which is not captured as part of the context capture
+            context.PushImpulseExportHandler(OnImpulseExport);
+
+            Target.ResumeExecution(resumption, typedContext);
+
+            // We finish up the operations. If there is an impulse export continuation, this passes it up
+            return FinishOperations(typedContext);
         }
 
         internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)

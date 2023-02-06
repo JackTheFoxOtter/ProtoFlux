@@ -10,7 +10,8 @@ namespace Spaghett.Core
     {
         Continuation,
         Call,
-        AsyncCall
+        AsyncCall,
+        Resumption,
     }
 
     public interface IImpulse
@@ -25,6 +26,11 @@ namespace Spaghett.Core
     }
 
     public interface IContinuation : IImpulse
+    {
+
+    }
+
+    public interface IResumption : IImpulse
     {
 
     }
