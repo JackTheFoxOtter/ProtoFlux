@@ -54,7 +54,7 @@ namespace Spaghett.Core
             // Continuation exports can only be targetted by other continuations
             // Note that this doesn't do any deeper checking - everything that leads to this impulse must also be
             // a pure continuation flow - no calls!
-            if (target is ContinuationExport && type != ImpulseType.Continuation && type != ImpulseType.SyncResumption && type != ImpulseType.AsyncResumption)
+            if (target is ContinuationExport && type != ImpulseType.Continuation)
                 return false;
 
             return true;
@@ -349,7 +349,7 @@ namespace Spaghett.Core
                 if (nextIsContinuation)
                 {
                     // If the impulse is not a continuation, we are now within an explicit call context, must clear the flag
-                    if (type != ImpulseType.Continuation && type != ImpulseType.SyncResumption && type != ImpulseType.AsyncResumption)
+                    if (type != ImpulseType.Continuation)
                         nextIsContinuation = false;
                 }                
 
@@ -494,8 +494,7 @@ namespace Spaghett.Core
                     if (target == null)
                         continue;
 
-                    if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption, 
-                            type == ImpulseType.SyncResumption || type == ImpulseType.AsyncResumption))
+                    if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption, false))
                         return false;
                 }
             }

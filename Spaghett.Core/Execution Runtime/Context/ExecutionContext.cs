@@ -22,6 +22,7 @@ namespace Spaghett.Runtimes.Execution
 
         public SharedExecutionScope SharedScope { get; set; }
 
+        public bool IsEmpty => _allocatedFrames == 0;
         public ushort CurrentFrameIndex => _currentFrameIndex;
         public bool CurrentFrameIsTop => _currentFrameIndex == (_allocatedFrames - 1);
 
@@ -29,7 +30,7 @@ namespace Spaghett.Runtimes.Execution
         {
             get
             {
-                if (_allocatedFrames == 0)
+                if (IsEmpty)
                     return null;
 
                 return _frames[_currentFrameIndex].runtime;
@@ -40,7 +41,7 @@ namespace Spaghett.Runtimes.Execution
         {
             get
             {
-                if (_allocatedFrames == 0)
+                if (IsEmpty)
                     return null;
 
                 return _frames[_currentFrameIndex].nestedNode;
@@ -51,7 +52,7 @@ namespace Spaghett.Runtimes.Execution
         {
             get
             {
-                if (_allocatedFrames == 0)
+                if (IsEmpty)
                     return SharedScope.RootScope;
 
                 return _frames[_currentFrameIndex].sharedScope;

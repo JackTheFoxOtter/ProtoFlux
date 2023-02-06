@@ -93,7 +93,7 @@ namespace Spaghett.Core.Tests
             var nestedEval = nestedRuntime.AddNode<TestEvaluateOnImpulseNode<int>>();
             var nestedStore = nestedRuntime.AddNode<StoredValue<int>>();
             var nestedResumption = nestedRuntime.AddNode<TestResumptionNode>();
-            var nestedExport = nestedRuntime.AddContinuationExport();
+            var nestedExport = nestedRuntime.AddCallExport();
 
             nestedRuntime.AddImpulseImport(nestedWriteLocal);
 
@@ -177,6 +177,8 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual((1 + 2) + (3 + 4), capturedNestedValue, "Same value as first from the captured context, except the store, which is shared.");
             Assert.AreEqual((1 + 2), capturedRootValue, "Same value in root context as in the first");
+
+            Assert.IsTrue(capturedContext.IsEmpty, "Captured context should be empty at this point due to the resumption completing.");
         }
     }
 }
