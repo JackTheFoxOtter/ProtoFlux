@@ -479,7 +479,7 @@ namespace Spaghett.Core
 
                     // TODO!!! Here we consider resumptions to be async, even though they can be sync as well
                     // Resumptions are inherently neither - it's up to the invoker to make sure to resume them correctly
-                    // Should we handle the validation differently?
+                    // Should we handle the validation differently? Perhaps make Resumptions explicitly Sync or Async?
                     if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall || type == ImpulseType.Resumption, type == ImpulseType.Resumption))
                         return false;
                 }
