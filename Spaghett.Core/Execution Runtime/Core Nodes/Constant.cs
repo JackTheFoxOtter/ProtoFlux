@@ -23,4 +23,26 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         protected override T Compute(ExecutionContext context) => Value;
     }
+
+    public static class ConstantHelper
+    {
+        public static ValueConstant<T> AddValueConstant<T>(this ExecutionRuntime<ExecutionContext> runtime, T value)
+            where T : unmanaged
+        {
+            var constant = runtime.AddNode<ValueConstant<T>>();
+
+            constant.Value = value;
+
+            return constant;
+        }
+
+        public static ObjectConstant<T> AddObjectConstant<T>(this ExecutionRuntime<ExecutionContext> runtime, T value)
+        {
+            var constant = runtime.AddNode<ObjectConstant<T>>();
+
+            constant.Value = value;
+
+            return constant;
+        }
+    }
 }

@@ -122,6 +122,7 @@
     <Compile Include="Execution Runtime\Context\SharedExecutionScope.cs" />
     <Compile Include="Execution Runtime\Context\ScopePoint.cs" />
     <Compile Include="Execution Runtime\Core Interfaces\IVariable.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Async\Delay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Box.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Cast\Cast.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Cast\ValueToObject.cs" />

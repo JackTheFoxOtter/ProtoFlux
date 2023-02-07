@@ -27,6 +27,80 @@ namespace Spaghett.Core
         ALL = ALL_Imports | ALL_Calls | ALL_Resumptions | Continuation,
     }
 
+    public abstract class ImpulseValidationError
+    {
+        public abstract string Description { get; }
+    }
+
+    public class InvalidImpulseTargetError : ImpulseValidationError
+    {
+        public readonly INode SourceNode;
+        public readonly int ImpulseIndex;
+        public readonly IOperation TargetOperation;
+
+        public InvalidImpulseTargetError(INode sourceNode, int impulseIndex, IOperation targetOperation)
+        {
+            this.SourceNode = sourceNode;
+            this.ImpulseIndex = impulseIndex;
+            this.TargetOperation = targetOperation;
+        }
+
+        public override string Description => $"InvalidTarget for Impulse {SourceNode.GetImpulseName(ImpulseIndex)} on {SourceNode}. Targetting: {TargetOperation}";
+    }
+
+    public class ImpulseLoopError : ImpulseValidationError
+    {
+        public readonly INode LoopNode;
+
+        public ImpulseLoopError(INode loopNode)
+        {
+            this.LoopNode = loopNode;
+        }
+
+        public override string Description => $"ContinuationLoop detected at node: {LoopNode}";
+    }
+
+    public class ImpulseFlowError : ImpulseValidationError
+    {
+        public IOperation Origin { get; private set; }
+        public bool OriginIsAsync { get; private set; }
+        public bool OriginIsContinuation { get; private set; }
+
+        public readonly INode ReferencingNode;
+        public readonly int ImpulseIndex;
+        public readonly IOperation Target;
+
+        public readonly bool ContextIsAsync;
+        public readonly bool ContextIsContinuation;
+
+        public readonly string Reason;
+
+        public void SetOriginInfo(IOperation origin, bool originIsAsync, bool originIsContinuation)
+        {
+            Origin = origin;
+
+            OriginIsAsync = originIsAsync;
+            OriginIsContinuation = originIsContinuation;
+        }
+
+        public ImpulseFlowError(INode referencingNode, int impulseIndex, IOperation target,
+            bool contextIsAsync, bool contextIsContinuation,
+            string reason)
+        {
+            ReferencingNode = referencingNode;
+            ImpulseIndex = impulseIndex;
+            Target = target;
+
+            ContextIsAsync = contextIsAsync;
+            ContextIsContinuation = contextIsContinuation;
+
+            Reason = reason;
+        }
+
+        public override string Description => $"InvalidImpulseFlow originating from {Origin} (Async: {OriginIsAsync}, Continuation: {OriginIsContinuation}). " +
+            $"Impulse {ReferencingNode.GetImpulseName(ImpulseIndex)} (Async: {ContextIsAsync}, Continuation: {ContextIsContinuation}) on {ReferencingNode} is targetting: {Target}: {Reason}";
+    }
+
     public static class ImpulseValidator
     {
         /// <summary>
@@ -324,7 +398,7 @@ namespace Spaghett.Core
         /// <param name="isAsync">Whether this node is called from async context</param>
         /// <param name="isContinuation">Whther this node is called from a continuation</param>
         /// <returns></returns>
-        public static bool IsImpulseFlowValid(this INode node, bool isAsync, bool isContinuation)
+        public static ImpulseFlowError ValidateImpulseFlow(this INode node, bool isAsync, bool isContinuation)
         {
             for(int i = 0; i < node.ImpulseCount; i++)
             {
@@ -333,15 +407,18 @@ namespace Spaghett.Core
                 if (target == null)
                     continue;
 
+                var type = node.GetImpulseType(i);
+
+                ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, isAsync, isContinuation, reason);
+
                 // We reached a continuation export, but we're in a continuation, This is invalid!
                 if (target is ContinuationExport && !isContinuation)
-                    return false;
+                    return GenerateError("Non-continuations cannot target continuation exposts.");
 
-                // We reached an async operation, but we're not in async context! This is also invalid.
-                if (target is IAsyncOperation && !isAsync)
-                    return false;
-
-                var type = node.GetImpulseType(i);
+                // We reached an async operation, but we're not in async context! This is also invalid, unless it's a resumption
+                // Async resumptions can switch the flow from sync to asynchronous, because they're not executed directly
+                if (target is IAsyncOperation && !isAsync && type != ImpulseType.AsyncResumption)
+                    return GenerateError("Cannot target async operations from synchronous context");
 
                 var nextIsContinuation = isContinuation;
                 var nextIsAsync = isAsync;
@@ -359,13 +436,21 @@ namespace Spaghett.Core
                     if (type == ImpulseType.Call || type == ImpulseType.SyncResumption)
                         nextIsAsync = false;
                 }
+                else
+                {
+                    // Async resumption will change the context to async, even if we arrived here in a synchronous one
+                    if (type == ImpulseType.AsyncResumption)
+                        nextIsAsync = true;
+                }
 
                 // Test recursively
-                if(!IsImpulseFlowValid(target.OwnerNode, nextIsAsync, nextIsContinuation))
-                    return false;
+                var result = ValidateImpulseFlow(target.OwnerNode, nextIsAsync, nextIsContinuation);
+
+                if (result != null)
+                    return result;
             }
 
-            return true;
+            return null;
         }
 
         public static void GetCallingNodesUnreachableFromImports(this NodeRuntime runtime, HashSet<INode> nodes)
@@ -413,13 +498,17 @@ namespace Spaghett.Core
         /// </summary>
         /// <param name="group"></param>
         /// <returns></returns>
-        public static bool AreImpulseConnectionsValid(this NodeGroup group)
+        public static ImpulseValidationError ValidateImpulseConnections(this NodeGroup group)
         {
             foreach (var runtime in group.Runtimes)
-                if (!runtime.AreImpulseConnectionsValid())
-                    return false;
+            {
+                var result = runtime.ValidateImpulseConnections();
 
-            return true;
+                if (result != null)
+                    return result;
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -427,7 +516,7 @@ namespace Spaghett.Core
         /// </summary>
         /// <param name="runtime"></param>
         /// <returns></returns>
-        public static bool AreImpulseConnectionsValid(this NodeRuntime runtime)
+        public static ImpulseValidationError ValidateImpulseConnections(this NodeRuntime runtime)
         {
             // Check if there are any invalid sources
             for (int i = 0; i < runtime.NodeCount; i++)
@@ -438,8 +527,11 @@ namespace Spaghett.Core
                 {
                     var target = node.GetImpulseTarget(j);
 
-                    if (target != null && !node.IsValidTarget(j, target))
-                        return false;
+                    if (target == null)
+                        continue;
+
+                    if (!node.IsValidTarget(j, target))
+                        return new InvalidImpulseTargetError(node, j, target);
                 }
             }
 
@@ -457,11 +549,11 @@ namespace Spaghett.Core
                 foreach(var targetNode in node.EnumerateNodes(context))
                 {
                     if (targetNode == node || context.DetectedAnyLoops)
-                        return false;
+                        return new ImpulseLoopError(node);
                 }
 
                 if (context.DetectedAnyLoops)
-                    return false;
+                    return new ImpulseLoopError(node);
             }
 
             // Determine if all impulse flows are valid
@@ -472,8 +564,15 @@ namespace Spaghett.Core
                 if (target == null)
                     continue;
 
-                if (!target.OwnerNode.IsImpulseFlowValid(runtime.IsImpulseImportAsync(i), true))
-                    return false;
+                var isAsync = runtime.IsImpulseImportAsync(i);
+
+                var result = target.OwnerNode.ValidateImpulseFlow(isAsync, true);
+
+                if(result != null)
+                {
+                    result.SetOriginInfo(target, isAsync, true);
+                    return result;
+                }
             }
 
             // Validate remainder nodes that have calls, but are not reachable from imports
@@ -494,12 +593,19 @@ namespace Spaghett.Core
                     if (target == null)
                         continue;
 
-                    if (!target.OwnerNode.IsImpulseFlowValid(type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption, false))
-                        return false;
+                    var isAsync = type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption;
+
+                    var result = target.OwnerNode.ValidateImpulseFlow(isAsync, false);
+
+                    if (result != null)
+                    {
+                        result.SetOriginInfo(target, isAsync, true);
+                        return result;
+                    }
                 }
             }
 
-            return true;
+            return null;
         }
     }
 }

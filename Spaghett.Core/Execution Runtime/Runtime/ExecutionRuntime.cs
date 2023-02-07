@@ -620,18 +620,25 @@ namespace Spaghett.Runtimes.Execution
 
             ISyncOperation next = operation;
 
-            do
+            try
             {
-                var newNext = syncOperationSequences[next].Execute(context);
+                do
+                {
+                    var newNext = syncOperationSequences[next].Execute(context);
 
-                if (newNext is null)
-                    next = null;
-                else if (newNext is ISyncOperation syncOperation)
-                    next = syncOperation;
-                else
-                    throw new InvalidOperationException($"Invalid next operation type: {newNext}");
+                    if (newNext is null)
+                        next = null;
+                    else if (newNext is ISyncOperation syncOperation)
+                        next = syncOperation;
+                    else
+                        throw new InvalidOperationException($"Invalid next operation type: {newNext}");
 
-            } while (next != null);
+                } while (next != null);
+            }
+            catch(KeyNotFoundException ex)
+            {
+                throw new Exception($"Sequence is not built for next operation: {next}");
+            }
 
             context.UnpinFrame();
         }
@@ -642,16 +649,23 @@ namespace Spaghett.Runtimes.Execution
 
             IOperation next = operation;
 
-            do
+            try
             {
-                if (next is ISyncOperation syncOperation)
-                    next = syncOperationSequences[syncOperation].Execute(context);
-                else if (next is IAsyncOperation asyncOperation)
-                    next = await asyncOperationSequences[asyncOperation].ExecuteAsync(context).ConfigureAwait(false);
-                else
-                    throw new NotImplementedException("Unsupported operation type: " + next);
+                do
+                {
+                    if (next is ISyncOperation syncOperation)
+                        next = syncOperationSequences[syncOperation].Execute(context);
+                    else if (next is IAsyncOperation asyncOperation)
+                        next = await asyncOperationSequences[asyncOperation].ExecuteAsync(context);
+                    else
+                        throw new NotImplementedException("Unsupported operation type: " + next);
 
-            } while (next != null);
+                } while (next != null);
+            }
+            catch(KeyNotFoundException ex)
+            {
+                throw new Exception($"Sequence is not built for next operation: {next}");
+            }
 
             context.UnpinFrame();
         }
@@ -703,7 +717,7 @@ namespace Spaghett.Runtimes.Execution
             {
                 // We are in the actual top frame, we can now resume!
                 // Note that we run the sequence directly, we do not pin the frame!
-                ExecuteSequence((ISyncOperation)resumption.Target, context);
+                ExecuteSequence(resumption.Target, context);
             }
         }
 
@@ -716,17 +730,17 @@ namespace Spaghett.Runtimes.Execution
 
                 // Resume the execution recursively. If the target frame is the top one
                 // the flow will actually resume at this point
-                var next = await context.CurrentNestedNode.ResumeAsyncExecution(resumption, context).ConfigureAwait(false);
+                var next = await context.CurrentNestedNode.ResumeAsyncExecution(resumption, context);
 
                 // If there was an impulse export, we execute it in this frame before we continue further
                 if (next != null)
-                    await ExecuteAsyncSequence(next, context).ConfigureAwait(false);
+                    await ExecuteAsyncSequence(next, context);
             }
             else
             {
                 // We are in the actual top frame, we can now resume!
                 // Note that we run the sequence directly, we do not pin the frame!
-                await ExecuteAsyncSequence((ISyncOperation)resumption.Target, context).ConfigureAwait(false);
+                await ExecuteAsyncSequence(resumption.Target, context);
             }
         }
 
