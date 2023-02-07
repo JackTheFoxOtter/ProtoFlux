@@ -132,8 +132,8 @@ namespace Spaghett.Core.Tests
 
             rootEval.Value.Source = nested.Outputs.GetValueOutput<int>(0);
 
-            Assert.IsTrue(rootRuntime.AreImpulseConnectionsValid(), "RootRuntime has valid impulse flow");
-            Assert.IsTrue(nestedRuntime.AreImpulseConnectionsValid(), "NestedRuntime has valid impulse flow");
+            Assert.IsNull(rootRuntime.ValidateImpulseConnections(), "RootRuntime has valid impulse flow");
+            Assert.IsNull(nestedRuntime.ValidateImpulseConnections(), "NestedRuntime has valid impulse flow");
 
             rootRuntime.Rebuild();
             nestedRuntime.Rebuild();

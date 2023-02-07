@@ -45,11 +45,11 @@ namespace Spaghett.Core.Tests
             relay0.Next.Target = relay1;
             relay1.Next.Target = export;
 
-            Assert.IsTrue(group.AreImpulseConnectionsValid());
+            Assert.IsNull(group.ValidateImpulseConnections());
 
             relay1.Next.Target = relay0;
 
-            Assert.IsFalse(group.AreImpulseConnectionsValid());
+            Assert.IsNotNull(group.ValidateImpulseConnections());
         }
 
         [TestMethod]
@@ -76,13 +76,13 @@ namespace Spaghett.Core.Tests
             Assert.IsTrue(sync1.ReachesAsyncOperation(), "Sync1 reaches async operation");
             Assert.IsFalse(sync0.ReachesAsyncOperation(), "Sync0 doesn't reach async operation");
 
-            Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "All flows are currently valid, sync doesn't flow into async");
+            Assert.IsNull(runtime.ValidateImpulseConnections(), "All flows are currently valid, sync doesn't flow into async");
 
             Assert.IsFalse(sync0.CanImpulse(0, sync1), "Sync0 cannot impulse sync1, because it sync1 reaches async operation");
 
             sync0.Next.Target = sync1;
 
-            Assert.IsFalse(runtime.AreImpulseConnectionsValid(), "Flows are now invalid, sync0 reaches into async operation, but it's triggered from sync import");
+            Assert.IsNotNull(runtime.ValidateImpulseConnections(), "Flows are now invalid, sync0 reaches into async operation, but it's triggered from sync import");
         }
 
         [TestMethod]
@@ -103,21 +103,21 @@ namespace Spaghett.Core.Tests
             Assert.IsFalse(@for.CanImpulse(nameof(@for.LoopIteration), syncNode), "LoopIteration can't impulse - it's a sync call that will reach async");
             Assert.IsTrue(@for.CanImpulse(nameof(@for.LoopEnd), syncNode), "LoopEnd can impulse - it's a continuation");
 
-            Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "Nodes aren't plugged yet, connections should be valid");
+            Assert.IsNull(runtime.ValidateImpulseConnections(), "Nodes aren't plugged yet, connections should be valid");
 
             @for.LoopIteration.Target = syncNode;
 
-            Assert.IsFalse(runtime.AreImpulseConnectionsValid(), "Iteration reaches async, should not be valid");
+            Assert.IsNotNull(runtime.ValidateImpulseConnections(), "Iteration reaches async, should not be valid");
 
             @for.LoopIteration.Target = null;
             @for.LoopEnd.Target = syncNode;
 
-            Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "LoopEnd is continuation, can reach async");
+            Assert.IsNull(runtime.ValidateImpulseConnections(), "LoopEnd is continuation, can reach async");
 
             @for.LoopIteration.Target = syncNode;
             syncNode.Next.Target = null;
 
-            Assert.IsTrue(runtime.AreImpulseConnectionsValid(), "Sync node no longer reaches async, iteration can target it now");
+            Assert.IsNull(runtime.ValidateImpulseConnections(), "Sync node no longer reaches async, iteration can target it now");
         }
     }
 }

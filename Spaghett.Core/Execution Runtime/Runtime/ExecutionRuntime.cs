@@ -620,18 +620,25 @@ namespace Spaghett.Runtimes.Execution
 
             ISyncOperation next = operation;
 
-            do
+            try
             {
-                var newNext = syncOperationSequences[next].Execute(context);
+                do
+                {
+                    var newNext = syncOperationSequences[next].Execute(context);
 
-                if (newNext is null)
-                    next = null;
-                else if (newNext is ISyncOperation syncOperation)
-                    next = syncOperation;
-                else
-                    throw new InvalidOperationException($"Invalid next operation type: {newNext}");
+                    if (newNext is null)
+                        next = null;
+                    else if (newNext is ISyncOperation syncOperation)
+                        next = syncOperation;
+                    else
+                        throw new InvalidOperationException($"Invalid next operation type: {newNext}");
 
-            } while (next != null);
+                } while (next != null);
+            }
+            catch(KeyNotFoundException ex)
+            {
+                throw new Exception($"Sequence is not built for next operation: {next}");
+            }
 
             context.UnpinFrame();
         }
@@ -642,16 +649,23 @@ namespace Spaghett.Runtimes.Execution
 
             IOperation next = operation;
 
-            do
+            try
             {
-                if (next is ISyncOperation syncOperation)
-                    next = syncOperationSequences[syncOperation].Execute(context);
-                else if (next is IAsyncOperation asyncOperation)
-                    next = await asyncOperationSequences[asyncOperation].ExecuteAsync(context).ConfigureAwait(false);
-                else
-                    throw new NotImplementedException("Unsupported operation type: " + next);
+                do
+                {
+                    if (next is ISyncOperation syncOperation)
+                        next = syncOperationSequences[syncOperation].Execute(context);
+                    else if (next is IAsyncOperation asyncOperation)
+                        next = await asyncOperationSequences[asyncOperation].ExecuteAsync(context).ConfigureAwait(false);
+                    else
+                        throw new NotImplementedException("Unsupported operation type: " + next);
 
-            } while (next != null);
+                } while (next != null);
+            }
+            catch(KeyNotFoundException ex)
+            {
+                throw new Exception($"Sequence is not built for next operation: {next}");
+            }
 
             context.UnpinFrame();
         }
