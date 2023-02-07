@@ -25,14 +25,14 @@ namespace Spaghett.Runtimes.Execution.Nodes
             var _count = Count.Evaluate(context);
             var _reverse = Reverse.Evaluate(context);
 
-            await LoopStart.ExecuteAsync(context).ConfigureAwait(false);
+            await LoopStart.ExecuteAsync(context);
 
             if (_reverse)
             {
                 for (int i = _count - 1; i >= 0; i--)
                 {
                     Iteration.Write(i, context);
-                    await LoopIteration.ExecuteAsync(context).ConfigureAwait(false);
+                    await LoopIteration.ExecuteAsync(context);
                 }
             }
             else
@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
                 for (int i = 0; i < _count; i++)
                 {
                     Iteration.Write(i, context);
-                    await LoopIteration.ExecuteAsync(context).ConfigureAwait(false);
+                    await LoopIteration.ExecuteAsync(context);
                 }
             }
 

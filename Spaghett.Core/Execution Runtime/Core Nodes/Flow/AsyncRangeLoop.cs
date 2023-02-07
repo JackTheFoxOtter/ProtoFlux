@@ -29,7 +29,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
             var _end = End.Evaluate(context);
             var _stepSize = StepSize.Evaluate(context);
 
-            await LoopStart.ExecuteAsync(context).ConfigureAwait(false);
+            await LoopStart.ExecuteAsync(context);
 
             if (_stepSize > 0)
             {
@@ -41,7 +41,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
                     while (current >= _end)
                     {
                         Current.Write(current, context);
-                        await LoopIteration.ExecuteAsync(context).ConfigureAwait(false);
+                        await LoopIteration.ExecuteAsync(context);
 
                         current -= _stepSize;
                     }
@@ -51,7 +51,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
                     while (current <= _end)
                     {
                         Current.Write(current, context);
-                        await LoopIteration.ExecuteAsync(context).ConfigureAwait(false);
+                        await LoopIteration.ExecuteAsync(context);
 
                         current += _stepSize;
                     }

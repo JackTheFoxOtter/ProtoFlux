@@ -350,7 +350,7 @@ namespace Spaghett.Runtimes.Execution
             // We do however push impulse export handler, which is not captured as part of the context capture
             context.PushImpulseExportHandler(OnImpulseExport);
 
-            await Target.ResumeAsyncExecution(resumption, typedContext).ConfigureAwait(false);
+            await Target.ResumeAsyncExecution(resumption, typedContext);
 
             // We finish up the operations. If there is an impulse export continuation, this passes it up
             return FinishOperations(typedContext);

@@ -656,7 +656,7 @@ namespace Spaghett.Runtimes.Execution
                     if (next is ISyncOperation syncOperation)
                         next = syncOperationSequences[syncOperation].Execute(context);
                     else if (next is IAsyncOperation asyncOperation)
-                        next = await asyncOperationSequences[asyncOperation].ExecuteAsync(context).ConfigureAwait(false);
+                        next = await asyncOperationSequences[asyncOperation].ExecuteAsync(context);
                     else
                         throw new NotImplementedException("Unsupported operation type: " + next);
 
@@ -730,17 +730,17 @@ namespace Spaghett.Runtimes.Execution
 
                 // Resume the execution recursively. If the target frame is the top one
                 // the flow will actually resume at this point
-                var next = await context.CurrentNestedNode.ResumeAsyncExecution(resumption, context).ConfigureAwait(false);
+                var next = await context.CurrentNestedNode.ResumeAsyncExecution(resumption, context);
 
                 // If there was an impulse export, we execute it in this frame before we continue further
                 if (next != null)
-                    await ExecuteAsyncSequence(next, context).ConfigureAwait(false);
+                    await ExecuteAsyncSequence(next, context);
             }
             else
             {
                 // We are in the actual top frame, we can now resume!
                 // Note that we run the sequence directly, we do not pin the frame!
-                await ExecuteAsyncSequence(resumption.Target, context).ConfigureAwait(false);
+                await ExecuteAsyncSequence(resumption.Target, context);
             }
         }
 

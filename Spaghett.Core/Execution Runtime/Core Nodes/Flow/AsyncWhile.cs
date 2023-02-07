@@ -17,10 +17,10 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         protected override async Task<IOperation> RunAsync(ExecutionContext context)
         {
-            await LoopStart.ExecuteAsync(context).ConfigureAwait(false);
+            await LoopStart.ExecuteAsync(context);
 
             while (Condition.Evaluate(context))
-                await LoopIteration.ExecuteAsync(context).ConfigureAwait(false);
+                await LoopIteration.ExecuteAsync(context);
 
             return LoopEnd.Target;
         }
