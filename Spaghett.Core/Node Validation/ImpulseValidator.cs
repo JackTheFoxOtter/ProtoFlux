@@ -382,15 +382,16 @@ namespace Spaghett.Core
                 if (target == null)
                     continue;
 
+                var type = node.GetImpulseType(i);
+
                 // We reached a continuation export, but we're in a continuation, This is invalid!
                 if (target is ContinuationExport && !isContinuation)
                     return false;
 
-                // We reached an async operation, but we're not in async context! This is also invalid.
-                if (target is IAsyncOperation && !isAsync)
+                // We reached an async operation, but we're not in async context! This is also invalid, unless it's a resumption
+                // Async resumptions can switch the flow from sync to asynchronous, because they're not executed directly
+                if (target is IAsyncOperation && !isAsync && type != ImpulseType.AsyncResumption)
                     return false;
-
-                var type = node.GetImpulseType(i);
 
                 var nextIsContinuation = isContinuation;
                 var nextIsAsync = isAsync;
@@ -407,6 +408,12 @@ namespace Spaghett.Core
                     // If the impulse is a sync call, we need to clear the async status
                     if (type == ImpulseType.Call || type == ImpulseType.SyncResumption)
                         nextIsAsync = false;
+                }
+                else
+                {
+                    // Async resumption will change the context to async, even if we arrived here in a synchronous one
+                    if (type == ImpulseType.AsyncResumption)
+                        nextIsAsync = true;
                 }
 
                 // Test recursively

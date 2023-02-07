@@ -63,6 +63,51 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public async Task AsyncResumption()
+        {
+            const int TEST_VALUE = 123;
+
+            int evaluatedValue = 0;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var syncRelay = runtime.AddNode<ImpulseRelay>();
+            var resumption = runtime.AddNode<TestAsyncResumptionNode>();
+            var delay = runtime.AddNode<DelayTimeSpan>();
+            var timespan = runtime.AddValueConstant(TimeSpan.FromMilliseconds(100));
+            var eval = runtime.AddNode<TestEvaluateOnAsyncImpulseNode<int>>();
+            var valueImport = runtime.AddValueImport<int>();
+            runtime.AddImpulseImport(syncRelay);
+
+            delay.Duration.Source = timespan;
+
+            syncRelay.Next.Target = resumption;
+            resumption.Next.Target = delay;
+            delay.Next.Target = eval;
+
+            eval.Value.Source = valueImport;
+
+            eval.OnTriggered += async (v) => { await Task.Delay(50); evaluatedValue = v; };
+
+            var mainContext = new ExecutionContext();
+            var capturedContext = new ExecutionContext();
+
+            Assert.IsNull(runtime.ValidateImpulseConnections(), "Impulse flow is valid, sync flow can result in AsyncResumption");
+
+            runtime.Rebuild();
+
+            runtime.BeginStackFrame(mainContext);
+            runtime.SetValueImport(0, TEST_VALUE, mainContext);
+            runtime.ExecuteImpulseImport(0, mainContext);
+            runtime.EndStackFrame(mainContext);
+
+            await runtime.ExecuteAsyncResumption(resumption.Next, capturedContext);
+
+            Assert.AreEqual(TEST_VALUE, eval, "The async flow has finished and evaluated value properly");
+        }
+
+        [TestMethod]
         public void CaptureContextInNestedNode()
         {
             var capturedNestedValue = 0;
