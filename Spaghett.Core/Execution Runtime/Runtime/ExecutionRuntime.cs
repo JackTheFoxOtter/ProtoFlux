@@ -717,7 +717,7 @@ namespace Spaghett.Runtimes.Execution
             {
                 // We are in the actual top frame, we can now resume!
                 // Note that we run the sequence directly, we do not pin the frame!
-                ExecuteSequence((ISyncOperation)resumption.Target, context);
+                ExecuteSequence(resumption.Target, context);
             }
         }
 
@@ -740,7 +740,7 @@ namespace Spaghett.Runtimes.Execution
             {
                 // We are in the actual top frame, we can now resume!
                 // Note that we run the sequence directly, we do not pin the frame!
-                await ExecuteAsyncSequence((ISyncOperation)resumption.Target, context).ConfigureAwait(false);
+                await ExecuteAsyncSequence(resumption.Target, context).ConfigureAwait(false);
             }
         }
 
