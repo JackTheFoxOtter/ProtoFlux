@@ -93,6 +93,8 @@ namespace Spaghett.Core.Tests
             var mainContext = new ExecutionContext();
             var capturedContext = new ExecutionContext();
 
+            resumption.TargetContext = capturedContext;
+
             Assert.IsNull(runtime.ValidateImpulseConnections(), "Impulse flow is valid, sync flow can result in AsyncResumption");
 
             runtime.Rebuild();
