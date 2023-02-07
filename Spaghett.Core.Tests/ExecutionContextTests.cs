@@ -106,7 +106,7 @@ namespace Spaghett.Core.Tests
 
             await runtime.ExecuteAsyncResumption(resumption.Next, capturedContext);
 
-            Assert.AreEqual(TEST_VALUE, eval, "The async flow has finished and evaluated value properly");
+            Assert.AreEqual(TEST_VALUE, evaluatedValue, "The async flow has finished and evaluated value properly");
         }
 
         [TestMethod]
