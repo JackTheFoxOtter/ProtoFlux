@@ -11,6 +11,7 @@ namespace Spaghett.Runtimes.Execution
     {
         new IExecutionRuntime TargetRuntime { get; }
         IOperation ResumeExecution(SyncResumption resumption, ExecutionContext context);
+        Task<IOperation> ResumeAsyncExecution(AsyncResumption resumption, ExecutionContext context);
     }
 
     [NodeOverload("Core.Nest")]
@@ -334,6 +335,22 @@ namespace Spaghett.Runtimes.Execution
             context.PushImpulseExportHandler(OnImpulseExport);
 
             Target.ResumeExecution(resumption, typedContext);
+
+            // We finish up the operations. If there is an impulse export continuation, this passes it up
+            return FinishOperations(typedContext);
+        }
+
+        public async Task<IOperation> ResumeAsyncExecution(AsyncResumption resumption, ExecutionContext context)
+        {
+            var typedContext = (C)context;
+
+            // Note that we do not actually enter the target frame - it's already been entered on the stack
+            // We are just matching the existing stack frame and making sure we can resume the execution flow appropriatelly
+
+            // We do however push impulse export handler, which is not captured as part of the context capture
+            context.PushImpulseExportHandler(OnImpulseExport);
+
+            await Target.ResumeAsyncExecution(resumption, typedContext).ConfigureAwait(false);
 
             // We finish up the operations. If there is an impulse export continuation, this passes it up
             return FinishOperations(typedContext);

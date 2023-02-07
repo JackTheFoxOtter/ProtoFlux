@@ -670,6 +670,20 @@ namespace Spaghett.Runtimes.Execution
             EndStackFrame(context);
         }
 
+        public async Task ExecuteAsyncResumption(AsyncResumption resumption, C context)
+        {
+            // Since this method is called from the top, we step into the first frame and recursively step deeper and deeper until we're at the last frame
+            context.StepIntoFrame(0);
+
+            if (context.CurrentRuntime != this)
+                throw new InvalidOperationException("Runtime mistmach! The first frame of the context doesn't match the runtime the resumption is called on.");
+
+            await ResumeAsyncExecution(resumption, context);
+
+            // We're done with the resumption, we can now exit the final stack frame
+            EndStackFrame(context);
+        }
+
         internal void ResumeExecution(SyncResumption resumption, C context)
         {
             if (!context.CurrentFrameIsTop)
@@ -690,6 +704,29 @@ namespace Spaghett.Runtimes.Execution
                 // We are in the actual top frame, we can now resume!
                 // Note that we run the sequence directly, we do not pin the frame!
                 ExecuteSequence((ISyncOperation)resumption.Target, context);
+            }
+        }
+
+        internal async Task ResumeAsyncExecution(AsyncResumption resumption, C context)
+        {
+            if (!context.CurrentFrameIsTop)
+            {
+                // We haven't reached the top frame yet, must step deeper in
+                context.StepIntoFrame((ushort)(context.CurrentFrameIndex + 1));
+
+                // Resume the execution recursively. If the target frame is the top one
+                // the flow will actually resume at this point
+                var next = await context.CurrentNestedNode.ResumeAsyncExecution(resumption, context).ConfigureAwait(false);
+
+                // If there was an impulse export, we execute it in this frame before we continue further
+                if (next != null)
+                    await ExecuteAsyncSequence(next, context).ConfigureAwait(false);
+            }
+            else
+            {
+                // We are in the actual top frame, we can now resume!
+                // Note that we run the sequence directly, we do not pin the frame!
+                await ExecuteAsyncSequence((ISyncOperation)resumption.Target, context).ConfigureAwait(false);
             }
         }
 
