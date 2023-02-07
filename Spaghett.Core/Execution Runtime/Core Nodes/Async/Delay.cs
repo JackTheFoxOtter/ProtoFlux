@@ -12,11 +12,11 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public ValueInput<TimeSpan> Duration;
 
-        protected override async Task Do(ExecutionContext context)
+        protected override Task Do(ExecutionContext context)
         {
             var duration = Duration.Evaluate(context);
 
-            await Task.Delay(duration).ConfigureAwait(false);
+            return Task.Delay(duration);
         }
     }
 }
