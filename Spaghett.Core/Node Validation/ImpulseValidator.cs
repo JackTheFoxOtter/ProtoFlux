@@ -62,18 +62,43 @@ namespace Spaghett.Core
 
     public class ImpulseFlowError : ImpulseValidationError
     {
-        public readonly IOperation Origin;
-        public readonly bool IsAsync;
-        public readonly bool IsContinuation;
+        public IOperation Origin { get; private set; }
+        public bool OriginIsAsync { get; private set; }
+        public bool OriginIsContinuation { get; private set; }
 
-        public ImpulseFlowError(IOperation origin, bool isAsync, bool isContinuation)
+        public readonly INode ReferencingNode;
+        public readonly int ImpulseIndex;
+        public readonly IOperation Target;
+
+        public readonly bool ContextIsAsync;
+        public readonly bool ContextIsContinuation;
+
+        public readonly string Reason;
+
+        public void SetOriginInfo(IOperation origin, bool originIsAsync, bool originIsContinuation)
         {
-            this.Origin = origin;
-            IsAsync = isAsync;
-            IsContinuation = isContinuation;
+            Origin = origin;
+
+            OriginIsAsync = originIsAsync;
+            OriginIsContinuation = originIsContinuation;
         }
 
-        public override string Description => $"InvalidImpulseFlow originating from {Origin} (Async: {IsAsync}, Continuation: {IsContinuation})";
+        public ImpulseFlowError(INode referencingNode, int impulseIndex, IOperation target,
+            bool contextIsAsync, bool contextIsContinuation,
+            string reason)
+        {
+            ReferencingNode = referencingNode;
+            ImpulseIndex = impulseIndex;
+            Target = target;
+
+            ContextIsAsync = contextIsAsync;
+            ContextIsContinuation = contextIsContinuation;
+
+            Reason = reason;
+        }
+
+        public override string Description => $"InvalidImpulseFlow originating from {Origin} (Async: {OriginIsAsync}, Continuation: {OriginIsContinuation}). " +
+            $"Impulse {ReferencingNode.GetImpulseName(ImpulseIndex)} (Async: {ContextIsAsync}, Continuation: {ContextIsContinuation}) on {ReferencingNode} is targetting: {Target}: {Reason}";
     }
 
     public static class ImpulseValidator
@@ -373,7 +398,7 @@ namespace Spaghett.Core
         /// <param name="isAsync">Whether this node is called from async context</param>
         /// <param name="isContinuation">Whther this node is called from a continuation</param>
         /// <returns></returns>
-        public static bool IsImpulseFlowValid(this INode node, bool isAsync, bool isContinuation)
+        public static ImpulseFlowError ValidateImpulseFlow(this INode node, bool isAsync, bool isContinuation)
         {
             for(int i = 0; i < node.ImpulseCount; i++)
             {
@@ -384,14 +409,16 @@ namespace Spaghett.Core
 
                 var type = node.GetImpulseType(i);
 
+                ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, isAsync, isContinuation, reason);
+
                 // We reached a continuation export, but we're in a continuation, This is invalid!
                 if (target is ContinuationExport && !isContinuation)
-                    return false;
+                    return GenerateError("Non-continuations cannot target continuation exposts.");
 
                 // We reached an async operation, but we're not in async context! This is also invalid, unless it's a resumption
                 // Async resumptions can switch the flow from sync to asynchronous, because they're not executed directly
                 if (target is IAsyncOperation && !isAsync && type != ImpulseType.AsyncResumption)
-                    return false;
+                    return GenerateError("Cannot target async operations from synchronous context");
 
                 var nextIsContinuation = isContinuation;
                 var nextIsAsync = isAsync;
@@ -417,11 +444,13 @@ namespace Spaghett.Core
                 }
 
                 // Test recursively
-                if(!IsImpulseFlowValid(target.OwnerNode, nextIsAsync, nextIsContinuation))
-                    return false;
+                var result = ValidateImpulseFlow(target.OwnerNode, nextIsAsync, nextIsContinuation);
+
+                if (result != null)
+                    return result;
             }
 
-            return true;
+            return null;
         }
 
         public static void GetCallingNodesUnreachableFromImports(this NodeRuntime runtime, HashSet<INode> nodes)
@@ -498,7 +527,10 @@ namespace Spaghett.Core
                 {
                     var target = node.GetImpulseTarget(j);
 
-                    if (target != null && !node.IsValidTarget(j, target))
+                    if (target == null)
+                        continue;
+
+                    if (!node.IsValidTarget(j, target))
                         return new InvalidImpulseTargetError(node, j, target);
                 }
             }
@@ -534,8 +566,13 @@ namespace Spaghett.Core
 
                 var isAsync = runtime.IsImpulseImportAsync(i);
 
-                if (!target.OwnerNode.IsImpulseFlowValid(isAsync, true))
-                    return new ImpulseFlowError(target, isAsync, false);
+                var result = target.OwnerNode.ValidateImpulseFlow(isAsync, true);
+
+                if(result != null)
+                {
+                    result.SetOriginInfo(target, isAsync, true);
+                    return result;
+                }
             }
 
             // Validate remainder nodes that have calls, but are not reachable from imports
@@ -558,8 +595,13 @@ namespace Spaghett.Core
 
                     var isAsync = type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption;
 
-                    if (!target.OwnerNode.IsImpulseFlowValid(isAsync, false))
-                        return new ImpulseFlowError(target, isAsync, false);
+                    var result = target.OwnerNode.ValidateImpulseFlow(isAsync, false);
+
+                    if (result != null)
+                    {
+                        result.SetOriginInfo(target, isAsync, true);
+                        return result;
+                    }
                 }
             }
 
