@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public readonly struct NodeContextPath : IEquatable<NodeContextPath>
+    public readonly struct NodeContextPath : IEquatable<NodeContextPath>, IComparable<NodeContextPath>
     {
         public int PathLength => path?.Length ?? 0;
 
@@ -14,6 +14,14 @@ namespace Spaghett.Core
         /// The path of individual nodes (typically nested nodes) towards particular context
         /// </summary>
         readonly INode[] path;
+
+        public INode GetNode(int index)
+        {
+            if (path == null || index < 0 || index >= path.Length)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            return path[index];
+        }
 
         public NodeContextPath(INode[] path)
         {
@@ -69,6 +77,28 @@ namespace Spaghett.Core
                 return string.Empty;
             else
                 return string.Join(" -> ", path.Select(n => n.ToString()));
+        }
+
+        public int CompareTo(NodeContextPath other)
+        {
+            var pathOrder = this.PathLength.CompareTo(other.PathLength);
+
+            if (pathOrder != 0)
+                return pathOrder;
+
+            // path lengths are the same, compare each individual element
+            for(int i = 0; i < PathLength; i++)
+            {
+                var a = GetNode(i);
+                var b = other.GetNode(i);
+
+                var indexOrder = a.Index.CompareTo(b.Index);
+
+                if (indexOrder != 0)
+                    return indexOrder;
+            }
+
+            return 0;
         }
     }
 }
