@@ -59,6 +59,22 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        public IExecutionRuntime GetFrameRuntime(int frameIndex)
+        {
+            if (frameIndex > _allocatedFrames)
+                throw new ArgumentOutOfRangeException(nameof(frameIndex));
+
+            return _frames[frameIndex].runtime;
+        }
+
+        public IExecutionNestedNode GetFrameNestedNode(int frameIndex)
+        {
+            if (frameIndex > _allocatedFrames)
+                throw new ArgumentOutOfRangeException(nameof(frameIndex));
+
+            return _frames[frameIndex].nestedNode;
+        }
+
         Stack<ExecutionImpulseExportHandler> _impulseExportHandlers = new Stack<ExecutionImpulseExportHandler>();
         Stack<ExecutionAsyncImpulseExportHandler> _asyncImpulseExportHandlers = new Stack<ExecutionAsyncImpulseExportHandler>();
 
