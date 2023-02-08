@@ -11,52 +11,76 @@ namespace Spaghett.Runtimes.Execution.Nodes
     [NodeOverload("Core.Delay")]
     public class DelayTimeSpan : AsyncActionFlowNode<ExecutionContext>
     {
+        public AsyncCall OnTriggered;
+
         public ValueInput<TimeSpan> Duration;
 
-        protected override Task Do(ExecutionContext context)
+        protected override async Task Do(ExecutionContext context)
         {
             var duration = Duration.Evaluate(context);
 
-            return Task.Delay(duration);
+            var delayTask = Task.Delay(duration);
+
+            await OnTriggered.ExecuteAsync(context);
+
+            await delayTask;
         }
     }
 
     [NodeOverload("Core.DelaySeconds")]
     public class DelaySecondsDouble : AsyncActionFlowNode<ExecutionContext>
     {
+        public AsyncCall OnTriggered;
+
         public ValueInput<double> Duration;
 
-        protected override Task Do(ExecutionContext context)
+        protected override async Task Do(ExecutionContext context)
         {
             var duration = Duration.Evaluate(context);
 
-            return Task.Delay(TimeSpan.FromSeconds(duration));
+            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
+
+            await OnTriggered.ExecuteAsync(context);
+
+            await delayTask;
         }
     }
 
     [NodeOverload("Core.DelaySeconds")]
     public class DelaySecondsFloat : AsyncActionFlowNode<ExecutionContext>
     {
+        public AsyncCall OnTriggered;
+
         public ValueInput<float> Duration;
 
-        protected override Task Do(ExecutionContext context)
+        protected override async Task Do(ExecutionContext context)
         {
             var duration = Duration.Evaluate(context);
 
-            return Task.Delay(TimeSpan.FromSeconds(duration));
+            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
+
+            await OnTriggered.ExecuteAsync(context);
+
+            await delayTask;
         }
     }
 
     [NodeOverload("Core.DelaySeconds")]
     public class DelaySecondsInt : AsyncActionFlowNode<ExecutionContext>
     {
+        public AsyncCall OnTriggered;
+
         public ValueInput<int> Duration;
 
-        protected override Task Do(ExecutionContext context)
+        protected override async Task Do(ExecutionContext context)
         {
             var duration = Duration.Evaluate(context);
 
-            return Task.Delay(TimeSpan.FromSeconds(duration));
+            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
+
+            await OnTriggered.ExecuteAsync(context);
+
+            await delayTask;
         }
     }
 }
