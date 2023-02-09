@@ -61,5 +61,14 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(0, metadata.DynamicImpulseCount, "Dynamic Impulse Count");
             Assert.AreEqual(1, metadata.DynamicOperationCount, "Dynamic Operation Count");
         }
+
+        [TestMethod]
+        public void ImpulseOrder()
+        {
+            var node = new DelayTimeSpan();
+
+            Assert.AreEqual(nameof(node.Next), node.GetImpulseName(0), "Inherited impulse must go first");
+            Assert.AreEqual(nameof(node.OnTriggered), node.GetImpulseName(1), "Impulse defined on derived class must go second");
+        }
     }
 }
