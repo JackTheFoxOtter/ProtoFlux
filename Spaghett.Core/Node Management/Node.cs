@@ -15,6 +15,8 @@ namespace Spaghett.Core
 
         NodeMetadata Metadata { get; }
 
+        int Index { get; set; }
+
         string Overload { get; }
         bool IsPassthrough { get; }
         bool ListensToChanges { get; }
@@ -91,6 +93,8 @@ namespace Spaghett.Core
 
             Runtime = runtime;
         }
+
+        public int Index { get; set; }
 
         public virtual NodeMetadata Metadata => NodeMetadataHelper.GetMetadata(GetType());
 

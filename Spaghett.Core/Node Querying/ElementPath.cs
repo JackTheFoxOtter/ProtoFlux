@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public readonly struct ElementPath<E> : IEquatable<ElementPath<E>>
+    public readonly struct ElementPath<E> : IEquatable<ElementPath<E>>, IComparable<ElementPath<E>>
         where E : class
     {
         public readonly NodeContextPath path;
@@ -53,6 +53,21 @@ namespace Spaghett.Core
                 return element.ToString();
             else
                 return path.ToString() + " -> " + element.ToString();
+        }
+
+        public int CompareTo(ElementPath<E> other)
+        {
+            var pathOrder = path.CompareTo(other.path);
+
+            if (pathOrder != 0)
+                return pathOrder;
+
+            // if both are nodes, we can compare them based on their index
+            if(element is INode nodeA && other.element is INode nodeB)
+                return nodeA.Index.CompareTo(nodeB.Index);
+
+            // We don't have a way to compare the individual elements, just consider them equal
+            return 0;
         }
     }
 }

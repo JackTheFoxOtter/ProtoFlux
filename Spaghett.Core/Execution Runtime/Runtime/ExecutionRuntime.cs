@@ -345,8 +345,12 @@ namespace Spaghett.Runtimes.Execution
             }
 
             // Go through all nodes and generate sequences for all conditional inputs
+            int nodeIndex = 0;
+
             foreach(var node in Nodes)
             {
+                node.Index = nodeIndex++;
+
                 for (int i = 0; i < node.InputCount; i++)
                 {
                     if (!node.IsInputConditional(i))

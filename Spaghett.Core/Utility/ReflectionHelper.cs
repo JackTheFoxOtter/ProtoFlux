@@ -9,7 +9,10 @@ namespace Spaghett.Core
 {
     public static class ReflectionHelper
     {
-        public static IEnumerable<FieldInfo> EnumerateAllInstanceFields(this Type type, Predicate<Type> filter = null)
+        public static IEnumerable<FieldInfo> EnumerateAllInstanceFields(this Type type, Predicate<Type> filter = null) =>
+            type.EnumerateAllInstanceFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public, filter);
+
+        public static IEnumerable<FieldInfo> EnumerateAllInstanceFields(this Type type, BindingFlags bindingFlags, Predicate<Type> filter = null)
         {
             if (type == typeof(object))
                 yield break;
@@ -18,11 +21,10 @@ namespace Spaghett.Core
                 yield break;
 
             // Do parents first, so the fields are in order going from base -> derived
-            foreach (var f in type.BaseType.EnumerateAllInstanceFields(filter))
+            foreach (var f in type.BaseType.EnumerateAllInstanceFields(bindingFlags, filter))
                 yield return f;
 
-            foreach (var f in type.GetFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public
-                | BindingFlags.DeclaredOnly))
+            foreach (var f in type.GetFields(bindingFlags | BindingFlags.DeclaredOnly))
                 yield return f;
         }
     }

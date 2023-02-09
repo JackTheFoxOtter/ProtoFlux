@@ -68,6 +68,8 @@ namespace Spaghett.Runtimes.Execution
 
         public bool HasSyncAsyncTransition => throw new NotImplementedException();
 
+        public int Index { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public abstract void Evaluate(C context);
 
         public IOperation GetOperation(int index)

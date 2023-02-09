@@ -24,9 +24,7 @@ namespace Spaghett.Core
             if (overload != null)
                 metadata.Overload = overload.OverloadName;
 
-            var fields = type.GetFields();
-
-            foreach (var field in fields)
+            foreach (var field in type.EnumerateAllInstanceFields(BindingFlags.Public | BindingFlags.Instance))
             {
                 var attributes = field.GetCustomAttributes(true);
                 object defaultValue = null;
