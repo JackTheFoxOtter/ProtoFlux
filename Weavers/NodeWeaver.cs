@@ -15,6 +15,7 @@ namespace Weavers
         Output,
         Impulse,
         Operation,
+        Global,
         InputList,
         OutputList,
         ImpulseList,
@@ -107,6 +108,7 @@ namespace Weavers
 
             int operationIndex = 0;
             int operationListIndex = 0;
+            int globalRefIndex = 0;
 
             foreach (var element in elementTypes)
             {
@@ -127,6 +129,8 @@ namespace Weavers
                             processor.Emit(OpCodes.Ldc_I4, operationIndex++);
                         else if (element.type == ElementType.OperationList)
                             processor.Emit(OpCodes.Ldc_I4, operationListIndex++);
+                        else if (element.type == ElementType.Global)
+                            processor.Emit(OpCodes.Ldc_I4, globalRefIndex++);
                     }
 
                     processor.Emit(OpCodes.Newobj, fieldCtor);
@@ -372,6 +376,7 @@ namespace Weavers
                 case ElementType.ImpulseList:
                 case ElementType.OperationList:
                 case ElementType.Operation:
+                case ElementType.Global:
                     // must be readonly
                     if (!field.IsInitOnly)
                         throw new Exception($"Field {field.Name} on {field.DeclaringType.Name} must be marked as readonly");
@@ -495,6 +500,9 @@ namespace Weavers
 
             if (typename.Contains("Operation"))
                 return ElementType.Operation;
+
+            if (typename.Contains("Global"))
+                return ElementType.Global;
 
             return ElementType.NONE;
         }

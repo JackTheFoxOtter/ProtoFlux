@@ -44,6 +44,9 @@ namespace Spaghett.Core
         OutputList dataImports;
         List<ImpulseImport> impulseImports = new List<ImpulseImport>();
         List<ImpulseExport> impulseExports = new List<ImpulseExport>();
+        List<Global> globals = new List<Global>();
+
+        #region DATA IMPORTS
 
         public int DataImportsCount => dataImports.Count;
         public ValueOutput<T> AddValueImport<T>() where T : unmanaged => dataImports.AddValueOutput<T>();
@@ -54,6 +57,10 @@ namespace Spaghett.Core
         public Type GetImportType(int index) => dataImports.GetOutputType(index);
         public DataClass GetImportDataClass(int index) => dataImports.GetOutputClass(index);
 
+        #endregion
+
+        #region DATA EXPORTS
+
         public int DataExportsCount => dataExports.Count;
         public IEnumerable<IOutput> DataExports => dataExports;
         public IOutput GetValueExport(int index) => dataExports[index];
@@ -62,6 +69,10 @@ namespace Spaghett.Core
         public void AddExport(IOutput output) => dataExports.Add(output);
         public void RemoveExport(IOutput output) => dataExports.Remove(output);
         public void ClearValueExports() => dataExports.Clear();
+
+        #endregion
+
+        #region IMPULSE IMPORTS
 
         public int ImpulseImportsCount => impulseImports.Count;
         public void AddImpulseImport(IOperation operation, bool isAsync = false)
@@ -78,6 +89,10 @@ namespace Spaghett.Core
         public void SetImpulseImport(int index, IOperation operation, bool isAsync) => impulseImports[index] = new ImpulseImport(operation, isAsync);
         public void ClearImpulseImports() => impulseImports.Clear();
         public IOperation GetImpulseImport(int index) => impulseImports[index].target;
+
+        #endregion
+
+        #region IMPULSE EXPORTS
 
         public int ImpulseExportCount => impulseExports.Count;
 
@@ -103,6 +118,25 @@ namespace Spaghett.Core
         }
 
         public void ClearImpulseExports() => impulseExports.Clear();
+
+        #endregion
+
+        #region GLOBALS
+
+        public int GlobalsCount => globals.Count;
+
+        public Global<T> AddGlobal<T>(string name)
+        {
+            var global = new Global<T>(this, globals.Count, name);
+
+            globals.Add(global);
+
+            return global;
+        }
+
+        public void ClearGlobals() => globals.Clear();
+
+        #endregion
 
         public void RemapImportsAndExports(Dictionary<INode, INode> remappedNodes)
         {

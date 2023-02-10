@@ -109,6 +109,7 @@
     <Compile Include="Elements\Fixed\AsyncOperation.cs" />
     <Compile Include="Elements\Fixed\AsyncResumption.cs" />
     <Compile Include="Elements\Fixed\Call.cs" />
+    <Compile Include="Elements\Fixed\GlobalRef.cs" />
     <Compile Include="Elements\Fixed\Operation.cs" />
     <Compile Include="Elements\Dynamic\SyncOperationList.cs" />
     <Compile Include="ConditionalInput.cs" />
@@ -117,6 +118,7 @@
     <Compile Include="Elements\Fixed\Reference.cs" />
     <Compile Include="Elements\Fixed\SyncResumption.cs" />
     <Compile Include="Elements\IAsyncOperation.cs" />
+    <Compile Include="Elements\IGlobalRef.cs" />
     <Compile Include="Elements\ISyncOperation.cs" />
     <Compile Include="Execution Runtime\Context\ScopeKey.cs" />
     <Compile Include="Execution Runtime\Context\SharedExecutionScope.cs" />
@@ -141,6 +143,7 @@
     <Compile Include="Execution Runtime\Core Nodes\Flow\Sequence.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\While.cs" />
     <Compile Include="Execution Runtime\Core Nodes\GetType.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\GlobalToOutput.cs" />
     <Compile Include="Execution Runtime\Core Nodes\LocalValue.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Multiplex.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Nullable\PackNullable.cs" />
@@ -214,7 +217,9 @@
     <Compile Include="Node Management\Exports\ImpulseExport.cs" />
     <Compile Include="Node Management\Exports\ImpulseExportNode.cs" />
     <Compile Include="Node Management\Imports\DataImportNode.cs" />
+    <Compile Include="Node Management\Imports\Global.cs" />
     <Compile Include="Node Management\Imports\ImpulseImport.cs" />
+    <Compile Include="Node Management\Metadata\GlobalRefMetadata.cs" />
     <Compile Include="Node Management\Metadata\InputMetadataBase.cs" />
     <Compile Include="Node Management\Metadata\OutputMetadataBase.cs" />
     <Compile Include="Node Querying\ElementPath.cs" />
