@@ -12,6 +12,7 @@ namespace Spaghett.Core
         public int Index { get; internal set; }
         public string Name { get; private set; }
         public abstract Type ValueType { get; }
+        public abstract int ListenerCount { get; }
 
         public Global(NodeRuntime runtime, int index, string name)
         {
@@ -24,6 +25,7 @@ namespace Spaghett.Core
     public class Global<T> : Global
     {
         public override Type ValueType => typeof(T);
+        public override int ListenerCount => _listeners?.Count ?? 0;
 
         public Global(NodeRuntime runtime, int index, string name) : base(runtime, index, name)
         {
@@ -45,5 +47,7 @@ namespace Spaghett.Core
             if (!_listeners.Remove(listener))
                 throw new InvalidOperationException("Given listener wasn't registered");
         }
+
+        public override string ToString() => $"Global \"{Name}\" ({typeof(T).Name}). Listeners: {ListenerCount}";
     }
 }

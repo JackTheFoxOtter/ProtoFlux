@@ -1,0 +1,41 @@
+﻿using Spaghett.Core;
+using Spaghett.Runtimes.Execution;
+using Spaghett.Runtimes.Execution.Nodes;
+using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
+using Spaghett.Core.TestNodes;
+
+namespace Spaghett.Core.Tests
+{
+    [TestClass]
+    public class GlobalsTests
+    {
+        [TestMethod]
+        public void ListenerTracking()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var global = runtime.AddGlobal<object>("Test");
+
+            Assert.AreEqual(0, global.ListenerCount, "Initially global has no listeners");
+
+            var node = runtime.AddNode<GlobalToObjectOutput<object>>();
+
+            node.Global.Global = global;
+
+            Assert.AreEqual(1, global.ListenerCount, "Global has a listener after being assigned on a node");
+
+            node.Global.Global = null;
+
+            Assert.AreEqual(0, global.ListenerCount, "Global has no longer a listener after binding being set to null");
+
+            node.SetGlobalRefBinding(0, global);
+
+            Assert.AreEqual(1, global.ListenerCount, "Global has a listener again after being set through reflection");
+
+            runtime.RemoveNode(node);
+
+            Assert.AreEqual(0, global.ListenerCount, "Global has no listeners after the listening node has been removed.");
+        }
+    }
+}

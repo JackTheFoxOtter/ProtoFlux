@@ -31,10 +31,15 @@ namespace Spaghett.Core
             get => _global;
             set
             {
-                if (OwnerNode.Runtime != value.Runtime)
+                if (value != null && OwnerNode.Runtime != value.Runtime)
                     throw new InvalidOperationException("GlobalRef can only target globals present in the same runtime");
 
+                // Unregister any existing listener
+                _global?.UnregisterListener(this);
+
+                // Assign and register new listener
                 _global = value;
+                _global?.RegisterListener(this);
             }
         }
     }

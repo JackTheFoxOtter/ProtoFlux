@@ -289,7 +289,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public void AssignRuntime(NodeRuntime runtime)
+        public void Initialize(NodeRuntime runtime)
         {
             throw new NotImplementedException();
         }
@@ -385,6 +385,11 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public bool TrySetGlobalRefBinding(int index, Global binding)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Dispose()
         {
             throw new NotImplementedException();
         }

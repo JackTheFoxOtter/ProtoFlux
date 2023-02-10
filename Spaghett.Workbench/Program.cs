@@ -15,6 +15,8 @@ node.Global.Global = global;
 
 var binding = node.GetGlobalRefBinding(0);
 
+runtime.RemoveNode(node);
+
 runtime.Rebuild();
 
 var context = new ExecutionContext();

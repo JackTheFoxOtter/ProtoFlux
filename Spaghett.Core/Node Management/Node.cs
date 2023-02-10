@@ -11,7 +11,8 @@ namespace Spaghett.Core
     public interface INode
     {
         NodeRuntime Runtime { get; }
-        void AssignRuntime(NodeRuntime runtime);
+        void Initialize(NodeRuntime runtime);
+        void Dispose();
 
         NodeMetadata Metadata { get; }
 
@@ -93,12 +94,24 @@ namespace Spaghett.Core
         public NodeRuntime Runtime { get; private set; }
 
         // Should hide this? This should never be called by user, but it will require some casting
-        public void AssignRuntime(NodeRuntime runtime)
+        public void Initialize(NodeRuntime runtime)
         {
             if (Runtime != null)
                 throw new InvalidOperationException("Runtime is already assigned to this node");
 
             Runtime = runtime;
+        }
+
+        public void Dispose()
+        {
+            if (Runtime == null)
+                throw new InvalidOperationException("Node hasn't been initialized");
+
+            // Unassign all the global refs
+            for (int i = 0; i < FixedGlobalRefCount; i++)
+                SetGlobalRefBinding(i, null);
+
+            Runtime = null;
         }
 
         public int Index { get; set; }
@@ -753,7 +766,7 @@ namespace Spaghett.Core
             var info = Metadata.FixedGlobalRefs[index];
 
             // check the type
-            if (binding != null && binding.ValueType == info.ValueType)
+            if (binding != null && binding.ValueType != info.ValueType)
                 return false;
 
             var value = info.Field.GetValue(this);

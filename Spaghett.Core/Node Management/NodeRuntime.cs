@@ -28,10 +28,10 @@ namespace Spaghett.Core
             this.Group = group;
 
             importNode = new DataImportNode();
-            importNode.AssignRuntime(this);
+            importNode.Initialize(this);
 
             exportNode = new ImpulseExportNode();
-            exportNode.AssignRuntime(this);
+            exportNode.Initialize(this);
 
             dataImports = new OutputList(importNode);
         }
@@ -196,7 +196,7 @@ namespace Spaghett.Core
             if (node.Runtime != null)
                 throw new InvalidOperationException("Node already belongs to a runtime and cannot be added");
 
-            node.AssignRuntime(this);
+            node.Initialize(this);
 
             nodes.Add(node);
         }
@@ -219,14 +219,30 @@ namespace Spaghett.Core
                 throw new ArgumentException($"Node of type {type} is not compatible with runtime {this}");
 
             var node = (N)Activator.CreateInstance(type);
-            node.AssignRuntime(this);
+            node.Initialize(this);
 
             nodes.Add(node);
             return node;
         }
 
-        public override bool RemoveNode(INode node) => nodes.Remove((N)node);
-        public override int RemoveNodes(Predicate<INode> predicate) => nodes.RemoveAll(predicate);
+        public override bool RemoveNode(INode node)
+        {
+            if (nodes.Remove((N)node))
+            {
+                node.Dispose();
+                return true;
+            }
+
+            return false;
+        }
+        public override int RemoveNodes(Predicate<INode> predicate)
+        {
+            foreach (var node in nodes)
+                if (predicate(node))
+                    node.Dispose();
+
+            return nodes.RemoveAll(predicate);
+        }
 
         public override Type GetCompatibleNodeType(Type type)
         {
