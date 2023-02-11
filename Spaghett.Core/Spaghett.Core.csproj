@@ -124,6 +124,7 @@
     <Compile Include="Execution Runtime\Context\ScopeKey.cs" />
     <Compile Include="Execution Runtime\Context\SharedExecutionScope.cs" />
     <Compile Include="Execution Runtime\Context\ScopePoint.cs" />
+    <Compile Include="Execution Runtime\Context\SimpleGlobalValue.cs" />
     <Compile Include="Execution Runtime\Core Interfaces\IVariable.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Async\Delay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Box.cs" />
@@ -164,6 +165,7 @@
     <Compile Include="Execution Runtime\Elements\IStore.cs" />
     <Compile Include="Execution Runtime\Elements\ObjectStore.cs" />
     <Compile Include="Execution Runtime\Elements\ValueStore.cs" />
+    <Compile Include="Execution Runtime\Context\IGlobalValue.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefListExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\StoreExecutionMetadata.cs" />

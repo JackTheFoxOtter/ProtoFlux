@@ -848,6 +848,41 @@ namespace Spaghett.Runtimes.Execution
             context.UnpinFrame();
         }
 
+        public void MapGlobals(IGlobalValue[] globals, C context)
+        {
+            if (!context.TryEnterRuntimeOnce(this))
+                throw new InvalidOperationException("MapGlobals can only be called at the top runtime, but the runtime has already been entered in given context.");
+
+            try
+            {
+                BeginStackFrame(context);
+
+                MapGlobalsInternal(globals, context);
+            }
+            finally
+            {
+                EndStackFrame(context);
+
+                context.ExitRuntimeOnce(this);
+            }
+        }
+
+        internal void MapGlobalsInternal(IGlobalValue[] globals, C context)
+        {
+            if (globals == null)
+                throw new ArgumentNullException(nameof(globals));
+
+            if (globals.Length != GlobalsCount)
+                throw new ArgumentException("Globals array length must match the number of globals");
+
+            // Map the globals in this scope
+            context.CurrentScope.MapGlobals(globals);
+
+            // Go through all the nested nodes and map the globals for them
+            foreach (var nestedNode in GetNestedNodes(true))
+                ((NestedNode<C>)nestedNode).MapGlobals(globals, context);
+        }
+
         #endregion
     }
 }

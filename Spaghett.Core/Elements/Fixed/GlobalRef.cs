@@ -11,6 +11,7 @@ namespace Spaghett.Core
         public Node OwnerNode { get; private set; }
         public int Index { get; private set; }
 
+        public abstract Global UntypedGlobal { get; }
         public abstract void ClearReference();
 
         public GlobalRef(Node owner, int index)
@@ -27,6 +28,8 @@ namespace Spaghett.Core
         public GlobalRef(Node owner, int index) : base(owner, index)
         {
         }
+
+        public override Global UntypedGlobal => Global;
 
         public Global<T> Global
         {

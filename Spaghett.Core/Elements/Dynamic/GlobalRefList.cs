@@ -42,6 +42,7 @@ namespace Spaghett.Core
             return globalRef;
         }
 
+        public IGlobalRef GetUntypedGlobalRef(int index) => globalRefs[index];
         public IGlobalRef<T> GetGlobalRef<T>(int index) => (IGlobalRef<T>)globalRefs[index];
         
         public void RemoveGlobalRef()

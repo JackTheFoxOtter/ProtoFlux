@@ -9,9 +9,10 @@ namespace Spaghett.Core
     public interface IGlobalRef
     {
         void ClearReference();
+        Global UntypedGlobal { get; }
     }
 
-    public interface IGlobalRef<T>
+    public interface IGlobalRef<T> : IGlobalRef
     {
         Global<T> Global { get; set; }
     }

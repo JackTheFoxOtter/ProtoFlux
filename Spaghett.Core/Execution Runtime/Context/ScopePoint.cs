@@ -20,6 +20,14 @@ namespace Spaghett.Runtimes.Execution
         public int ValuesStoresOffset { get; private set; }
         public int ObjectsStoreOffset { get; private set; }
 
+        /// <summary>
+        /// Indicates if the globals are mapped in the current scope point. There is a possibility that globals won't be mapped
+        /// at certain scope points, because of recursion - at any given depth they will only be mapped once.
+        /// </summary>
+        public bool AreGlobalsMapped => _mappedGlobals != null;
+
+        IGlobalValue[] _mappedGlobals;
+
 
         ConcurrentDictionary<ScopeKey, ScopePoint> nestedScopes;
 
@@ -58,6 +66,34 @@ namespace Spaghett.Runtimes.Execution
                 throw new InvalidOperationException("Nested scope for given runtime already exists! This indicates a potential race condition.");
 
             return scope;
+        }
+
+        internal void MapGlobals(IGlobalValue[] globals)
+        {
+            this._mappedGlobals = globals;
+        }
+
+        public T ReadGlobal<T>(GlobalRef<T> globalRef)
+        {
+            if (globalRef.Global == null)
+                return default;
+
+            return ReadGlobal<T>(globalRef.Global.Index);
+        }
+
+        public T ReadGlobal<T>(int index)
+        {
+            if (_mappedGlobals == null)
+                return default;
+
+            var global = _mappedGlobals[index];
+
+            if (global == null)
+                return default;
+
+            var typedGlobal = (IGlobalValue<T>)global;
+
+            return typedGlobal.Value;
         }
     }
 }

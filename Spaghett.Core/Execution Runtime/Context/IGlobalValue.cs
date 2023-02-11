@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Runtime.InteropServices;
+using System.Reflection;
+using Spaghett.Core;
+using System.Xml.Linq;
+
+namespace Spaghett.Runtimes.Execution
+{
+    public interface IGlobalValue
+    {
+        bool IsWriteable { get; }
+        Type ValueType { get; }
+    }
+
+    public interface IGlobalValue<T> : IGlobalValue
+    {
+        T Value { get; }
+        bool SetValue(T newValue);
+    }
+}

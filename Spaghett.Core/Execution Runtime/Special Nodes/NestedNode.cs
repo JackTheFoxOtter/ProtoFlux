@@ -311,7 +311,7 @@ namespace Spaghett.Runtimes.Execution
             return FinishOperations(context);
         }
 
-        public void OnGlobalRefsChanged<T>(int index, T oldValue, T newValue, C context)
+        void OnGlobalRefsChanged<T>(int index, T oldValue, T newValue, C context)
         {
             if (!context.TryEnterRuntimeOnce(Target))
                 return;
@@ -319,6 +319,39 @@ namespace Spaghett.Runtimes.Execution
             EnterTargetFrame(context);
 
             Target.GetGlobal<T>(index).ValueChanged(oldValue, newValue, context);
+
+            ExitTargetFrame(context);
+
+            context.ExitRuntimeOnce(Target);
+        }
+
+        internal void MapGlobals(IGlobalValue[] scopeGlobals, C context)
+        {
+            // The target runtime doesn't have any globals at all, no need to worry about mapping them!
+            if (GlobalRefs.Count == 0)
+                return;
+
+            // We can only map the globals once for each runtime - if the runtime is recursed into itself
+            // only the top-most instance gets the globals mapped
+            if (!context.TryEnterRuntimeOnce(Target))
+                return;
+
+            // Create new array and map the nested globals
+            var nestedGlobals = new IGlobalValue[GlobalRefs.Count];
+
+            for (int i = 0; i < GlobalRefs.Count; i++)
+            {
+                var global = GlobalRefs.GetUntypedGlobalRef(i).UntypedGlobal;
+
+                if (global == null)
+                    continue;
+
+                nestedGlobals[i] = scopeGlobals[global.Index];
+            }
+
+            EnterTargetFrame(context);
+
+            Target.MapGlobalsInternal(nestedGlobals, context);
 
             ExitTargetFrame(context);
 

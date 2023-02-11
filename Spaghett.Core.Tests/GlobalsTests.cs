@@ -214,5 +214,41 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual("TestInfinite", nestedNewValue0, "New nested value 0 should also be \"TestInfinite\"");
             Assert.AreEqual("TestInfinite", nestedNewValue1, "New nested value 1 should also be \"TestInfinite\"");
         }
+
+        [TestMethod]
+        public void SimpleGlobalAccess()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var global = runtime.AddGlobal<string>("Test");
+            var globalToEval = runtime.AddNode<GlobalToObjectOutput<string>>();
+            globalToEval.Global.Global = global;
+
+            runtime.AddExport(globalToEval);
+
+            var value = new SimpleGlobalValue<string>();
+            value.SetValue("GlobalTest");
+
+            var globals = new IGlobalValue[1];
+            globals[0] = value;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(null, context.Objects.Pop<string>(), "Globals haven't been mapped yet, value should be null.");
+
+            runtime.MapGlobals(globals, context);
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual("GlobalTest",  context.Objects.Pop<string>(), "Value provided by the global");
+        }
     }
 }
