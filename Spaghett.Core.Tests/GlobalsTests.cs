@@ -68,8 +68,39 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void SimpleGlobalListUpdate()
+        {
+            string oldValue = "OLD";
+            string newValue = "NEW";
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var global = runtime.AddGlobal<string>("Test");
+
+            var node = runtime.AddNode<TestGlobalListUpdateNode>();
+            node.Globals.AddGlobalRef(global);
+
+            node.OnChanged = (index, @old, @new, context) =>
+            {
+                oldValue = @old as string;
+                newValue = @new as string;
+            };
+
+            var context = new ExecutionContext();
+
+            global.ValueChanged(null, "TestList", context);
+
+            Assert.AreEqual(null, oldValue, "Old value is null");
+            Assert.AreEqual("TestList", newValue, "New value should be \"Test\"");
+        }
+
+        [TestMethod]
         public void NestedGlobalUpdate()
         {
+            string oldValue = "OLD";
+            string newValue = "NEW";
+
             var rootGroup = new NodeGroup("Root");
             var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
             var rootGlobal = rootRuntime.AddGlobal<string>("RootTest");
@@ -78,8 +109,15 @@ namespace Spaghett.Core.Tests
             var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
             var nestedGlobal = nestedRuntime.AddGlobal<string>("NestedTest");
 
-            var nestedNode = nestedRuntime.AddNode<GlobalToObjectOutput<string>>();
+            var nestedNode = nestedRuntime.AddNode<TestGlobalUpdateNode<string>>();
+
             nestedNode.Global.Global = nestedGlobal;
+
+            nestedNode.OnChanged = (@old, @new, context) =>
+            {
+                oldValue = @old;
+                newValue = @new;
+            };
 
             var nested = rootRuntime.AddNestedNode(nestedRuntime);
             nested.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal;
@@ -89,6 +127,9 @@ namespace Spaghett.Core.Tests
             var d = (ExecutionGlobalRefListHandler<ExecutionContext, string>)nested.OnGlobalRefsChanged<string>;
 
             rootGlobal.ValueChanged(null, "Test", context);
+
+            Assert.AreEqual(null, oldValue, "Old value is null");
+            Assert.AreEqual("Test", newValue, "New value should be \"Test\"");
         }
     }
 }

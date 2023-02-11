@@ -311,7 +311,7 @@ namespace Spaghett.Runtimes.Execution
             return FinishOperations(context);
         }
 
-        void OnGlobalRefsChanged<T>(int index, T oldValue, T newValue, C context)
+        public void OnGlobalRefsChanged<T>(int index, T oldValue, T newValue, C context)
         {
             throw new NotImplementedException();
         }

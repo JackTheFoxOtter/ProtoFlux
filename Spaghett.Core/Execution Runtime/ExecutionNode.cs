@@ -131,7 +131,9 @@ namespace Spaghett.Runtimes.Execution
         {
             var method = ExecutionMetadata.DynamicGlobalRefs[listIndex].Method;
 
-            var d = (ExecutionGlobalRefListHandler<C, T>)method.CreateDelegate(typeof(ExecutionGlobalRefListHandler<C, T>), this);
+            var methodType = typeof(ExecutionGlobalRefListHandler<C, T>);
+
+            var d = (ExecutionGlobalRefListHandler<C, T>)method.CreateDelegate(methodType, this);
 
             d(index, oldValue, newValue, context);
         }
