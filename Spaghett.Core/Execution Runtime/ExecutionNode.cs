@@ -122,6 +122,9 @@ namespace Spaghett.Runtimes.Execution
         {
             var method = ExecutionMetadata.FixedGlobalRefs[index].Method;
 
+            if (method.IsGenericMethodDefinition)
+                method = method.MakeGenericMethod(typeof(T));
+
             var d = (ExecutionGlobalRefHandler<C, T>)method.CreateDelegate(typeof(ExecutionGlobalRefHandler<C, T>), this);
 
             d(oldValue, newValue, context);
@@ -130,6 +133,9 @@ namespace Spaghett.Runtimes.Execution
         public virtual void ListGlobalChanged<T>(int listIndex, int index, T oldValue, T newValue, C context)
         {
             var method = ExecutionMetadata.DynamicGlobalRefs[listIndex].Method;
+
+            if (method.IsGenericMethodDefinition)
+                method = method.MakeGenericMethod(typeof(T));
 
             var methodType = typeof(ExecutionGlobalRefListHandler<C, T>);
 
