@@ -221,6 +221,7 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
             var global = runtime.AddGlobal<string>("Test");
+
             var globalToEval = runtime.AddNode<GlobalToObjectOutput<string>>();
             globalToEval.Global.Global = global;
 
@@ -249,6 +250,64 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual("GlobalTest",  context.Objects.Pop<string>(), "Value provided by the global");
+        }
+
+        [TestMethod]
+        public void NestedGlobalAccess()
+        {
+            var rootGroup = new NodeGroup("Root");
+            var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var rootGlobal0 = rootRuntime.AddGlobal<string>("RootTest0");
+            var rootGlobal1 = rootRuntime.AddGlobal<string>("RootTest1");
+
+            var nestedGroup = new NodeGroup("Group");
+            var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var nestedGlobal = nestedRuntime.AddGlobal<string>("Test");
+
+            var globalToEval = nestedRuntime.AddNode<GlobalToObjectOutput<string>>();
+            globalToEval.Global.Global = nestedGlobal;
+
+            nestedRuntime.AddExport(globalToEval);
+
+            var value0 = new SimpleGlobalValue<string>();
+            value0.SetValue("GlobalTest0");
+
+            var value1 = new SimpleGlobalValue<string>();
+            value1.SetValue("GlobalTest1");
+
+            var globals = new IGlobalValue[2];
+            globals[0] = value0;
+            globals[1] = value1;
+
+            var nested0 = rootRuntime.AddNestedNode(nestedRuntime);
+            nested0.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal0;
+
+            var nested1 = rootRuntime.AddNestedNode(nestedRuntime);
+            nested1.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal1;
+
+            rootRuntime.AddExport(nested1.Outputs.GetObjectOutput<string>(0));
+            rootRuntime.AddExport(nested0.Outputs.GetObjectOutput<string>(0));
+
+            rootRuntime.Rebuild();
+            nestedRuntime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            rootRuntime.BeginStackFrame(context);
+            rootRuntime.RunEvaluation(context);
+            rootRuntime.EndStackFrame(context);
+
+            Assert.AreEqual(null, context.Objects.Pop<string>(), "Globals haven't been mapped yet, value should be null.");
+            Assert.AreEqual(null, context.Objects.Pop<string>(), "Globals haven't been mapped yet, value should be null.");
+
+            rootRuntime.MapGlobals(globals, context);
+
+            rootRuntime.BeginStackFrame(context);
+            rootRuntime.RunEvaluation(context);
+            rootRuntime.EndStackFrame(context);
+
+            Assert.AreEqual("GlobalTest0", context.Objects.Pop<string>(), "Value provided by the global 0");
+            Assert.AreEqual("GlobalTest1", context.Objects.Pop<string>(), "Value provided by the global 1");
         }
     }
 }
