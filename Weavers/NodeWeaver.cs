@@ -488,7 +488,7 @@ namespace Weavers
             if (typename.Contains("OperationList"))
                 return ElementType.OperationList;
 
-            if (typename.Contains("GlobalRefList"))
+            if (typename.StartsWith("GlobalRefList"))
                 return ElementType.GlobalRefList;
 
             if (typename.Contains("ValueInput"))
@@ -509,7 +509,7 @@ namespace Weavers
             if (typename.Contains("Operation"))
                 return ElementType.Operation;
 
-            if (typename.Contains("GlobalRef"))
+            if (typename.StartsWith("GlobalRef"))
                 return ElementType.GlobalRef;
 
             return ElementType.NONE;
