@@ -14,7 +14,7 @@ namespace Spaghett.Core
         public string Name { get; private set; }
         public abstract Type ValueType { get; }
         public abstract int ListenerCount { get; }
-        public abstract void AddSelfToList(GlobalRefList list);
+        internal abstract void AddMatchingTypeToList(GlobalRefList list);
 
         public Global(NodeRuntime runtime, int index, string name)
         {
@@ -66,6 +66,6 @@ namespace Spaghett.Core
 
         public override string ToString() => $"Global \"{Name}\" ({typeof(T).Name}). Listeners: {ListenerCount}";
 
-        public override void AddSelfToList(GlobalRefList list) => list.AddGlobalRef<T>(this);
+        internal override void AddMatchingTypeToList(GlobalRefList list) => list.AddGlobalRef<T>();
     }
 }

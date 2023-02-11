@@ -260,7 +260,7 @@ namespace Spaghett.Runtimes.Execution
             }
 
             for (int i = 0; i < Target.GlobalsCount; i++)
-                Target.GetGlobal(i).AddSelfToList(GlobalRefs);
+                Target.GetGlobal(i).AddMatchingTypeToList(GlobalRefs);
         }
 
         protected void EnterTargetFrame(C context)
