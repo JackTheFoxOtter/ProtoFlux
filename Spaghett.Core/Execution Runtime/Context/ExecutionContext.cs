@@ -112,6 +112,8 @@ namespace Spaghett.Runtimes.Execution
 
         Stack<StackLayout> stackLayouts = new Stack<StackLayout>();
 
+        HashSet<IExecutionRuntime> onceEnteredRuntimes = new HashSet<IExecutionRuntime>();
+
         public ExecutionContext(SharedExecutionScope scope = null)
         {
             Values = new ValueStack();
@@ -415,6 +417,13 @@ namespace Spaghett.Runtimes.Execution
             // Copy the value and object bottoms
             Values.CopyBottomTo(frame.valueBottom, targetFrame.valueBottom, frame.runtime.TotalValueStackSize, target.Values);
             Objects.CopyBottomTo(frame.objectBottom, targetFrame.objectBottom, frame.runtime.TotalObjectStackSize, target.Objects);
+        }
+
+        public bool TryEnterRuntimeOnce(IExecutionRuntime runtime) => onceEnteredRuntimes.Add(runtime);
+        public void ExitRuntimeOnce(IExecutionRuntime runtime)
+        {
+            if (!onceEnteredRuntimes.Remove(runtime))
+                throw new InvalidOperationException("Runtime wasn't currently entered: " + runtime);
         }
     }
 

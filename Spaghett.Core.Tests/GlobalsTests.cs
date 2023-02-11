@@ -184,7 +184,9 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
+            context.TryEnterRuntimeOnce(rootRuntime);
             rootGlobal.ValueChanged(null, "TestInfinite", context);
+            context.ExitRuntimeOnce(rootRuntime);
 
             Assert.AreEqual(null, rootOldValue, "Root Old value is null");
             Assert.AreEqual(null, nestedOldValue, "Nested Old value is also null");

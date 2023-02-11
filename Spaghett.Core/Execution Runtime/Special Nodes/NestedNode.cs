@@ -313,11 +313,16 @@ namespace Spaghett.Runtimes.Execution
 
         public void OnGlobalRefsChanged<T>(int index, T oldValue, T newValue, C context)
         {
+            if (!context.TryEnterRuntimeOnce(Target))
+                return;
+
             EnterTargetFrame(context);
 
             Target.GetGlobal<T>(index).ValueChanged(oldValue, newValue, context);
 
             ExitTargetFrame(context);
+
+            context.ExitRuntimeOnce(Target);
         }
 
         IOperation FinishOperations(C context)
