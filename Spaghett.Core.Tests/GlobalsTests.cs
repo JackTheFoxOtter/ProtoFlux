@@ -113,11 +113,11 @@ namespace Spaghett.Core.Tests
             var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
             var nestedGlobal = nestedRuntime.AddGlobal<string>("NestedTest");
 
-            var nestedNode = nestedRuntime.AddNode<TestGlobalUpdateNode<string>>();
+            var updateNode = nestedRuntime.AddNode<TestGlobalUpdateNode<string>>();
 
-            nestedNode.Global.Global = nestedGlobal;
+            updateNode.Global.Global = nestedGlobal;
 
-            nestedNode.OnChanged = (@old, @new, context) =>
+            updateNode.OnChanged = (@old, @new, context) =>
             {
                 oldValue = @old;
                 newValue = @new;
@@ -135,6 +135,61 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(null, oldValue, "Old value is null");
             Assert.AreEqual("TestNested", newValue, "New value should be \"TestNested\"");
+        }
+
+        [TestMethod]
+        public void InfiniteRecursion()
+        {
+            string rootOldValue = "OLD";
+            string rootNewValue = "NEW";
+            string nestedOldValue = "OLD";
+            string nestedNewValue = "NEW";
+
+            var rootGroup = new NodeGroup("Root");
+            var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var rootGlobal = rootRuntime.AddGlobal<string>("RootTest");
+
+            var rootUpdateNode = rootRuntime.AddNode<TestGlobalUpdateNode<string>>();
+
+            rootUpdateNode.Global.Global = rootGlobal;
+
+            rootUpdateNode.OnChanged = (@old, @new, context) =>
+            {
+                rootOldValue = @old;
+                rootNewValue = @new;
+            };
+
+            var nestedGroup = new NodeGroup("Nested");
+            var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var nestedGlobal = nestedRuntime.AddGlobal<string>("NestedTest");
+
+            var nestedUpdateNode = nestedRuntime.AddNode<TestGlobalUpdateNode<string>>();
+
+            nestedUpdateNode.Global.Global = nestedGlobal;
+
+            nestedUpdateNode.OnChanged = (@old, @new, context) =>
+            {
+                nestedOldValue = @old;
+                nestedNewValue = @new;
+            };
+
+            var nested = rootRuntime.AddNestedNode(nestedRuntime);
+            nested.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal;
+
+            var superNested = nestedRuntime.AddNestedNode(rootRuntime);
+            superNested.GlobalRefs.GetGlobalRef<string>(0).Global = nestedGlobal;
+
+            rootRuntime.Rebuild();
+            nestedRuntime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            rootGlobal.ValueChanged(null, "TestInfinite", context);
+
+            Assert.AreEqual(null, rootOldValue, "Root Old value is null");
+            Assert.AreEqual(null, nestedOldValue, "Nested Old value is also null");
+            Assert.AreEqual("TestInfinite", rootNewValue, "New root value should be \"TestInfinite\"");
+            Assert.AreEqual("TestInfinite", nestedNewValue, "New nested value should also be \"TestInfinite\"");
         }
     }
 }
