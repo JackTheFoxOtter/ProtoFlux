@@ -127,7 +127,7 @@ namespace Spaghett.Runtimes.Execution
             d(oldValue, newValue, context);
         }
 
-        public virtual void GlobalChangedInList<T>(int listIndex, int index, T oldValue, T newValue, C context)
+        public virtual void ListGlobalChanged<T>(int listIndex, int index, T oldValue, T newValue, C context)
         {
             var method = ExecutionMetadata.DynamicGlobalRefs[listIndex].Method;
 

@@ -6,11 +6,22 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
+    public class ListGlobalRef<T> : GlobalRef<T>
+    {
+        public ListGlobalRef(GlobalRefList list, int index) : base(list.OwnerNode, index)
+        {
+            List = list;
+        }
+
+        public GlobalRefList List { get; private set; }
+    }
+
     public class GlobalRefList
     {
         List<IGlobalRef> globalRefs = new List<IGlobalRef>();
 
         public Node OwnerNode { get; private set; }
+        public int Index { get; private set; }
         public int Count => globalRefs.Count;
 
         public GlobalRefList(Node ownerNode)
@@ -18,19 +29,9 @@ namespace Spaghett.Core
             this.OwnerNode = ownerNode;
         }
 
-        class InternalGlobalRef<T> : GlobalRef<T>
-        {
-            public InternalGlobalRef(GlobalRefList list, int index) : base(list.OwnerNode, index)
-            {
-                List = list;
-            }
-
-            public GlobalRefList List { get; private set; }
-        }
-
         public IGlobalRef<T> AddGlobalRef<T>(Global<T> binding = null)
         {
-            var globalRef = new InternalGlobalRef<T>(this, Count);
+            var globalRef = new ListGlobalRef<T>(this, Count);
 
             if(binding != null)
                 globalRef.Global = binding;

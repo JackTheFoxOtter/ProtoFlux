@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Spaghett.Runtimes.Execution;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -33,6 +34,20 @@ namespace Spaghett.Core
         }
 
         List<GlobalRef<T>> _listeners;
+
+        public void ValueChanged<C>(T oldValue, T newValue, C context)
+            where C : ExecutionContext
+        {
+            foreach(var listener in _listeners)
+            {
+                var executionNode = (IExecutionNode<C>)listener.OwnerNode;
+
+                if (listener is ListGlobalRef<T> listRef)
+                    executionNode.ListGlobalChanged<T>(listRef.List.Index, listRef.Index, oldValue, newValue, context);
+                else
+                    executionNode.GlobalChanged<T>(listener.Index, oldValue, newValue, context);
+            }
+        }
 
         internal void RegisterListener(GlobalRef<T> listener)
         {

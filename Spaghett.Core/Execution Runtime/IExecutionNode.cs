@@ -47,5 +47,8 @@ namespace Spaghett.Runtimes.Execution
         where C : ExecutionContext
     {
         void Evaluate(C context);
+
+        void GlobalChanged<T>(int index, T oldValue, T newValue, C context);
+        void ListGlobalChanged<T>(int listIndex, int index, T oldValue, T newValue, C context);
     }
 }
