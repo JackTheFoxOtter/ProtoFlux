@@ -8,6 +8,11 @@ namespace Spaghett.Core
 {
     public interface IGlobalRef
     {
-        
+        void ClearReference();
+    }
+
+    public interface IGlobalRef<T>
+    {
+        Global<T> Global { get; set; }
     }
 }

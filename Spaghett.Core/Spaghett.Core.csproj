@@ -102,6 +102,7 @@
     <Compile Include="DSP Runtime\Metadata\DSP_NodeMetadata.cs" />
     <Compile Include="Elements\Dynamic\AsyncOperationList.cs" />
     <Compile Include="Elements\Dynamic\CallList.cs" />
+    <Compile Include="Elements\Dynamic\GlobalRefList.cs" />
     <Compile Include="Elements\Dynamic\IImpulseList.cs" />
     <Compile Include="Elements\Dynamic\IOperationList.cs" />
     <Compile Include="Elements\Dynamic\MixedOperationList.cs" />
@@ -163,6 +164,8 @@
     <Compile Include="Execution Runtime\Elements\IStore.cs" />
     <Compile Include="Execution Runtime\Elements\ObjectStore.cs" />
     <Compile Include="Execution Runtime\Elements\ValueStore.cs" />
+    <Compile Include="Execution Runtime\Metadata\GlobalRefExecutionMetadata.cs" />
+    <Compile Include="Execution Runtime\Metadata\GlobalRefListExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\StoreExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Querying\ExecutionNodeOperation.cs" />
     <Compile Include="Execution Runtime\Runtime\AsyncCallExportWrapper.cs" />
@@ -182,8 +185,9 @@
     <Compile Include="Execution Runtime\Execution Control Nodes\PushValue.cs" />
     <Compile Include="Execution Runtime\ExecutionInputAttribute.cs" />
     <Compile Include="Execution Runtime\ExecutionHelper.cs" />
-    <Compile Include="Execution Runtime\Runtime\ExecutionAction.cs" />
-    <Compile Include="Execution Runtime\Runtime\ExecutionListActionWrapper.cs" />
+    <Compile Include="Execution Runtime\Runtime\ExecutionGlobalRef.cs" />
+    <Compile Include="Execution Runtime\Runtime\ExecutionOperation.cs" />
+    <Compile Include="Execution Runtime\Runtime\ExecutionListOperationWrapper.cs" />
     <Compile Include="Execution Runtime\ExecutionNode.cs" />
     <Compile Include="Execution Runtime\Runtime\ExecutionRuntime.cs" />
     <Compile Include="Execution Runtime\Runtime\OperationSequence.cs" />
@@ -219,6 +223,7 @@
     <Compile Include="Node Management\Imports\DataImportNode.cs" />
     <Compile Include="Node Management\Imports\Global.cs" />
     <Compile Include="Node Management\Imports\ImpulseImport.cs" />
+    <Compile Include="Node Management\Metadata\GlobalRefListMetadata.cs" />
     <Compile Include="Node Management\Metadata\GlobalRefMetadata.cs" />
     <Compile Include="Node Management\Metadata\InputMetadataBase.cs" />
     <Compile Include="Node Management\Metadata\OutputMetadataBase.cs" />

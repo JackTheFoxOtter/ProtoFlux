@@ -22,6 +22,7 @@ namespace Spaghett.Core
         public int DynamicOutputCount => DynamicOutputs.Count;
         public int DynamicImpulseCount => DynamicImpulses.Count;
         public int DynamicOperationCount => DynamicOperations.Count;
+        public int DynamicGlobalRefCount => DynamicGlobalRefs.Count;
         public List<InputMetadata> FixedInputs { get; private set; } = new List<InputMetadata>();
         public List<OutputMetadata> FixedOutputs { get; private set; } = new List<OutputMetadata>();
         public List<ImpulseMetadata> FixedImpulses { get; private set; } = new List<ImpulseMetadata>();
@@ -32,10 +33,12 @@ namespace Spaghett.Core
         public List<OutputListMetadata> DynamicOutputs { get; private set; } = new List<OutputListMetadata>();
         public List<ImpulseListMetadata> DynamicImpulses { get; private set; } = new List<ImpulseListMetadata>();
         public List<OperationListMetadata> DynamicOperations { get; private set; } = new List<OperationListMetadata>();
+        public List<GlobalRefListMetadata> DynamicGlobalRefs { get; private set; } = new List<GlobalRefListMetadata>();
         public bool HasDynamicInputs => DynamicInputs.Count > 0;
         public bool HasDynamicOutputs => DynamicOutputs.Count > 0;
         public bool HasDynamicImpulses => DynamicImpulses.Count > 0;
         public bool HasDynamicActions => DynamicOperations.Count > 0;
+        public bool HasDynamicGlobalRefs => DynamicGlobalRefs.Count > 0;
 
         public int FixedContinuationCount { get; private set; }
         public int FixedCallCount { get; private set; }

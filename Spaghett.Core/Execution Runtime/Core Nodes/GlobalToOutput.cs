@@ -14,6 +14,11 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public readonly GlobalRef<T> Global;
 
         protected override T Compute(ExecutionContext context) => throw new NotImplementedException();
+
+        void OnGlobalChanged(T oldValue, T newValue, ExecutionContext context)
+        {
+
+        }
     }
 
     [NodeOverload("Core.GlobalToOutput")]
@@ -22,5 +27,10 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public readonly GlobalRef<T> Global;
 
         protected override T Compute(ExecutionContext context) => throw new NotImplementedException();
+
+        void OnGlobalChanged(T oldValue, T newValue, ExecutionContext context)
+        {
+
+        }
     }
 }

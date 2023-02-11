@@ -235,6 +235,9 @@ namespace Spaghett.Runtimes.Execution
             // map locals and stores first
             foreach (var node in Nodes)
             {
+                if (node.FixedGlobalRefCount > 0)
+                    _requiresScopeData = true;
+
                 for (int i = 0; i < node.FixedLocalsCount; i++)
                 {
                     switch (node.GetLocalDataClass(i))

@@ -18,6 +18,7 @@ namespace Spaghett.Runtimes.Execution
         const BindingFlags OPERATION_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         const BindingFlags LOCALS_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         const BindingFlags STORES_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        const BindingFlags GLOBAL_BIND_FLAGS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
         public abstract void Evaluate(C context);
         public abstract bool CanBeEvaluated { get; }
@@ -115,6 +116,24 @@ namespace Spaghett.Runtimes.Execution
 
                 return (AsyncExecutionOperationHandler<T>)Delegate.CreateDelegate(targetType, this, method);
             }
+        }
+
+        public virtual void GlobalChanged<T>(int index, T oldValue, T newValue, C context)
+        {
+            var method = ExecutionMetadata.FixedGlobalRefs[index].Method;
+
+            var d = (ExecutionGlobalRefHandler<C, T>)method.CreateDelegate(typeof(ExecutionGlobalRefHandler<C, T>), this);
+
+            d(oldValue, newValue, context);
+        }
+
+        public virtual void GlobalChangedInList<T>(int listIndex, int index, T oldValue, T newValue, C context)
+        {
+            var method = ExecutionMetadata.DynamicGlobalRefs[listIndex].Method;
+
+            var d = (ExecutionGlobalRefListHandler<C, T>)method.CreateDelegate(typeof(ExecutionGlobalRefListHandler<C, T>), this);
+
+            d(index, oldValue, newValue, context);
         }
 
         MethodInfo GetHandlerMethod(int index, bool async)
@@ -319,6 +338,26 @@ namespace Spaghett.Runtimes.Execution
                     }                        
 
                     metadata.DynamicOperations.Add(new OperationListExecutionMetadata(syncMethod, asyncMethod));
+                }
+
+                foreach(var globalRef in baseMetadata.FixedGlobalRefs)
+                {
+                    var method = type.GetMethod($"On{globalRef.Name}Changed", GLOBAL_BIND_FLAGS);
+
+                    if (method == null)
+                        throw new Exception($"Matching GlobalRef change not found for {globalRef.Name}");
+
+                    metadata.FixedGlobalRefs.Add(new GlobalRefExecutionMetadata(method));
+                }
+
+                foreach(var globalRefList in baseMetadata.DynamicGlobalRefs)
+                {
+                    var method = type.GetMethod($"On{globalRefList.Name}Changed", GLOBAL_BIND_FLAGS);
+
+                    if(method == null)
+                        throw new Exception($"Matching GlobalRefList change not found for {globalRefList.Name}");
+
+                    metadata.DynamicGlobalRefs.Add(new GlobalRefListExecutionMetadata(method));
                 }
 
                 foreach (var field in type.EnumerateAllInstanceFields(t => !t.IsGenericType || t.GetGenericTypeDefinition() != typeof(ExecutionNode<>)))

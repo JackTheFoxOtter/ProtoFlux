@@ -29,7 +29,9 @@ namespace Spaghett.Runtimes.Execution
         public List<OperationExecutionMetadata> FixedOperations { get; private set; } = new List<OperationExecutionMetadata>();
         public List<LocalExecutionMetadata> FixedLocals { get; private set; } = new List<LocalExecutionMetadata>();
         public List<StoreExecutionMetadata> FixedStores { get; private set; } = new List<StoreExecutionMetadata>();
+        public List<GlobalRefExecutionMetadata> FixedGlobalRefs { get; private set; } = new List<GlobalRefExecutionMetadata>();
         public List<OperationListExecutionMetadata> DynamicOperations { get; private set; } = new List<OperationListExecutionMetadata>();
+        public List<GlobalRefListExecutionMetadata> DynamicGlobalRefs { get; private set; } = new List<GlobalRefListExecutionMetadata>();
 
         internal void GenerateDefaultStackLayout()
         {

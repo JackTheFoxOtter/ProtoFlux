@@ -6,10 +6,12 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public abstract class GlobalRef
+    public abstract class GlobalRef : IGlobalRef
     {
         public Node OwnerNode { get; private set; }
         public int Index { get; private set; }
+
+        public abstract void ClearReference();
 
         public GlobalRef(Node owner, int index)
         {
@@ -18,7 +20,7 @@ namespace Spaghett.Core
         }
     }
 
-    public class GlobalRef<T> : GlobalRef
+    public class GlobalRef<T> : GlobalRef, IGlobalRef<T>
     {
         Global<T> _global;
 
@@ -41,6 +43,12 @@ namespace Spaghett.Core
                 _global = value;
                 _global?.RegisterListener(this);
             }
+        }
+
+        public override void ClearReference()
+        {
+            if (_global != null)
+                Global = null;
         }
     }
 }
