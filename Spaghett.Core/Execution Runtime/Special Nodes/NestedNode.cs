@@ -160,6 +160,7 @@ namespace Spaghett.Runtimes.Execution
         public readonly OutputList Outputs;
         public readonly MixedOperationList Operations;
         public readonly CallList Impulses;
+        public readonly GlobalRefList GlobalRefs;
 
         public IOutput GetTargetExport(IOutput output)
         {
@@ -193,6 +194,7 @@ namespace Spaghett.Runtimes.Execution
             Outputs.Clear();
             Impulses.Clear();
             Operations.Clear();
+            GlobalRefs.Clear();
 
             _inputMappings.Clear();
             _outputMappings.Clear();
@@ -247,9 +249,7 @@ namespace Spaghett.Runtimes.Execution
             }
 
             for (int i = 0; i < Target.ImpulseExportCount; i++)
-            {
                 Impulses.AddImpulse();
-            }
 
             for (int i = 0; i < Target.ImpulseImportsCount; i++)
             {
@@ -258,6 +258,9 @@ namespace Spaghett.Runtimes.Execution
                 else
                     Operations.AddSyncOperation();
             }
+
+            for (int i = 0; i < Target.GlobalsCount; i++)
+                Target.GetGlobal(i).AddSelfToList(GlobalRefs);
         }
 
         protected void EnterTargetFrame(C context)
@@ -306,6 +309,11 @@ namespace Spaghett.Runtimes.Execution
                 Target.ExecuteSequence((ISyncOperation)Target.GetImpulseImport(index), context);
 
             return FinishOperations(context);
+        }
+
+        void OnGlobalRefsChanged<T>(int index, T oldValue, T newValue, C context)
+        {
+            throw new NotImplementedException();
         }
 
         IOperation FinishOperations(C context)

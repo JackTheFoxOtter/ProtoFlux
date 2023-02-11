@@ -134,6 +134,8 @@ namespace Spaghett.Core
             return global;
         }
 
+        public Global GetGlobal(int index) => globals[index];
+
         public void ClearGlobals() => globals.Clear();
 
         #endregion

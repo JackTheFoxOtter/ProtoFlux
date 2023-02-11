@@ -24,9 +24,10 @@ namespace Spaghett.Core
         public int Index { get; private set; }
         public int Count => globalRefs.Count;
 
-        public GlobalRefList(Node ownerNode)
+        public GlobalRefList(Node owner, int index)
         {
-            this.OwnerNode = ownerNode;
+            this.Index = index;
+            this.OwnerNode = owner;
         }
 
         public IGlobalRef<T> AddGlobalRef<T>(Global<T> binding = null)

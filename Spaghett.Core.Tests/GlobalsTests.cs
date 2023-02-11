@@ -37,5 +37,27 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(0, global.ListenerCount, "Global has no listeners after the listening node has been removed.");
         }
+
+        [TestMethod]
+        public void NestedGlobals()
+        {
+            var rootGroup = new NodeGroup("Root");
+            var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var rootGlobal = rootRuntime.AddGlobal<string>("RootTest");
+
+            var nestedGroup = new NodeGroup("Nested");
+            var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var nestedGlobal = nestedRuntime.AddGlobal<string>("NestedTest");
+
+            var nestedNode = nestedRuntime.AddNode<GlobalToObjectOutput<string>>();
+            nestedNode.Global.Global = nestedGlobal;
+
+            var nested = rootRuntime.AddNestedNode(nestedRuntime);
+            nested.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal;
+
+            var context = new ExecutionContext();
+
+            rootGlobal.ValueChanged(null, "Test", context);
+        }
     }
 }
