@@ -142,8 +142,10 @@ namespace Spaghett.Core.Tests
         {
             string rootOldValue = "OLD";
             string rootNewValue = "NEW";
-            string nestedOldValue = "OLD";
-            string nestedNewValue = "NEW";
+            string nestedOldValue0 = "OLD";
+            string nestedNewValue0 = "NEW";
+            string nestedOldValue1 = "OLD";
+            string nestedNewValue1 = "NEW";
 
             var rootGroup = new NodeGroup("Root");
             var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -167,14 +169,31 @@ namespace Spaghett.Core.Tests
 
             nestedUpdateNode.Global.Global = nestedGlobal;
 
+            int enterCount = 0;
+
             nestedUpdateNode.OnChanged = (@old, @new, context) =>
             {
-                nestedOldValue = @old;
-                nestedNewValue = @new;
+                if (enterCount == 0)
+                {
+                    nestedOldValue0 = @old;
+                    nestedNewValue0 = @new;
+                }
+                else if (enterCount == 1)
+                {
+                    nestedOldValue1 = @old;
+                    nestedNewValue1 = @new;
+                }
+                else
+                    throw new InvalidOperationException("Change triggered too many times!");
+
+                enterCount++;
             };
 
-            var nested = rootRuntime.AddNestedNode(nestedRuntime);
-            nested.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal;
+            var nested0 = rootRuntime.AddNestedNode(nestedRuntime);
+            nested0.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal;
+
+            var nested1 = rootRuntime.AddNestedNode(nestedRuntime);
+            nested1.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal;
 
             var superNested = nestedRuntime.AddNestedNode(rootRuntime);
             superNested.GlobalRefs.GetGlobalRef<string>(0).Global = nestedGlobal;
@@ -189,9 +208,11 @@ namespace Spaghett.Core.Tests
             context.ExitRuntimeOnce(rootRuntime);
 
             Assert.AreEqual(null, rootOldValue, "Root Old value is null");
-            Assert.AreEqual(null, nestedOldValue, "Nested Old value is also null");
+            Assert.AreEqual(null, nestedOldValue0, "Nested Old 0 value is also null");
+            Assert.AreEqual(null, nestedOldValue1, "Nested Old 1 value is also null");
             Assert.AreEqual("TestInfinite", rootNewValue, "New root value should be \"TestInfinite\"");
-            Assert.AreEqual("TestInfinite", nestedNewValue, "New nested value should also be \"TestInfinite\"");
+            Assert.AreEqual("TestInfinite", nestedNewValue0, "New nested value 0 should also be \"TestInfinite\"");
+            Assert.AreEqual("TestInfinite", nestedNewValue1, "New nested value 1 should also be \"TestInfinite\"");
         }
     }
 }
