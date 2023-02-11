@@ -34,6 +34,8 @@ namespace Spaghett.Core
         {
             var globalRef = new ListGlobalRef<T>(this, Count);
 
+            globalRefs.Add(globalRef);
+
             if(binding != null)
                 globalRef.Global = binding;
 
