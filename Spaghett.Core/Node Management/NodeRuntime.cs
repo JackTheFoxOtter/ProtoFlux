@@ -135,6 +135,7 @@ namespace Spaghett.Core
         }
 
         public Global GetGlobal(int index) => globals[index];
+        public Global<T> GetGlobal<T>(int index) => (Global<T>)globals[index];
 
         public void ClearGlobals() => globals.Clear();
 

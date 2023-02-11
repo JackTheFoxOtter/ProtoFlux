@@ -313,7 +313,11 @@ namespace Spaghett.Runtimes.Execution
 
         public void OnGlobalRefsChanged<T>(int index, T oldValue, T newValue, C context)
         {
-            throw new NotImplementedException();
+            EnterTargetFrame(context);
+
+            Target.GetGlobal<T>(index).ValueChanged(oldValue, newValue, context);
+
+            ExitTargetFrame(context);
         }
 
         IOperation FinishOperations(C context)
