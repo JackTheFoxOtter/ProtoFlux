@@ -65,6 +65,7 @@
     <Compile Include="TestEvaluateOnAsyncImpulseNode.cs" />
     <Compile Include="TestEvaluateOnImpulseNode.cs" />
     <Compile Include="TestExecutionOperationNode.cs" />
+    <Compile Include="TestGlobalUpdateNode.cs" />
     <Compile Include="TestImpulseNode.cs" />
     <Compile Include="TestMultiInputNode.cs" />
     <Compile Include="TestMultiOutputNode.cs" />

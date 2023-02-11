@@ -39,7 +39,36 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void NestedGlobals()
+        public void SimpleGlobalUpdate()
+        {
+            string oldValue = "OLD";
+            string newValue = "NEW";
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var global = runtime.AddGlobal<string>("Test");
+
+            var node = runtime.AddNode<TestGlobalUpdateNode<string>>();
+
+            node.Global.Global = global;
+
+            node.OnChanged = (@old, @new, context) =>
+            {
+                oldValue = @old;
+                newValue = @new;
+            };
+
+            var context = new ExecutionContext();
+
+            global.ValueChanged(null, "Test", context);
+
+            Assert.AreEqual(null, oldValue, "Old value is null");
+            Assert.AreEqual("Test", newValue, "New value should be \"Test\"");
+        }
+
+        [TestMethod]
+        public void NestedGlobalUpdate()
         {
             var rootGroup = new NodeGroup("Root");
             var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -56,6 +85,8 @@ namespace Spaghett.Core.Tests
             nested.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal;
 
             var context = new ExecutionContext();
+
+            var d = (ExecutionGlobalRefListHandler<ExecutionContext, string>)nested.OnGlobalRefsChanged<string>;
 
             rootGlobal.ValueChanged(null, "Test", context);
         }
