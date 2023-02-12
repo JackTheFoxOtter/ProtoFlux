@@ -38,7 +38,7 @@ namespace Spaghett.Core
 
         List<GlobalRef<T>> _listeners;
 
-        public void ValueChanged<C>(T oldValue, T newValue, C context)
+        internal void ValueChanged<C>(T oldValue, T newValue, C context)
             where C : ExecutionContext
         {
             if (context.IsEmpty)

@@ -63,7 +63,7 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
-            global.ValueChanged(null, "Test", context);
+            runtime.UpdateGlobal(global, null, "Test", context);
 
             Assert.AreEqual(null, oldValue, "Old value is null");
             Assert.AreEqual("Test", newValue, "New value should be \"Test\"");
@@ -93,7 +93,7 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
-            global.ValueChanged(null, "TestList", context);
+            runtime.UpdateGlobal(global, null, "TestList", context);
 
             Assert.AreEqual(null, oldValue, "Old value is null");
             Assert.AreEqual("TestList", newValue, "New value should be \"TestList\"");
@@ -131,7 +131,7 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
-            rootGlobal.ValueChanged(null, "TestNested", context);
+            rootRuntime.UpdateGlobal(rootGlobal, null, "TestNested", context);
 
             Assert.AreEqual(null, oldValue, "Old value is null");
             Assert.AreEqual("TestNested", newValue, "New value should be \"TestNested\"");
@@ -173,6 +173,7 @@ namespace Spaghett.Core.Tests
 
             nestedUpdateNode.OnChanged = (@old, @new, context) =>
             {
+
                 if (enterCount == 0)
                 {
                     nestedOldValue0 = @old;
@@ -203,9 +204,7 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
-            context.TryEnterRuntimeOnce(rootRuntime);
-            rootGlobal.ValueChanged(null, "TestInfinite", context);
-            context.ExitRuntimeOnce(rootRuntime);
+            rootRuntime.UpdateGlobal(rootGlobal, null, "TestInfinite", context);
 
             Assert.AreEqual(null, rootOldValue, "Root Old value is null");
             Assert.AreEqual(null, nestedOldValue0, "Nested Old 0 value is also null");

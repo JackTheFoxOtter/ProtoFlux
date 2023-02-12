@@ -867,6 +867,20 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        public void UpdateGlobal<T>(Global<T> global, T oldValue, T newValue, C context)
+        {
+            if (!context.TryEnterRuntimeOnce(this))
+                throw new InvalidOperationException("Runtime has already been entered once. Make sure the context is empty when calling this.");
+
+            BeginStackFrame(context);
+
+            global.ValueChanged(oldValue, newValue, context);
+
+            EndStackFrame(context);
+
+            context.ExitRuntimeOnce(this);
+        }
+
         public void UpdateGlobalsToInitialValue(C context)
         {
             for (int i = 0; i < GlobalsCount; i++)
