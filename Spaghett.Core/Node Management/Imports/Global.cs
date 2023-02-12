@@ -15,6 +15,8 @@ namespace Spaghett.Core
         public abstract Type ValueType { get; }
         public abstract int ListenerCount { get; }
         internal abstract void AddMatchingTypeToList(GlobalRefList list);
+        internal abstract void UpdateToInitialValue<C>(C context) where C : ExecutionContext;
+        internal abstract void ResetValueToDefault<C>(C context) where C : ExecutionContext;
 
         public Global(NodeRuntime runtime, int index, string name)
         {
@@ -49,6 +51,9 @@ namespace Spaghett.Core
                     executionNode.GlobalChanged<T>(listener.Index, oldValue, newValue, context);
             }
         }
+
+        internal override void UpdateToInitialValue<C>(C context) => ValueChanged<C>(default, context.CurrentScope.ReadGlobal<T>(Index), context);
+        internal override void ResetValueToDefault<C>(C context) => ValueChanged<C>(context.CurrentScope.ReadGlobal<T>(Index), default, context);
 
         internal void RegisterListener(GlobalRef<T> listener)
         {

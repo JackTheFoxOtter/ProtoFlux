@@ -867,6 +867,18 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        public void UpdateGlobalsToInitialValue(C context)
+        {
+            for (int i = 0; i < GlobalsCount; i++)
+                GetGlobal(i).UpdateToInitialValue(context);
+        }
+
+        public void ResetGlobalsToDefault(C context)
+        {
+            for (int i = 0; i < GlobalsCount; i++)
+                GetGlobal(i).ResetValueToDefault(context);
+        }
+
         internal void MapGlobalsInternal(IGlobalValue[] globals, C context)
         {
             if (globals == null)
