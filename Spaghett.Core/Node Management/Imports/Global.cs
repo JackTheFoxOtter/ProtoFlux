@@ -41,6 +41,12 @@ namespace Spaghett.Core
         public void ValueChanged<C>(T oldValue, T newValue, C context)
             where C : ExecutionContext
         {
+            if (context.IsEmpty)
+                throw new InvalidOperationException("Cannot call ValueChanged with an empty context!");
+
+            if (context.CurrentRuntime != Runtime)
+                throw new InvalidOperationException("Cannot call ValueChanged with the context that's currently in a different runtime.");
+
             foreach(var listener in _listeners)
             {
                 var executionNode = (IExecutionNode<C>)listener.OwnerNode;
