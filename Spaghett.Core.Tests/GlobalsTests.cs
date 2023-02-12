@@ -173,7 +173,6 @@ namespace Spaghett.Core.Tests
 
             nestedUpdateNode.OnChanged = (@old, @new, context) =>
             {
-
                 if (enterCount == 0)
                 {
                     nestedOldValue0 = @old;

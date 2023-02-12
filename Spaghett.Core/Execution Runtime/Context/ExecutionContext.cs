@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using Spaghett.Core;
@@ -399,6 +400,54 @@ namespace Spaghett.Runtimes.Execution
             source.WalkStackAndCopyTo(source._currentFrameIndex, this);
 
             _currentFrameIndex = (ushort)(_allocatedFrames - 1);
+        }
+
+        public NodeContextPath CaptureContextPath()
+        {
+            var stackDepth = ComputeStackDepth();
+
+            // we are in the root stack frame, there is no path
+            if (stackDepth == 1)
+                return new NodeContextPath();
+
+            var path = new INode[stackDepth - 1];
+
+            int index = path.Length - 1;
+
+            ushort frameIndex = CurrentFrameIndex;
+
+            while (_frames[frameIndex].sourceFrame != frameIndex)
+            {
+                ref var frame = ref _frames[frameIndex];
+
+                path[index--] = frame.nestedNode;
+
+                frameIndex = frame.sourceFrame;
+            }
+
+            return new NodeContextPath(path);
+        }
+
+        public int ComputeStackDepth()
+        {
+            int depth = 0;
+
+            ushort frameIndex;
+            var sourceFrame = CurrentFrameIndex;
+
+            do
+            {
+                frameIndex = sourceFrame;
+
+                ref var frame = ref _frames[frameIndex];
+
+                sourceFrame = frame.sourceFrame;
+
+                depth++;
+
+            } while (frameIndex != sourceFrame);
+
+            return depth;
         }
 
         void WalkStackAndCopyTo(ushort frameIndex, ExecutionContext target)

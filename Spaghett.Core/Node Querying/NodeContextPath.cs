@@ -74,9 +74,9 @@ namespace Spaghett.Core
         public override string ToString()
         {
             if(path == null)
-                return string.Empty;
+                return "(Root)";
             else
-                return string.Join(" -> ", path.Select(n => n.ToString()));
+                return "(Root) -> " + string.Join(" -> ", path.Select(n => n.ToString()));
         }
 
         public int CompareTo(NodeContextPath other)
