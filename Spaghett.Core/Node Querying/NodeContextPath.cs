@@ -78,7 +78,12 @@ namespace Spaghett.Core
             if(path == null)
                 return "(Root)";
             else
-                return "(Root) -> " + string.Join(" -> ", path.Select(n => n.ToString()));
+                return "(Root) -> " + string.Join(" -> ", path.Select(n => {
+                    if (n is INestedNode nested)
+                        return nested.TargetGroup.Name;
+                    else
+                        return n.ToString();
+                }));
         }
 
         public int CompareTo(NodeContextPath other)

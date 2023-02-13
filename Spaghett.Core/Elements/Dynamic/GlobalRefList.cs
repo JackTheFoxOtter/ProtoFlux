@@ -42,6 +42,8 @@ namespace Spaghett.Core
             return globalRef;
         }
 
+        public void SetGlobalRefBinding<T>(int index, Global<T> binding) => GetGlobalRef<T>(index).Global = binding;
+
         public IGlobalRef GetUntypedGlobalRef(int index) => globalRefs[index];
         public IGlobalRef<T> GetGlobalRef<T>(int index) => (IGlobalRef<T>)globalRefs[index];
         
