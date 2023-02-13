@@ -47,6 +47,9 @@ namespace Spaghett.Core
             if (context.CurrentRuntime != Runtime)
                 throw new InvalidOperationException("Cannot call ValueChanged with the context that's currently in a different runtime.");
 
+            if (_listeners == null)
+                return;
+
             foreach(var listener in _listeners)
             {
                 var executionNode = (IExecutionNode<C>)listener.OwnerNode;
