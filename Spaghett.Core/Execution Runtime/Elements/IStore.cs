@@ -16,4 +16,9 @@ namespace Spaghett.Core
         T Read(ExecutionContext context);
         void Write(T value, ExecutionContext context);
     }
+
+    public static class StoreHelpers
+    {
+        public static void Clear<T>(this IStore<T> store, ExecutionContext context) => store.Write(default, context);
+    }
 }
