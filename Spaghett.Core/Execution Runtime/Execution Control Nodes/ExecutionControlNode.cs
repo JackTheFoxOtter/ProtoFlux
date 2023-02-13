@@ -394,12 +394,12 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public void GlobalChanged<T>(int index, T oldValue, T newValue, C context)
+        public void GlobalChanged<T>(int index, T newValue, C context)
         {
             throw new NotImplementedException();
         }
 
-        public void ListGlobalChanged<T>(int listIndex, int index, T oldValue, T newValue, C context)
+        public void ListGlobalChanged<T>(int listIndex, int index, T newValue, C context)
         {
             throw new NotImplementedException();
         }

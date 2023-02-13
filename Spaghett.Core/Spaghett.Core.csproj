@@ -166,6 +166,7 @@
     <Compile Include="Execution Runtime\Elements\ObjectStore.cs" />
     <Compile Include="Execution Runtime\Elements\ValueStore.cs" />
     <Compile Include="Execution Runtime\Context\IGlobalValue.cs" />
+    <Compile Include="Execution Runtime\Events\ExecutionEventDispatcher.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefListExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\StoreExecutionMetadata.cs" />

@@ -41,7 +41,6 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public void SimpleGlobalUpdate()
         {
-            string oldValue = "OLD";
             string newValue = "NEW";
 
             var group = new NodeGroup("Group");
@@ -53,26 +52,20 @@ namespace Spaghett.Core.Tests
 
             node.Global.Global = global;
 
-            node.OnChanged = (@old, @new, context) =>
-            {
-                oldValue = @old;
-                newValue = @new;
-            };
+            node.OnChanged = (@new, context) => newValue = @new;
 
             runtime.Rebuild();
 
             var context = new ExecutionContext();
 
-            runtime.UpdateGlobal(global, null, "Test", context);
+            runtime.UpdateGlobal(global, "Test", context);
 
-            Assert.AreEqual(null, oldValue, "Old value is null");
             Assert.AreEqual("Test", newValue, "New value should be \"Test\"");
         }
 
         [TestMethod]
         public void SimpleGlobalListUpdate()
         {
-            string oldValue = "OLD";
             string newValue = "NEW";
 
             var group = new NodeGroup("Group");
@@ -83,26 +76,20 @@ namespace Spaghett.Core.Tests
             var node = runtime.AddNode<TestGlobalListUpdateNode>();
             node.Globals.AddGlobalRef(global);
 
-            node.OnChanged = (index, @old, @new, context) =>
-            {
-                oldValue = @old as string;
-                newValue = @new as string;
-            };
+            node.OnChanged = (index, value, context) => newValue = value as string;
 
             runtime.Rebuild();
 
             var context = new ExecutionContext();
 
-            runtime.UpdateGlobal(global, null, "TestList", context);
+            runtime.UpdateGlobal(global, "TestList", context);
 
-            Assert.AreEqual(null, oldValue, "Old value is null");
             Assert.AreEqual("TestList", newValue, "New value should be \"TestList\"");
         }
 
         [TestMethod]
         public void NestedGlobalUpdate()
         {
-            string oldValue = "OLD";
             string newValue = "NEW";
 
             var rootGroup = new NodeGroup("Root");
@@ -117,11 +104,7 @@ namespace Spaghett.Core.Tests
 
             updateNode.Global.Global = nestedGlobal;
 
-            updateNode.OnChanged = (@old, @new, context) =>
-            {
-                oldValue = @old;
-                newValue = @new;
-            };
+            updateNode.OnChanged = (value, context) => newValue = value;
 
             var nested = rootRuntime.AddNestedNode(nestedRuntime);
             nested.GlobalRefs.GetGlobalRef<string>(0).Global = rootGlobal;
@@ -131,20 +114,16 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
-            rootRuntime.UpdateGlobal(rootGlobal, null, "TestNested", context);
+            rootRuntime.UpdateGlobal(rootGlobal, "TestNested", context);
 
-            Assert.AreEqual(null, oldValue, "Old value is null");
             Assert.AreEqual("TestNested", newValue, "New value should be \"TestNested\"");
         }
 
         [TestMethod]
         public void InfiniteRecursion()
         {
-            string rootOldValue = "OLD";
             string rootNewValue = "NEW";
-            string nestedOldValue0 = "OLD";
             string nestedNewValue0 = "NEW";
-            string nestedOldValue1 = "OLD";
             string nestedNewValue1 = "NEW";
 
             var rootGroup = new NodeGroup("Root");
@@ -155,11 +134,7 @@ namespace Spaghett.Core.Tests
 
             rootUpdateNode.Global.Global = rootGlobal;
 
-            rootUpdateNode.OnChanged = (@old, @new, context) =>
-            {
-                rootOldValue = @old;
-                rootNewValue = @new;
-            };
+            rootUpdateNode.OnChanged = (value, context) => rootNewValue = value;
 
             var nestedGroup = new NodeGroup("Nested");
             var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -171,18 +146,12 @@ namespace Spaghett.Core.Tests
 
             int enterCount = 0;
 
-            nestedUpdateNode.OnChanged = (@old, @new, context) =>
+            nestedUpdateNode.OnChanged = (value, context) =>
             {
                 if (enterCount == 0)
-                {
-                    nestedOldValue0 = @old;
-                    nestedNewValue0 = @new;
-                }
+                    nestedNewValue0 = value;
                 else if (enterCount == 1)
-                {
-                    nestedOldValue1 = @old;
-                    nestedNewValue1 = @new;
-                }
+                    nestedNewValue1 = value;
                 else
                     throw new InvalidOperationException("Change triggered too many times!");
 
@@ -203,11 +172,8 @@ namespace Spaghett.Core.Tests
 
             var context = new ExecutionContext();
 
-            rootRuntime.UpdateGlobal(rootGlobal, null, "TestInfinite", context);
+            rootRuntime.UpdateGlobal(rootGlobal, "TestInfinite", context);
 
-            Assert.AreEqual(null, rootOldValue, "Root Old value is null");
-            Assert.AreEqual(null, nestedOldValue0, "Nested Old 0 value is also null");
-            Assert.AreEqual(null, nestedOldValue1, "Nested Old 1 value is also null");
             Assert.AreEqual("TestInfinite", rootNewValue, "New root value should be \"TestInfinite\"");
             Assert.AreEqual("TestInfinite", nestedNewValue0, "New nested value 0 should also be \"TestInfinite\"");
             Assert.AreEqual("TestInfinite", nestedNewValue1, "New nested value 1 should also be \"TestInfinite\"");

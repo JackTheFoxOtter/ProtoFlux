@@ -38,7 +38,7 @@ namespace Spaghett.Core
 
         List<GlobalRef<T>> _listeners;
 
-        internal void ValueChanged<C>(T oldValue, T newValue, C context)
+        internal void ValueChanged<C>(T value, C context)
             where C : ExecutionContext
         {
             if (context.IsEmpty)
@@ -52,14 +52,14 @@ namespace Spaghett.Core
                 var executionNode = (IExecutionNode<C>)listener.OwnerNode;
 
                 if (listener is ListGlobalRef<T> listRef)
-                    executionNode.ListGlobalChanged<T>(listRef.List.Index, listRef.Index, oldValue, newValue, context);
+                    executionNode.ListGlobalChanged<T>(listRef.List.Index, listRef.Index, value, context);
                 else
-                    executionNode.GlobalChanged<T>(listener.Index, oldValue, newValue, context);
+                    executionNode.GlobalChanged<T>(listener.Index, value, context);
             }
         }
 
-        internal override void UpdateToInitialValue<C>(C context) => ValueChanged<C>(default, context.CurrentScope.ReadGlobal<T>(Index), context);
-        internal override void ResetValueToDefault<C>(C context) => ValueChanged<C>(context.CurrentScope.ReadGlobal<T>(Index), default, context);
+        internal override void UpdateToInitialValue<C>(C context) => ValueChanged<C>(context.CurrentScope.ReadGlobal<T>(Index), context);
+        internal override void ResetValueToDefault<C>(C context) => ValueChanged<C>(default, context);
 
         internal void RegisterListener(GlobalRef<T> listener)
         {

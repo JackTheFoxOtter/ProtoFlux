@@ -263,7 +263,7 @@ namespace Spaghett.Runtimes.Execution
                 Target.GetGlobal(i).AddMatchingTypeToList(GlobalRefs);
         }
 
-        protected void EnterTargetFrame(C context)
+        internal void EnterTargetFrame(C context)
         {
             var selfRuntime = (ExecutionRuntime<C>)context.CurrentRuntime;
 
@@ -280,7 +280,7 @@ namespace Spaghett.Runtimes.Execution
             context.PushImpulseExportHandler(OnImpulseExport);
         }
 
-        protected void ExitTargetFrame(C context)
+        internal void ExitTargetFrame(C context)
         {
             context.PopImpulseExportHandler();
 
@@ -311,14 +311,14 @@ namespace Spaghett.Runtimes.Execution
             return FinishOperations(context);
         }
 
-        void OnGlobalRefsChanged<T>(int index, T oldValue, T newValue, C context)
+        void OnGlobalRefsChanged<T>(int index, T value, C context)
         {
             if (!context.TryEnterRuntimeOnce(Target))
                 return;
 
             EnterTargetFrame(context);
 
-            Target.GetGlobal<T>(index).ValueChanged(oldValue, newValue, context);
+            Target.GetGlobal<T>(index).ValueChanged(value, context);
 
             ExitTargetFrame(context);
 

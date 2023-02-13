@@ -118,7 +118,7 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        public virtual void GlobalChanged<T>(int index, T oldValue, T newValue, C context)
+        public virtual void GlobalChanged<T>(int index, T value, C context)
         {
             var method = ExecutionMetadata.FixedGlobalRefs[index].Method;
 
@@ -127,10 +127,10 @@ namespace Spaghett.Runtimes.Execution
 
             var d = (ExecutionGlobalRefHandler<C, T>)method.CreateDelegate(typeof(ExecutionGlobalRefHandler<C, T>), this);
 
-            d(oldValue, newValue, context);
+            d(value, context);
         }
 
-        public virtual void ListGlobalChanged<T>(int listIndex, int index, T oldValue, T newValue, C context)
+        public virtual void ListGlobalChanged<T>(int listIndex, int index, T value, C context)
         {
             var method = ExecutionMetadata.DynamicGlobalRefs[listIndex].Method;
 
@@ -141,7 +141,7 @@ namespace Spaghett.Runtimes.Execution
 
             var d = (ExecutionGlobalRefListHandler<C, T>)method.CreateDelegate(methodType, this);
 
-            d(index, oldValue, newValue, context);
+            d(index, value, context);
         }
 
         MethodInfo GetHandlerMethod(int index, bool async)

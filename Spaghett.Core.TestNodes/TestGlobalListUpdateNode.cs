@@ -13,9 +13,9 @@ namespace Spaghett.Core.TestNodes
 
         public readonly GlobalRefList Globals;
 
-        void OnGlobalsChanged<T>(int index, T oldValue, T newValue, ExecutionContext context)
+        void OnGlobalsChanged<T>(int index, T value, ExecutionContext context)
         {
-            OnChanged?.Invoke(index, oldValue, newValue, context);
+            OnChanged?.Invoke(index, value, context);
         }
     }
 }

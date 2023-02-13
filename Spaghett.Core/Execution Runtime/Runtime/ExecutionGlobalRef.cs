@@ -7,6 +7,6 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Runtimes.Execution
 {
-    public delegate void ExecutionGlobalRefHandler<in C, T>(T oldValue, T newValue, C context) where C : ExecutionContext;
-    public delegate void ExecutionGlobalRefListHandler<in C, T>(int index, T oldValue, T newValue, C context) where C : ExecutionContext;
+    public delegate void ExecutionGlobalRefHandler<in C, T>(T value, C context) where C : ExecutionContext;
+    public delegate void ExecutionGlobalRefListHandler<in C, T>(int index, T value, C context) where C : ExecutionContext;
 }
