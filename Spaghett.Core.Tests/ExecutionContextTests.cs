@@ -23,7 +23,7 @@ namespace Spaghett.Core.Tests
             var write0 = runtime.AddNode<DirectValueWrite<int>>();
             var write1 = runtime.AddNode<DirectValueWrite<int>>();
             var capture = runtime.AddNode<TestCaptureContextNode>();
-            var eval = runtime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var eval = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
 
             const0.Value = 42;
             const1.Value = 420;
@@ -123,7 +123,7 @@ namespace Spaghett.Core.Tests
 
             var rootValue = rootRuntime.AddNode<ValueConstant<int>>();
             var rootRelaySetAndEval = rootRuntime.AddNode<ImpulseRelay>();
-            var rootEval = rootRuntime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var rootEval = rootRuntime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
 
             rootEval.OnTriggered += v => capturedRootValue = v;
 
@@ -137,7 +137,7 @@ namespace Spaghett.Core.Tests
             var nestedCapture = nestedRuntime.AddNode<TestCaptureContextNode>();
             var nestedAdd0 = nestedRuntime.AddNode<TestAddNodeInt>();
             var nestedAdd1 = nestedRuntime.AddNode<TestAddNodeInt>();
-            var nestedEval = nestedRuntime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var nestedEval = nestedRuntime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
             var nestedStore = nestedRuntime.AddNode<StoredValue<int>>();
             var nestedResumption = nestedRuntime.AddNode<TestResumptionNode>();
             var nestedExport = nestedRuntime.AddCallExport();

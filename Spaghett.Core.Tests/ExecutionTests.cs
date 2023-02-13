@@ -138,7 +138,7 @@ namespace Spaghett.Core.Tests
             var startStep = runtime.AddNode<TestImpulseNode>();
             var testFor = runtime.AddNode<For>();
             var iterations = runtime.AddNode<ValueConstant<int>>();
-            var eval = runtime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var eval = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
             var loopStart = runtime.AddNode<TestImpulseNode>();
             var loopEnd = runtime.AddNode<TestImpulseNode>();
 
@@ -302,7 +302,7 @@ namespace Spaghett.Core.Tests
             var testFirst = runtime.AddNode<TestImpulseNode>();
             var input = runtime.AddNode<ValueConstant<int>>();
             var demultiplex = runtime.AddNode<ImpulseDemultiplexer>();
-            var eval = runtime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var eval = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
 
             eval.OnTriggered += value => sequence.Add(value);
 
@@ -408,7 +408,7 @@ namespace Spaghett.Core.Tests
             var startStep = runtime.AddNode<TestImpulseNode>();
             var forNode = runtime.AddNode<For>();
             var nested = runtime.AddNode<NestedNode<ExecutionContext>>();
-            var nestedOut = runtime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var nestedOut = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
             var ifNode = runtime.AddNode<If>();
 
             var export = runtime.AddCallExport();

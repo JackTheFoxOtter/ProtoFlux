@@ -27,6 +27,8 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        public int ScheduledEventCount => scheduledEvents.Count;
+
         List<Event> scheduledEvents = new List<Event>();
 
         public void ScheduleEvent(NodeContextPath path, NodeEventHandler<C> handler, object eventData) =>
@@ -62,13 +64,13 @@ namespace Spaghett.Runtimes.Execution
         {
             var sharedRootLength = previousPath.FindSharedRootLength(nextPath);
 
-            int position = previousPath.PathLength - 1;
+            int position = previousPath.PathLength;
 
             // Exit the contexts, all the way to the shared root
-            while (position >= sharedRootLength)
+            while (position > sharedRootLength)
             {
                 context.UnpinFrame();
-                ((NestedNode<C>)previousPath[position--]).ExitTargetFrame(context);
+                ((NestedNode<C>)previousPath[--position]).ExitTargetFrame(context);
             }
 
             // Nest into the target path
