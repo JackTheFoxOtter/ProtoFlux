@@ -60,6 +60,8 @@ namespace Spaghett.Runtimes.Execution
             scheduledEvents.Clear();
         }
 
+        public void ClearEvents() => scheduledEvents.Clear();
+
         void MoveToContext(NodeContextPath previousPath, NodeContextPath nextPath, C context)
         {
             var sharedRootLength = previousPath.FindSharedRootLength(nextPath);
