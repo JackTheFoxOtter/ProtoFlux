@@ -8,7 +8,7 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
 {
-    public delegate void NodeEventHandler<C>(C context, object eventData);
+    public delegate void NodeEventHandler<in C>(C context, object eventData) where C : ExecutionContext;
 
     public class ExecutionEventDispatcher<C>
         where C : ExecutionContext

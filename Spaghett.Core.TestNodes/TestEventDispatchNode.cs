@@ -19,11 +19,9 @@ namespace Spaghett.Core.TestNodes
         public void TriggerEvent(T arg) => OnEvent?.Invoke(arg);
     }
 
-    public class TestEventDispatchNode<T> : VoidNode<ExecutionContext>
+    public class TestEventDispatchNode<T> : VoidNode<ExtendedExecutionContext>
     {
         public override bool CanBeEvaluated => false;
-
-        public ExecutionEventDispatcher<ExecutionContext> Dispatcher;
 
         public readonly GlobalRef<ITestEventSource<T>> EventSource;
 
@@ -33,7 +31,7 @@ namespace Spaghett.Core.TestNodes
         ObjectStore<ITestEventSource<T>> _registeredSource;
         ObjectStore<Action<T>> _registeredEvent;
 
-        void OnEventSourceChanged(ITestEventSource<T> eventSource, ExecutionContext context)
+        void OnEventSourceChanged(ITestEventSource<T> eventSource, ExtendedExecutionContext context)
         {
             var prevSource = _registeredSource.Read(context);
             var prevEvent = _registeredEvent.Read(context);
@@ -45,7 +43,9 @@ namespace Spaghett.Core.TestNodes
             {
                 var path = context.CaptureContextPath();
 
-                Action<T> newEvent = (v) => Dispatcher.ScheduleEvent(path, HandleEvent, v);
+                context.GetEventDispatcher(out var eventDispatcher);
+
+                Action<T> newEvent = (v) => eventDispatcher.ScheduleEvent(path, HandleEvent, v);
 
                 eventSource.OnEvent += newEvent;
 

@@ -15,10 +15,8 @@ namespace Spaghett.Core.Tests
         {
             string evaluated = null;
 
-            var dispatcher = new ExecutionEventDispatcher<ExecutionContext>();
-
             var group = new NodeGroup("Root");
-            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
             var global = runtime.AddGlobal<ITestEventSource<string>>("EventSource");
 
             var eventNode = runtime.AddNode<TestEventDispatchNode<string>>();
@@ -26,7 +24,6 @@ namespace Spaghett.Core.Tests
 
             evalOnImpulse.OnTriggered += v => evaluated = v;
 
-            eventNode.Dispatcher = dispatcher;
             eventNode.EventSource.Global = global;
 
             eventNode.OnEvent.Target = evalOnImpulse;
@@ -34,7 +31,7 @@ namespace Spaghett.Core.Tests
 
             runtime.Rebuild();
 
-            var context = new ExecutionContext();
+            var context = new ExtendedExecutionContext();
             var eventSource0 = new TestEventSource<string>();
             var eventSource1 = new TestEventSource<string>();
 
@@ -42,7 +39,7 @@ namespace Spaghett.Core.Tests
 
             eventSource0.TriggerEvent("TestEvent0");
 
-            dispatcher.DispatchEvents(runtime, context);
+            context.DispatchEvents(runtime);
 
             Assert.AreEqual("TestEvent0", evaluated);
 
@@ -51,9 +48,9 @@ namespace Spaghett.Core.Tests
             eventSource1.TriggerEvent("TestEvent1");
             eventSource0.TriggerEvent("TestEvent0");
 
-            Assert.AreEqual(1, dispatcher.ScheduledEventCount, "Only one event should be scheduled - the first event source should be unregistered");
+            Assert.AreEqual(1, context.ScheduledEventCount, "Only one event should be scheduled - the first event source should be unregistered");
 
-            dispatcher.DispatchEvents(runtime, context);
+            context.DispatchEvents(runtime);
 
             Assert.AreEqual("TestEvent1", evaluated, "Should have the result from the second event dispatcher");
         }
@@ -63,27 +60,25 @@ namespace Spaghett.Core.Tests
         {
             List<string> events = new List<string>();
 
-            var dispatcher = new ExecutionEventDispatcher<ExecutionContext>();
-
             var root = new NodeGroup("Root");
-            var rootRuntime = root.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var rootRuntime = root.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
             var rootGlobal0 = rootRuntime.AddGlobal<ITestEventSource<string>>("EventSource - Root");
             var rootGlobal1 = rootRuntime.AddGlobal<ITestEventSource<string>>("EventSource - Nested");
             var rootGlobal2 = rootRuntime.AddGlobal<ITestEventSource<string>>("EventSource - SuperNested0");
             var rootGlobal3 = rootRuntime.AddGlobal<ITestEventSource<string>>("EventSource - SuperNested1");
 
             var nested = new NodeGroup("Nested");
-            var nestedRuntime = nested.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var nestedRuntime = nested.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
             var nestedGlobal0 = nestedRuntime.AddGlobal<ITestEventSource<string>>("EventSource - Nested");
             var nestedGlobal1 = nestedRuntime.AddGlobal<ITestEventSource<string>>("EventSource - SuperNested0");
             var nestedGlobal2 = nestedRuntime.AddGlobal<ITestEventSource<string>>("EventSource - SuperNested1");
 
             var superNested0 = new NodeGroup("SuperNested0");
-            var superNestedRuntime0 = superNested0.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var superNestedRuntime0 = superNested0.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
             var superNestedGlobal0 = superNestedRuntime0.AddGlobal<ITestEventSource<string>>("EventSource - SuperNested0");
 
             var superNested1 = new NodeGroup("SuperNested1");
-            var superNestedRuntime1 = superNested1.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var superNestedRuntime1 = superNested1.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
             var superNestedGlobal1 = superNestedRuntime1.AddGlobal<ITestEventSource<string>>("EventSource - SuperNested1");
 
             var rootEvent = rootRuntime.AddNode<TestEventDispatchNode<string>>();
@@ -116,11 +111,6 @@ namespace Spaghett.Core.Tests
             superNestedEval0.OnTriggered += v => events.Add("SuperNested0 - " + v);
             superNestedEval1.OnTriggered += v => events.Add("SuperNested1 - " + v);
 
-            rootEvent.Dispatcher = dispatcher;
-            nestedEvent.Dispatcher = dispatcher;
-            superNestedEvent0.Dispatcher = dispatcher;
-            superNestedEvent1.Dispatcher = dispatcher;
-
             var nestedNode = rootRuntime.AddNestedNode(nestedRuntime);
             var superNestedNode0 = nestedRuntime.AddNestedNode(superNestedRuntime0);
             var superNestedNode1 = nestedRuntime.AddNestedNode(superNestedRuntime1);
@@ -137,7 +127,7 @@ namespace Spaghett.Core.Tests
             superNestedRuntime0.Rebuild();
             superNestedRuntime1.Rebuild();
 
-            var context = new ExecutionContext();
+            var context = new ExtendedExecutionContext();
 
             var eventSourceRoot = new TestEventSource<string>();
             var eventSourceNested = new TestEventSource<string>();
@@ -160,9 +150,9 @@ namespace Spaghett.Core.Tests
             eventSourceNested.TriggerEvent("8");
             eventSourceSuperNested1.TriggerEvent("9");
 
-            Assert.AreEqual(10, dispatcher.ScheduledEventCount, "Triggered 10 events, should be 10 scheduled");
+            Assert.AreEqual(10, context.ScheduledEventCount, "Triggered 10 events, should be 10 scheduled");
 
-            dispatcher.DispatchEvents(rootRuntime, context);
+            context.DispatchEvents(rootRuntime);
 
             Assert.AreEqual(10, events.Count, "Dispatched 10 events, should have 10 evaluation results");
 
