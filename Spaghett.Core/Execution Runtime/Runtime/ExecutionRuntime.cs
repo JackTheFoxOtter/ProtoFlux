@@ -883,14 +883,32 @@ namespace Spaghett.Runtimes.Execution
 
         public void UpdateGlobalsToInitialValue(C context)
         {
+            if (!context.TryEnterRuntimeOnce(this))
+                throw new InvalidOperationException("Runtime has already been entered once. Make sure the context is empty when calling this.");
+
+            BeginStackFrame(context);
+
             for (int i = 0; i < GlobalsCount; i++)
                 GetGlobal(i).UpdateToInitialValue(context);
+
+            EndStackFrame(context);
+
+            context.ExitRuntimeOnce(this);
         }
 
         public void ResetGlobalsToDefault(C context)
         {
+            if (!context.TryEnterRuntimeOnce(this))
+                throw new InvalidOperationException("Runtime has already been entered once. Make sure the context is empty when calling this.");
+
+            BeginStackFrame(context);
+
             for (int i = 0; i < GlobalsCount; i++)
                 GetGlobal(i).ResetValueToDefault(context);
+
+            EndStackFrame(context);
+
+            context.ExitRuntimeOnce(this);
         }
 
         internal void MapGlobalsInternal(IGlobalValue[] globals, C context)

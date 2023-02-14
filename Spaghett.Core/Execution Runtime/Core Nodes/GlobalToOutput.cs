@@ -15,7 +15,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         protected override T Compute(ExecutionContext context) => context.CurrentScope.ReadGlobal<T>(Global);
 
-        void OnGlobalChanged(T oldValue, T newValue, ExecutionContext context)
+        void OnGlobalChanged(T value, ExecutionContext context)
         {
 
         }
@@ -28,7 +28,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         protected override T Compute(ExecutionContext context) => context.CurrentScope.ReadGlobal<T>(Global);
 
-        void OnGlobalChanged(T oldValue, T newValue, ExecutionContext context)
+        void OnGlobalChanged(T value, ExecutionContext context)
         {
 
         }

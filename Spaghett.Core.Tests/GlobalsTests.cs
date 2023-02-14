@@ -266,12 +266,16 @@ namespace Spaghett.Core.Tests
 
             rootRuntime.MapGlobals(globals, context);
 
+            rootRuntime.UpdateGlobalsToInitialValue(context);
+
             rootRuntime.BeginStackFrame(context);
             rootRuntime.RunEvaluation(context);
             rootRuntime.EndStackFrame(context);
 
             Assert.AreEqual("GlobalTest0", context.Objects.Pop<string>(), "Value provided by the global 0");
             Assert.AreEqual("GlobalTest1", context.Objects.Pop<string>(), "Value provided by the global 1");
+
+            rootRuntime.ResetGlobalsToDefault(context);
         }
     }
 }
