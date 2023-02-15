@@ -70,5 +70,19 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(nameof(node.Next), node.GetImpulseName(0), "Inherited impulse must go first");
             Assert.AreEqual(nameof(node.OnTriggered), node.GetImpulseName(1), "Impulse defined on derived class must go second");
         }
+
+        [TestMethod]
+        public void FixedGlobalRefs()
+        {
+            var metadata = NodeMetadataHelper.GetMetadata(typeof(GlobalToValueOutput<int>));
+
+            Assert.AreEqual(0, metadata.FixedInputCount, "Fixed Input Count");
+            Assert.AreEqual(1, metadata.FixedOutputCount, "Fixed Output Count");
+            Assert.AreEqual(1, metadata.FixedGlobalRefCount, "Fixed GlobalRef Count");
+            Assert.AreEqual(0, metadata.FixedImpulseCount, "Fixed Impulse Count");
+            Assert.AreEqual(0, metadata.FixedCallCount, "Fixed Call Count");
+            Assert.AreEqual(0, metadata.FixedContinuationCount, "Fixed Continuation Count");
+            Assert.AreEqual(0, metadata.FixedOperationCount, "Fixed Operation Count");
+        }
     }
 }

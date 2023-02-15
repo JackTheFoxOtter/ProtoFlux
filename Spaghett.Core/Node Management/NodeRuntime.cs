@@ -28,10 +28,10 @@ namespace Spaghett.Core
             this.Group = group;
 
             importNode = new DataImportNode();
-            importNode.AssignRuntime(this);
+            importNode.Initialize(this);
 
             exportNode = new ImpulseExportNode();
-            exportNode.AssignRuntime(this);
+            exportNode.Initialize(this);
 
             dataImports = new OutputList(importNode);
         }
@@ -44,6 +44,9 @@ namespace Spaghett.Core
         OutputList dataImports;
         List<ImpulseImport> impulseImports = new List<ImpulseImport>();
         List<ImpulseExport> impulseExports = new List<ImpulseExport>();
+        List<Global> globals = new List<Global>();
+
+        #region DATA IMPORTS
 
         public int DataImportsCount => dataImports.Count;
         public ValueOutput<T> AddValueImport<T>() where T : unmanaged => dataImports.AddValueOutput<T>();
@@ -54,6 +57,10 @@ namespace Spaghett.Core
         public Type GetImportType(int index) => dataImports.GetOutputType(index);
         public DataClass GetImportDataClass(int index) => dataImports.GetOutputClass(index);
 
+        #endregion
+
+        #region DATA EXPORTS
+
         public int DataExportsCount => dataExports.Count;
         public IEnumerable<IOutput> DataExports => dataExports;
         public IOutput GetValueExport(int index) => dataExports[index];
@@ -62,6 +69,10 @@ namespace Spaghett.Core
         public void AddExport(IOutput output) => dataExports.Add(output);
         public void RemoveExport(IOutput output) => dataExports.Remove(output);
         public void ClearValueExports() => dataExports.Clear();
+
+        #endregion
+
+        #region IMPULSE IMPORTS
 
         public int ImpulseImportsCount => impulseImports.Count;
         public void AddImpulseImport(IOperation operation, bool isAsync = false)
@@ -78,6 +89,10 @@ namespace Spaghett.Core
         public void SetImpulseImport(int index, IOperation operation, bool isAsync) => impulseImports[index] = new ImpulseImport(operation, isAsync);
         public void ClearImpulseImports() => impulseImports.Clear();
         public IOperation GetImpulseImport(int index) => impulseImports[index].target;
+
+        #endregion
+
+        #region IMPULSE EXPORTS
 
         public int ImpulseExportCount => impulseExports.Count;
 
@@ -103,6 +118,28 @@ namespace Spaghett.Core
         }
 
         public void ClearImpulseExports() => impulseExports.Clear();
+
+        #endregion
+
+        #region GLOBALS
+
+        public int GlobalsCount => globals.Count;
+
+        public Global<T> AddGlobal<T>(string name)
+        {
+            var global = new Global<T>(this, globals.Count, name);
+
+            globals.Add(global);
+
+            return global;
+        }
+
+        public Global GetGlobal(int index) => globals[index];
+        public Global<T> GetGlobal<T>(int index) => (Global<T>)globals[index];
+
+        public void ClearGlobals() => globals.Clear();
+
+        #endregion
 
         public void RemapImportsAndExports(Dictionary<INode, INode> remappedNodes)
         {
@@ -162,7 +199,7 @@ namespace Spaghett.Core
             if (node.Runtime != null)
                 throw new InvalidOperationException("Node already belongs to a runtime and cannot be added");
 
-            node.AssignRuntime(this);
+            node.Initialize(this);
 
             nodes.Add(node);
         }
@@ -185,14 +222,30 @@ namespace Spaghett.Core
                 throw new ArgumentException($"Node of type {type} is not compatible with runtime {this}");
 
             var node = (N)Activator.CreateInstance(type);
-            node.AssignRuntime(this);
+            node.Initialize(this);
 
             nodes.Add(node);
             return node;
         }
 
-        public override bool RemoveNode(INode node) => nodes.Remove((N)node);
-        public override int RemoveNodes(Predicate<INode> predicate) => nodes.RemoveAll(predicate);
+        public override bool RemoveNode(INode node)
+        {
+            if (nodes.Remove((N)node))
+            {
+                node.Dispose();
+                return true;
+            }
+
+            return false;
+        }
+        public override int RemoveNodes(Predicate<INode> predicate)
+        {
+            foreach (var node in nodes)
+                if (predicate(node))
+                    node.Dispose();
+
+            return nodes.RemoveAll(predicate);
+        }
 
         public override Type GetCompatibleNodeType(Type type)
         {

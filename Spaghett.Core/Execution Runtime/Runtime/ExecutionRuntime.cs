@@ -235,6 +235,9 @@ namespace Spaghett.Runtimes.Execution
             // map locals and stores first
             foreach (var node in Nodes)
             {
+                if (node.FixedGlobalRefCount > 0)
+                    _requiresScopeData = true;
+
                 for (int i = 0; i < node.FixedLocalsCount; i++)
                 {
                     switch (node.GetLocalDataClass(i))
@@ -843,6 +846,85 @@ namespace Spaghett.Runtimes.Execution
             }
 
             context.UnpinFrame();
+        }
+
+        public void MapGlobals(IGlobalValue[] globals, C context)
+        {
+            if (!context.TryEnterRuntimeOnce(this))
+                throw new InvalidOperationException("MapGlobals can only be called at the top runtime, but the runtime has already been entered in given context.");
+
+            try
+            {
+                BeginStackFrame(context);
+
+                MapGlobalsInternal(globals, context);
+            }
+            finally
+            {
+                EndStackFrame(context);
+
+                context.ExitRuntimeOnce(this);
+            }
+        }
+
+        public void UpdateGlobal<T>(Global<T> global, T value, C context)
+        {
+            if (!context.TryEnterRuntimeOnce(this))
+                throw new InvalidOperationException("Runtime has already been entered once. Make sure the context is empty when calling this.");
+
+            BeginStackFrame(context);
+
+            global.ValueChanged(value, context);
+
+            EndStackFrame(context);
+
+            context.ExitRuntimeOnce(this);
+        }
+
+        public void UpdateGlobalsToInitialValue(C context)
+        {
+            if (!context.TryEnterRuntimeOnce(this))
+                throw new InvalidOperationException("Runtime has already been entered once. Make sure the context is empty when calling this.");
+
+            BeginStackFrame(context);
+
+            for (int i = 0; i < GlobalsCount; i++)
+                GetGlobal(i).UpdateToInitialValue(context);
+
+            EndStackFrame(context);
+
+            context.ExitRuntimeOnce(this);
+        }
+
+        public void ResetGlobalsToDefault(C context)
+        {
+            if (!context.TryEnterRuntimeOnce(this))
+                throw new InvalidOperationException("Runtime has already been entered once. Make sure the context is empty when calling this.");
+
+            BeginStackFrame(context);
+
+            for (int i = 0; i < GlobalsCount; i++)
+                GetGlobal(i).ResetValueToDefault(context);
+
+            EndStackFrame(context);
+
+            context.ExitRuntimeOnce(this);
+        }
+
+        internal void MapGlobalsInternal(IGlobalValue[] globals, C context)
+        {
+            if (globals == null)
+                throw new ArgumentNullException(nameof(globals));
+
+            if (globals.Length != GlobalsCount)
+                throw new ArgumentException("Globals array length must match the number of globals");
+
+            // Map the globals in this scope
+            context.CurrentScope.MapGlobals(globals);
+
+            // Go through all the nested nodes and map the globals for them
+            foreach (var nestedNode in GetNestedNodes(true))
+                ((NestedNode<C>)nestedNode).MapGlobals(globals, context);
         }
 
         #endregion

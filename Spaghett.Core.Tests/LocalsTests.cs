@@ -20,7 +20,7 @@ namespace Spaghett.Core.Tests
             var write = runtime.AddNode<DirectValueWrite<int>>();
             var source = runtime.AddNode<ValueConstant<int>>();
             var add = runtime.AddNode<TestAddNodeInt>();
-            var onWritten = runtime.AddNode<TestEvaluateOnImpulseNode<int>>();
+            var onWritten = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
 
             write.Value.Source = source;
             write.Variable.Target = local;

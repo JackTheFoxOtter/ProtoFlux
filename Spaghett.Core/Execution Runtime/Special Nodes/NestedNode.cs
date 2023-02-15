@@ -160,6 +160,7 @@ namespace Spaghett.Runtimes.Execution
         public readonly OutputList Outputs;
         public readonly MixedOperationList Operations;
         public readonly CallList Impulses;
+        public readonly GlobalRefList GlobalRefs;
 
         public IOutput GetTargetExport(IOutput output)
         {
@@ -193,6 +194,7 @@ namespace Spaghett.Runtimes.Execution
             Outputs.Clear();
             Impulses.Clear();
             Operations.Clear();
+            GlobalRefs.Clear();
 
             _inputMappings.Clear();
             _outputMappings.Clear();
@@ -247,9 +249,7 @@ namespace Spaghett.Runtimes.Execution
             }
 
             for (int i = 0; i < Target.ImpulseExportCount; i++)
-            {
                 Impulses.AddImpulse();
-            }
 
             for (int i = 0; i < Target.ImpulseImportsCount; i++)
             {
@@ -258,9 +258,12 @@ namespace Spaghett.Runtimes.Execution
                 else
                     Operations.AddSyncOperation();
             }
+
+            for (int i = 0; i < Target.GlobalsCount; i++)
+                Target.GetGlobal(i).AddMatchingTypeToList(GlobalRefs);
         }
 
-        protected void EnterTargetFrame(C context)
+        internal void EnterTargetFrame(C context)
         {
             var selfRuntime = (ExecutionRuntime<C>)context.CurrentRuntime;
 
@@ -277,7 +280,7 @@ namespace Spaghett.Runtimes.Execution
             context.PushImpulseExportHandler(OnImpulseExport);
         }
 
-        protected void ExitTargetFrame(C context)
+        internal void ExitTargetFrame(C context)
         {
             context.PopImpulseExportHandler();
 
@@ -306,6 +309,53 @@ namespace Spaghett.Runtimes.Execution
                 Target.ExecuteSequence((ISyncOperation)Target.GetImpulseImport(index), context);
 
             return FinishOperations(context);
+        }
+
+        void OnGlobalRefsChanged<T>(int index, T value, C context)
+        {
+            if (!context.TryEnterRuntimeOnce(Target))
+                return;
+
+            EnterTargetFrame(context);
+
+            Target.GetGlobal<T>(index).ValueChanged(value, context);
+
+            ExitTargetFrame(context);
+
+            context.ExitRuntimeOnce(Target);
+        }
+
+        internal void MapGlobals(IGlobalValue[] scopeGlobals, C context)
+        {
+            // The target runtime doesn't have any globals at all, no need to worry about mapping them!
+            if (GlobalRefs.Count == 0)
+                return;
+
+            // We can only map the globals once for each runtime - if the runtime is recursed into itself
+            // only the top-most instance gets the globals mapped
+            if (!context.TryEnterRuntimeOnce(Target))
+                return;
+
+            // Create new array and map the nested globals
+            var nestedGlobals = new IGlobalValue[GlobalRefs.Count];
+
+            for (int i = 0; i < GlobalRefs.Count; i++)
+            {
+                var global = GlobalRefs.GetUntypedGlobalRef(i).UntypedGlobal;
+
+                if (global == null)
+                    continue;
+
+                nestedGlobals[i] = scopeGlobals[global.Index];
+            }
+
+            EnterTargetFrame(context);
+
+            Target.MapGlobalsInternal(nestedGlobals, context);
+
+            ExitTargetFrame(context);
+
+            context.ExitRuntimeOnce(Target);
         }
 
         IOperation FinishOperations(C context)

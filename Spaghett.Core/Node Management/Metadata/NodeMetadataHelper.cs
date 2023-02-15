@@ -69,6 +69,8 @@ namespace Spaghett.Core
                         metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, field, DataClass.Object));
                     else if (genericDefinition == typeof(Reference<>))
                         metadata.FixedReferences.Add(new ReferenceMetadata(metadata.FixedReferenceCount, field));
+                    else if (genericDefinition == typeof(GlobalRef<>))
+                        metadata.FixedGlobalRefs.Add(new GlobalRefMetadata(metadata.FixedGlobalRefCount, field));
                 }
                 else if (typeof(IImpulse).IsAssignableFrom(field.FieldType))
                     metadata.FixedImpulses.Add(new ImpulseMetadata(metadata.FixedImpulseCount, field));
@@ -82,8 +84,10 @@ namespace Spaghett.Core
                     metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, field));
                 else if (field.FieldType == typeof(AsyncOperationList))
                     metadata.DynamicOperations.Add(new OperationListMetadata(metadata.DynamicOperationCount, field, false, true));
-                else if(field.FieldType == typeof(MixedOperationList))
+                else if (field.FieldType == typeof(MixedOperationList))
                     metadata.DynamicOperations.Add(new OperationListMetadata(metadata.DynamicOperationCount, field, true, true));
+                else if (field.FieldType == typeof(GlobalRefList))
+                    metadata.DynamicGlobalRefs.Add(new GlobalRefListMetadata(metadata.DynamicGlobalRefCount, field));
             }
 
             // TODO!!! Can be both self-output and have additional outputs?

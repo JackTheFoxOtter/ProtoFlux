@@ -15,6 +15,8 @@ namespace Spaghett.Core
         /// </summary>
         readonly INode[] path;
 
+        public INode this[int index] => GetNode(index);
+
         public INode GetNode(int index)
         {
             if (path == null || index < 0 || index >= path.Length)
@@ -74,9 +76,14 @@ namespace Spaghett.Core
         public override string ToString()
         {
             if(path == null)
-                return string.Empty;
+                return "(Root)";
             else
-                return string.Join(" -> ", path.Select(n => n.ToString()));
+                return "(Root) -> " + string.Join(" -> ", path.Select(n => {
+                    if (n is INestedNode nested)
+                        return nested.TargetGroup.Name;
+                    else
+                        return n.ToString();
+                }));
         }
 
         public int CompareTo(NodeContextPath other)
@@ -99,6 +106,20 @@ namespace Spaghett.Core
             }
 
             return 0;
+        }
+
+        public int FindSharedRootLength(NodeContextPath other)
+        {
+            for(int i = 0; i < PathLength; i++)
+            {
+                if (i == other.PathLength)
+                    return i;
+
+                if (this[i] != other[i])
+                    return i;
+            }
+
+            return PathLength;
         }
     }
 }

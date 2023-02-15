@@ -15,10 +15,12 @@ namespace Weavers
         Output,
         Impulse,
         Operation,
+        GlobalRef,
         InputList,
         OutputList,
         ImpulseList,
         OperationList,
+        GlobalRefList,
     }
 
     public class ElementData
@@ -107,6 +109,8 @@ namespace Weavers
 
             int operationIndex = 0;
             int operationListIndex = 0;
+            int globalRefIndex = 0;
+            int globalRefListIndex = 0;
 
             foreach (var element in elementTypes)
             {
@@ -127,6 +131,10 @@ namespace Weavers
                             processor.Emit(OpCodes.Ldc_I4, operationIndex++);
                         else if (element.type == ElementType.OperationList)
                             processor.Emit(OpCodes.Ldc_I4, operationListIndex++);
+                        else if (element.type == ElementType.GlobalRef)
+                            processor.Emit(OpCodes.Ldc_I4, globalRefIndex++);
+                        else if (element.type == ElementType.GlobalRefList)
+                            processor.Emit(OpCodes.Ldc_I4, globalRefListIndex++);
                     }
 
                     processor.Emit(OpCodes.Newobj, fieldCtor);
@@ -372,6 +380,8 @@ namespace Weavers
                 case ElementType.ImpulseList:
                 case ElementType.OperationList:
                 case ElementType.Operation:
+                case ElementType.GlobalRef:
+                case ElementType.GlobalRefList:
                     // must be readonly
                     if (!field.IsInitOnly)
                         throw new Exception($"Field {field.Name} on {field.DeclaringType.Name} must be marked as readonly");
@@ -478,6 +488,9 @@ namespace Weavers
             if (typename.Contains("OperationList"))
                 return ElementType.OperationList;
 
+            if (typename.StartsWith("GlobalRefList"))
+                return ElementType.GlobalRefList;
+
             if (typename.Contains("ValueInput"))
                 return ElementType.Input;
 
@@ -495,6 +508,9 @@ namespace Weavers
 
             if (typename.Contains("Operation"))
                 return ElementType.Operation;
+
+            if (typename.StartsWith("GlobalRef"))
+                return ElementType.GlobalRef;
 
             return ElementType.NONE;
         }

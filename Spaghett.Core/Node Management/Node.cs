@@ -11,7 +11,8 @@ namespace Spaghett.Core
     public interface INode
     {
         NodeRuntime Runtime { get; }
-        void AssignRuntime(NodeRuntime runtime);
+        void Initialize(NodeRuntime runtime);
+        void Dispose();
 
         NodeMetadata Metadata { get; }
 
@@ -29,6 +30,7 @@ namespace Spaghett.Core
         int FixedImpulseCount { get; }
         int FixedOperationCount { get; }
         int FixedReferenceCount { get; }
+        int FixedGlobalRefCount { get; }
         int DynamicInputCount { get; }
         int DynamicOutputCount { get; }
         int DynamicImpulseCount { get; }
@@ -77,6 +79,12 @@ namespace Spaghett.Core
         void SetReferenceTarget(int index, INode target);
         bool TrySetReferenceTarget(int index, INode target);
 
+        string GetGlobalRefName(int index);
+        Type GetGlobalRefValueType(int index);
+        Global GetGlobalRefBinding(int index);
+        void SetGlobalRefBinding(int index, Global binding);
+        bool TrySetGlobalRefBinding(int index, Global binding);
+
         void CopyDynamicOutputLayout(INode source);
         void CopyDynamicOperationLayout(INode source);
     }
@@ -86,12 +94,24 @@ namespace Spaghett.Core
         public NodeRuntime Runtime { get; private set; }
 
         // Should hide this? This should never be called by user, but it will require some casting
-        public void AssignRuntime(NodeRuntime runtime)
+        public void Initialize(NodeRuntime runtime)
         {
             if (Runtime != null)
                 throw new InvalidOperationException("Runtime is already assigned to this node");
 
             Runtime = runtime;
+        }
+
+        public void Dispose()
+        {
+            if (Runtime == null)
+                throw new InvalidOperationException("Node hasn't been initialized");
+
+            // Unassign all the global refs
+            for (int i = 0; i < FixedGlobalRefCount; i++)
+                SetGlobalRefBinding(i, null);
+
+            Runtime = null;
         }
 
         public int Index { get; set; }
@@ -161,6 +181,7 @@ namespace Spaghett.Core
         public virtual int FixedImpulseCount => Metadata.FixedImpulseCount;
         public virtual int FixedOperationCount => Metadata.FixedOperationCount;
         public virtual int FixedReferenceCount => Metadata.FixedReferenceCount;
+        public virtual int FixedGlobalRefCount => Metadata.FixedGlobalRefCount;
         public virtual int DynamicInputCount => Metadata.DynamicInputCount;
         public virtual int DynamicOutputCount => Metadata.DynamicOutputCount;
         public virtual int DynamicImpulseCount => Metadata.DynamicImpulseCount;
@@ -719,6 +740,39 @@ namespace Spaghett.Core
             target.SetValue(value, node);
 
             info.Field.SetValue(this, value);
+
+            return true;
+        }
+
+        public virtual string GetGlobalRefName(int index) => Metadata.FixedGlobalRefs[index].Name;
+        public virtual Type GetGlobalRefValueType(int index) => Metadata.FixedGlobalRefs[index].ValueType;
+        public virtual Global GetGlobalRefBinding(int index)
+        {
+            var info = Metadata.FixedGlobalRefs[index];
+
+            var value = info.Field.GetValue(this);
+            var target = info.Field.FieldType.GetProperty("Global");
+
+            return (Global)target.GetValue(value);
+        }
+        public virtual void SetGlobalRefBinding(int index, Global binding)
+        {
+            if (!TrySetGlobalRefBinding(index, binding))
+                throw new ArgumentException($"Target is not compatible with the binding value type");
+        }
+
+        public virtual bool TrySetGlobalRefBinding(int index, Global binding)
+        {
+            var info = Metadata.FixedGlobalRefs[index];
+
+            // check the type
+            if (binding != null && binding.ValueType != info.ValueType)
+                return false;
+
+            var value = info.Field.GetValue(this);
+            var target = info.Field.FieldType.GetProperty("Global");
+
+            target.SetValue(value, binding);
 
             return true;
         }

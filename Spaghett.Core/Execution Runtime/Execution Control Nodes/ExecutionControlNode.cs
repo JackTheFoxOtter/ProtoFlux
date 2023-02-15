@@ -70,6 +70,8 @@ namespace Spaghett.Runtimes.Execution
 
         public int Index { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
+        public int FixedGlobalRefCount => throw new NotImplementedException();
+
         public abstract void Evaluate(C context);
 
         public IOperation GetOperation(int index)
@@ -287,7 +289,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public void AssignRuntime(NodeRuntime runtime)
+        public void Initialize(NodeRuntime runtime)
         {
             throw new NotImplementedException();
         }
@@ -358,6 +360,46 @@ namespace Spaghett.Runtimes.Execution
         }
 
         IOperationList INode.GetOperationList(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GetGlobalRefName(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Type GetGlobalRefValueType(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Global GetGlobalRefBinding(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetGlobalRefBinding(int index, Global binding)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool TrySetGlobalRefBinding(int index, Global binding)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void GlobalChanged<T>(int index, T newValue, C context)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void ListGlobalChanged<T>(int listIndex, int index, T newValue, C context)
         {
             throw new NotImplementedException();
         }
