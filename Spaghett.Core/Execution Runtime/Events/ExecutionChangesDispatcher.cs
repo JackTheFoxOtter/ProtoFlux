@@ -21,6 +21,8 @@ namespace Spaghett.Runtimes.Execution
             this.group = group;
         }
 
+        public void AllChanged() => group.AllChanged(changedNodes);
+
         public void OutputChanged(ElementPath<IOutput> node)
         {
             group.OutputChanged(node, changedNodes);

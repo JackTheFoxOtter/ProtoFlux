@@ -39,6 +39,26 @@ namespace Spaghett.Core
                     changedNodes.Add(node);
         }
 
+        public void AllChanged(HashSet<ElementPath<INode>> changedNodes)
+        {
+            if (!ChangeTrackingBuilt)
+                throw new InvalidOperationException("Change tracking data is not built");
+
+            foreach (var listeners in changeTrackingData.ChangeListeners)
+                foreach (var node in listeners.Value)
+                    changedNodes.Add(node);
+        }
+
+        public void AllChanged(SortedSet<ElementPath<INode>> changedNodes)
+        {
+            if (!ChangeTrackingBuilt)
+                throw new InvalidOperationException("Change tracking data is not built");
+
+            foreach (var listeners in changeTrackingData.ChangeListeners)
+                foreach (var node in listeners.Value)
+                    changedNodes.Add(node);
+        }
+
         public void RebuildChangeTrackingData()
         {
             if (ChangeTrackingBuilt)
