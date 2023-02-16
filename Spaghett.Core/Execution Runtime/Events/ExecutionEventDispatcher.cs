@@ -45,14 +45,14 @@ namespace Spaghett.Runtimes.Execution
 
             foreach(var e in scheduledEvents)
             {
-                MoveToContext(currentPath, e.path, context);
+                context.MoveToContext(currentPath, e.path);
                 currentPath = e.path;
 
                 e.handler(context, e.eventData);
             }
 
             // Exit back to root
-            MoveToContext(currentPath, new NodeContextPath(), context);
+            context.MoveToContext(currentPath, new NodeContextPath());
 
             context.UnpinFrame();
             runtime.EndStackFrame(context);
@@ -61,26 +61,5 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public void ClearEvents() => scheduledEvents.Clear();
-
-        void MoveToContext(NodeContextPath previousPath, NodeContextPath nextPath, C context)
-        {
-            var sharedRootLength = previousPath.FindSharedRootLength(nextPath);
-
-            int position = previousPath.PathLength;
-
-            // Exit the contexts, all the way to the shared root
-            while (position > sharedRootLength)
-            {
-                context.UnpinFrame();
-                ((NestedNode<C>)previousPath[--position]).ExitTargetFrame(context);
-            }
-
-            // Nest into the target path
-            while (position < nextPath.PathLength)
-            {
-                ((NestedNode<C>)nextPath[position++]).EnterTargetFrame(context);
-                context.PinFrame();
-            }
-        }
     }
 }
