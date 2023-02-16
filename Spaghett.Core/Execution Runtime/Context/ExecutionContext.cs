@@ -115,12 +115,17 @@ namespace Spaghett.Runtimes.Execution
 
         HashSet<IExecutionRuntime> onceEnteredRuntimes = new HashSet<IExecutionRuntime>();
 
-        public ExecutionContext(SharedExecutionScope scope = null)
+        public ExecutionContext() : this(new SharedExecutionScope())
+        {
+
+        }
+
+        public ExecutionContext(SharedExecutionScope scope)
         {
             Values = new ValueStack();
             Objects = new ObjectStack();
 
-            SharedScope = scope ?? new SharedExecutionScope();
+            SharedScope = scope;
         }
 
         public void SetStackLayout(short[] layout, short valueSize, short objectSize)
