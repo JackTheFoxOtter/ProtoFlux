@@ -30,12 +30,17 @@ namespace Spaghett.Core.Tests
 
             group.RebuildChangeTrackingData();
 
+            Assert.AreEqual(1, group.ContinuousChanges.Count, "Should have just 1 continous change");
+            Assert.AreEqual(2, group.ActiveChangeSources.Count, "Should have 2 relevant change sources");
+
+            Assert.IsTrue(group.ActiveChangeSources.Contains(new ElementPath<IOutput>(changeA.Output)));
+            Assert.IsTrue(group.ActiveChangeSources.Contains(new ElementPath<IOutput>(changeB.Output)));
+
             var changedNodes = new HashSet<ElementPath<INode>>();
 
             group.OutputChanged(new ElementPath<IOutput>(changeA.Output), changedNodes);
 
-            Assert.AreEqual(1, group.ContinuousChanges.Count);
-            Assert.AreEqual(1, changedNodes.Count);
+            Assert.AreEqual(1, changedNodes.Count, "Only one node should be changed");
 
             Assert.AreEqual(listener1, group.ContinuousChanges[0].element);
             Assert.AreEqual(listener0, changedNodes.First().element);
@@ -44,6 +49,12 @@ namespace Spaghett.Core.Tests
 
             group.MarkChangeTrackingDirty();
             group.RebuildChangeTrackingData();
+
+            Assert.AreEqual(3, group.ActiveChangeSources.Count, "Should now have 3 relevant change sources with continous source gone");
+
+            Assert.IsTrue(group.ActiveChangeSources.Contains(new ElementPath<IOutput>(changeA.Output)));
+            Assert.IsTrue(group.ActiveChangeSources.Contains(new ElementPath<IOutput>(changeB.Output)));
+            Assert.IsTrue(group.ActiveChangeSources.Contains(new ElementPath<IOutput>(changeC.Output)));
 
             changedNodes.Clear();
             group.OutputChanged(new ElementPath<IOutput>(changeA.Output), changedNodes);
@@ -115,6 +126,10 @@ namespace Spaghett.Core.Tests
 
             rootGroup.RebuildChangeTrackingData();
 
+            Assert.AreEqual(2, rootGroup.ActiveChangeSources.Count, "Both change sources should be relevant now");
+            Assert.IsTrue(rootGroup.ActiveChangeSources.Contains(new ElementPath<IOutput>(rootChange0.Output)));
+            Assert.IsTrue(rootGroup.ActiveChangeSources.Contains(new ElementPath<IOutput>(rootChange1.Output)));
+
             Assert.AreEqual(0, rootGroup.ContinuousChanges.Count, "There should be no continous changes at this point");
 
             var changedNodes = new HashSet<ElementPath<INode>>();
@@ -145,6 +160,7 @@ namespace Spaghett.Core.Tests
             rootGroup.MarkChangeTrackingDirty();
             rootGroup.RebuildChangeTrackingData();
 
+            Assert.AreEqual(0, rootGroup.ActiveChangeSources.Count, "There should be no active change sources, since all is continous");
             Assert.AreEqual(4, rootGroup.ContinuousChanges.Count, "There should be 4 continuous changes at this point.");
 
             Assert.IsTrue(rootGroup.ContinuousChanges.Contains(new ElementPath<INode>(rootListener)));
