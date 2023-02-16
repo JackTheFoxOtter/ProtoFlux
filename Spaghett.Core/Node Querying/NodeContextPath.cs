@@ -50,6 +50,11 @@ namespace Spaghett.Core
             if (other.path == null)
                 return path == null;
 
+            // A quick reference check. If the paths are the same and share same reference
+            // this skips having to equal each element piece by piece
+            if (path == other.path)
+                return true;
+
             if (path.Length != other.path.Length)
                 return false;
 
@@ -110,6 +115,10 @@ namespace Spaghett.Core
 
         public int FindSharedRootLength(NodeContextPath other)
         {
+            // Quick check. If the path reference equals, then the paths are fully shared and we don't need to do element-wise checks
+            if (this.path == other.path)
+                return PathLength;
+
             for(int i = 0; i < PathLength; i++)
             {
                 if (i == other.PathLength)
