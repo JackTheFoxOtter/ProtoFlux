@@ -17,7 +17,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public readonly ValueOutput<T> Value;
         public readonly ValueOutput<bool> HasValue;
 
-        public override void Evaluate(ExecutionContext context)
+        protected override void Compute(ExecutionContext context)
         {
             var value = Nullable.ReadObject(context);
 

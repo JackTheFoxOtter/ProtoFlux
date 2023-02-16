@@ -17,7 +17,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public readonly ValueOutput<T> Output;
         public readonly ValueOutput<int> InputCount;
 
-        public override void Evaluate(ExecutionContext context)
+        protected override void Compute(ExecutionContext context)
         {
             var _index = Index.ReadValue(context);
 
@@ -35,7 +35,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public readonly ObjectOutput<T> Output;
         public readonly ValueOutput<int> InputCount;
 
-        public override void Evaluate(ExecutionContext context)
+        protected override void Compute(ExecutionContext context)
         {
             var _index = Index.ReadObject(context);
 
