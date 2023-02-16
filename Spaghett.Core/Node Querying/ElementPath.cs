@@ -24,6 +24,12 @@ namespace Spaghett.Core
             this.element = element;
         }
 
+        public ElementPath(E element, params INode[] path)
+        {
+            this.element = element;
+            this.path = new NodeContextPath(path);
+        }
+
         public ElementPath<E> Nest(INode node) => new ElementPath<E>(element, path.Nest(node));
 
         public bool Equals(ElementPath<E> other)

@@ -70,8 +70,7 @@ namespace Spaghett.Core.Tests
             Assert.IsTrue(changedNodes.Any(n => n.element == listener1));
         }
 
-        // TODO!!! Finish this test
-        /*[TestMethod]
+        [TestMethod]
         public void NestedChangeTracking()
         {
             var rootGroup = new NodeGroup("Root");
@@ -95,7 +94,6 @@ namespace Spaghett.Core.Tests
             nestedListener.A.Source = nestedNest.Outputs.AddValueOutput<int>();
 
             var nestedContinuous = nestedRuntime.AddNode<TestContinuousChange>();
-            //nestedListener.B.Source = nestedContinuous.Output;
 
             nestedRuntime.AddExport(nestedListener.Output);
             superNestedRuntime.AddExport(superNest.Outputs.AddValueOutput<int>());
@@ -116,16 +114,43 @@ namespace Spaghett.Core.Tests
             rootListener.B.Source = rootSuper0.Outputs.GetValueOutput<int>(0);
 
             rootGroup.RebuildChangeTrackingData();
-            Console.WriteLine(rootGroup.DebugChangeTrackingData());
+
+            Assert.AreEqual(0, rootGroup.ContinuousChanges.Count, "There should be no continous changes at this point");
 
             var changedNodes = new HashSet<ElementPath<INode>>();
             var changedOutput = new ElementPath<IOutput>(rootChange1.Output);
+
             rootGroup.OutputChanged(changedOutput, changedNodes);
 
-            Console.WriteLine();
+            Assert.AreEqual(3, changedNodes.Count, "There should be 3 affected nodes");
 
-            foreach (var node in changedNodes)
-                Console.WriteLine(node);
-        }*/
+            Assert.IsTrue(changedNodes.Contains(new ElementPath<INode>(nestedListener, rootNest1)));
+            Assert.IsTrue(changedNodes.Contains(new ElementPath<INode>(nestedListener, rootSuper0, superNest)));
+            Assert.IsTrue(changedNodes.Contains(new ElementPath<INode>(rootListener)));
+
+            changedOutput = new ElementPath<IOutput>(rootChange0.Output);
+            rootGroup.OutputChanged(changedOutput, changedNodes);
+
+            Assert.AreEqual(4, changedNodes.Count, "There should be 4 affected nodes now");
+
+            Assert.IsTrue(changedNodes.Contains(new ElementPath<INode>(nestedListener, rootNest0)));
+            Assert.IsTrue(changedNodes.Contains(new ElementPath<INode>(nestedListener, rootNest1)));
+            Assert.IsTrue(changedNodes.Contains(new ElementPath<INode>(nestedListener, rootSuper0, superNest)));
+            Assert.IsTrue(changedNodes.Contains(new ElementPath<INode>(rootListener)));
+
+            // Plug in a continous change in the nested listener, which should make 4 continous changes now
+            nestedListener.B.Source = nestedContinuous.Output;
+
+            nestedGroup.MarkChangeTrackingDirty();
+            rootGroup.MarkChangeTrackingDirty();
+            rootGroup.RebuildChangeTrackingData();
+
+            Assert.AreEqual(4, rootGroup.ContinuousChanges.Count, "There should be 4 continuous changes at this point.");
+
+            Assert.IsTrue(rootGroup.ContinuousChanges.Contains(new ElementPath<INode>(rootListener)));
+            Assert.IsTrue(rootGroup.ContinuousChanges.Contains(new ElementPath<INode>(nestedListener, rootNest0)));
+            Assert.IsTrue(rootGroup.ContinuousChanges.Contains(new ElementPath<INode>(nestedListener, rootNest1)));
+            Assert.IsTrue(rootGroup.ContinuousChanges.Contains(new ElementPath<INode>(nestedListener, rootSuper0, superNest)));
+        }
     }
 }
