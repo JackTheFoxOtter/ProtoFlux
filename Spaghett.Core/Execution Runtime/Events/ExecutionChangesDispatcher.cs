@@ -26,6 +26,11 @@ namespace Spaghett.Runtimes.Execution
             group.OutputChanged(node, changedNodes);
         }
 
+        public void ClearChanges()
+        {
+            changedNodes.Clear();
+        }
+
         public void DispatchChanges(ExecutionRuntime<C> runtime, C context)
         {
             runtime.BeginStackFrame(context);
