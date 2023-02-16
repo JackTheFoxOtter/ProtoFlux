@@ -12,6 +12,8 @@ namespace Spaghett.Runtimes.Execution
     public abstract class ExtendedExecutionContext<C> : ExecutionContext
         where C : ExtendedExecutionContext<C>
     {
+        public ExecutionChangesDispatcher<C> Changes { get; set; }
+
         ExecutionEventDispatcher<C> _eventDispatcher;
 
         /// <summary>
