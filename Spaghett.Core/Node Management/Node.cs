@@ -227,14 +227,14 @@ namespace Spaghett.Core
 
                 if (index < list.Count)
                 {
-                    listMetadata = metadata.DynamicOutputs[i];
+                    listMetadata = metadata.DynamicOutputs[index];
                     return list;
                 }
 
                 index -= list.Count;
             }
 
-            throw new ArgumentOutOfRangeException(nameof(index));
+            throw new ArgumentOutOfRangeException(nameof(index), $"Could not find output. FixedOutputCount: {FixedOutputCount}. DynamicOutputCount: {DynamicOutputCount}. Node: {this}");
         }
 
         public virtual IOutput GetInputSource(int index)

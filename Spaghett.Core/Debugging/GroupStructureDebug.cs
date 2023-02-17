@@ -149,9 +149,9 @@ namespace Spaghett.Core
             string actionInfo;
 
             if (listIndex >= 0)
-                actionInfo = $"{target.OwnerNode.GetOutputListName(listIndex)}[{index}]";
+                actionInfo = $"{target.OwnerNode.GetOperationList(listIndex)}[{index}]";
             else
-                actionInfo = $"{target.OwnerNode.GetOutputName(index)}";
+                actionInfo = $"{target.OwnerNode.GetOperation(index)}";
 
             return $"{actionInfo} on {target.OwnerNode.GetType().Name}";
         }
