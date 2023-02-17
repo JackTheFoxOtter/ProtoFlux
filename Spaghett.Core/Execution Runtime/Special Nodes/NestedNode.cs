@@ -439,11 +439,15 @@ namespace Spaghett.Runtimes.Execution
 
         protected override void Compute(C context)
         {
+            context.PushStackLayout();
+
             EnterNestedFrame(context);
 
             Target.RunEvaluation(context);
 
             FinishNestedFrame(context);
+
+            context.PopStackLayout();
         }
 
         void EnterNestedFrame(C context)

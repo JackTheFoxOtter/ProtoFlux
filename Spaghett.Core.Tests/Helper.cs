@@ -16,12 +16,12 @@ namespace Spaghett.Core.Tests
                 return 1f;
         }
 
-        public static void AssertCleanContext(Spaghett.Runtimes.Execution.ExecutionContext context)
+        public static void AssertCleanContext(Spaghett.Runtimes.Execution.ExecutionContext context, string message = "Expecting Clean")
         {
-            Assert.AreEqual(0, context.Values.Top);
-            Assert.AreEqual(0, context.Values.Bottom);
-            Assert.AreEqual(0, context.Objects.Top);
-            Assert.AreEqual(0, context.Objects.Bottom);
+            Assert.AreEqual(0, context.Values.Top, $"Value Stack Top - {message}");
+            Assert.AreEqual(0, context.Values.Bottom, $"Value Stack Bottom - {message}");
+            Assert.AreEqual(0, context.Objects.Top, $"Object Stack Top - {message}");
+            Assert.AreEqual(0, context.Objects.Bottom, $"Object Stack Bottom - {message}");
         }
     }
 }

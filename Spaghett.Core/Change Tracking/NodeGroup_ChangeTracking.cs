@@ -29,6 +29,36 @@ namespace Spaghett.Core
                     changedNodes.Add(node);
         }
 
+        public void OutputChanged(ElementPath<IOutput> output, SortedSet<ElementPath<INode>> changedNodes)
+        {
+            if (!ChangeTrackingBuilt)
+                throw new InvalidOperationException("Change tracking data is not built");
+
+            if (changeTrackingData.ChangeListeners.TryGetValue(output, out var nodes))
+                foreach (var node in nodes)
+                    changedNodes.Add(node);
+        }
+
+        public void AllChanged(HashSet<ElementPath<INode>> changedNodes)
+        {
+            if (!ChangeTrackingBuilt)
+                throw new InvalidOperationException("Change tracking data is not built");
+
+            foreach (var listeners in changeTrackingData.ChangeListeners)
+                foreach (var node in listeners.Value)
+                    changedNodes.Add(node);
+        }
+
+        public void AllChanged(SortedSet<ElementPath<INode>> changedNodes)
+        {
+            if (!ChangeTrackingBuilt)
+                throw new InvalidOperationException("Change tracking data is not built");
+
+            foreach (var listeners in changeTrackingData.ChangeListeners)
+                foreach (var node in listeners.Value)
+                    changedNodes.Add(node);
+        }
+
         public void RebuildChangeTrackingData()
         {
             if (ChangeTrackingBuilt)
@@ -268,6 +298,8 @@ namespace Spaghett.Core
                 // infinite recursion of nested nodes
                 changeTrackingData = new ChangeTrackingData();
             }
+
+            data.Sort();
 
             return data;
         }

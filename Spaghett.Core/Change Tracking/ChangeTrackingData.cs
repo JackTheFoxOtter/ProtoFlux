@@ -13,6 +13,11 @@ namespace Spaghett.Core
         public readonly Dictionary<ElementPath<IOutput>, HashSet<ElementPath<INode>>> ChangeListeners = new Dictionary<ElementPath<IOutput>, HashSet<ElementPath<INode>>>();
         public readonly Dictionary<IOutput, ChangeSourceInfo> ExportsInfo = new Dictionary<IOutput, ChangeSourceInfo>();
 
+        public void Sort()
+        {
+            ContinuousChanges.Sort();
+        }
+
         public void RegisterListener(ElementPath<IOutput> output, ElementPath<INode> node)
         {
             if(!ChangeListeners.TryGetValue(output, out var list))

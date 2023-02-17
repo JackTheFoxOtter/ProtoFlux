@@ -1,0 +1,80 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using Spaghett.Core;
+
+namespace Spaghett.Runtimes.Execution
+{
+    public class ExecutionChangesDispatcher<C>
+        where C : ExecutionContext
+    {
+        NodeGroup group;
+
+        SortedSet<ElementPath<INode>> changedNodes = new SortedSet<ElementPath<INode>>();
+
+        public ExecutionChangesDispatcher(NodeGroup group)
+        {
+            this.group = group;
+        }
+
+        public void AllChanged() => group.AllChanged(changedNodes);
+
+        public void OutputChanged(ElementPath<IOutput> node)
+        {
+            group.OutputChanged(node, changedNodes);
+        }
+
+        public void ClearChanges()
+        {
+            changedNodes.Clear();
+        }
+
+        public void DispatchChanges(ExecutionRuntime<C> runtime, C context)
+        {
+            runtime.BeginStackFrame(context);
+            context.PinFrame();
+
+            NodeContextPath currentPath = new NodeContextPath();
+
+            // run any continuous changes first
+            foreach(var element in group.ContinuousChanges)
+            {
+                var node = element.element;
+
+                if(node is IExecutionChangeListener<C> listener)
+                {
+                    context.MoveToContext(currentPath, element.path);
+                    currentPath = element.path;
+
+                    listener.Changed(context);
+                }
+            }
+
+            // dispatch any changed nodes
+            foreach(var element in changedNodes)
+            {
+                var node = element.element;
+
+                if(node is IExecutionChangeListener<C> listener)
+                {
+                    context.MoveToContext(currentPath, element.path);
+                    currentPath = element.path;
+
+                    listener.Changed(context);
+                }
+            }
+
+            changedNodes.Clear();
+
+            // Exit back to root
+            context.MoveToContext(currentPath, new NodeContextPath());
+
+            context.UnpinFrame();
+            runtime.EndStackFrame(context);
+        }
+    }
+}

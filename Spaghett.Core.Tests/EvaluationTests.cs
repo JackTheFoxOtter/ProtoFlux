@@ -244,6 +244,35 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void ExplicitEvaluationWithMultiplex()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var valueA = runtime.AddValueConstant(42);
+            var valueB = runtime.AddValueConstant(420);
+            var multiplex = runtime.AddNode<ValueMultiplex<int>>();
+            var evalPoint = runtime.AddNode<TestEvaluateValueOnCall<int>>();
+
+            multiplex.Inputs.AddInput(valueA);
+            multiplex.Inputs.AddInput(valueB);
+
+            evalPoint.Value.Source = multiplex.Output;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            var result = evalPoint.TestEvaluate(context);
+
+            runtime.EndStackFrame(context);
+
+            Helper.AssertCleanContext(context);
+        }
+
+        [TestMethod]
         public void ExplicitValueEvaluation()
         {
             var group = new NodeGroup("Group");
@@ -766,6 +795,8 @@ namespace Spaghett.Core.Tests
             // Remember that values are on stack, so they need to be popped in the opposite order
             Assert.AreEqual(A_VALUE * TestMultiOutputNode.B_FACTOR, context.Values.Pop<float>());
             Assert.AreEqual(A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
+
+            Helper.AssertCleanContext(context);
         }
 
         [TestMethod]
@@ -816,6 +847,8 @@ namespace Spaghett.Core.Tests
                 A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
 
             Assert.AreEqual(A_VALUE * TestMultiOutputNode.A_FACTOR, context.Values.Pop<float>());
+
+            Helper.AssertCleanContext(context);
         }
 
         [TestMethod]
@@ -862,6 +895,8 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual((1f + 2f + 3f + 4f) * -1f, context.Values.Pop<float>());
+
+            Helper.AssertCleanContext(context);
         }
 
         [TestMethod]
@@ -918,6 +953,44 @@ namespace Spaghett.Core.Tests
                 result += i * TestDynamicOutputNode.OUTPUT_FACTOR;
 
             Assert.AreEqual(result, context.Values.Pop<float>());
+
+            Helper.AssertCleanContext(context);
+        }
+
+        [TestMethod]
+        public void NestedNode()
+        {
+            var rootGroup = new NodeGroup("RootGroup");
+            var rootRuntime = rootGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var rootConst = rootRuntime.AddValueConstant(4f);
+
+            var nestedGroup = new NodeGroup("Nested");
+            var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var import = nestedRuntime.AddValueImport<float>();
+            var mul = nestedRuntime.AddNode<TestMultiplyNode>();
+
+            mul.A.Source = import;
+            mul.B.Source = import;
+
+            nestedRuntime.AddExport(mul);
+
+            var nested = rootRuntime.AddNestedNode(nestedRuntime);
+            nested.Inputs.SetInputSource(0, rootConst);
+
+            rootRuntime.AddExport(nested.Outputs.GetValueOutput<float>(0));
+
+            rootRuntime.Rebuild();
+            nestedRuntime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            rootRuntime.BeginStackFrame(context);
+            rootRuntime.RunEvaluation(context);
+            rootRuntime.EndStackFrame(context);
+
+            Assert.AreEqual(rootConst.Value * rootConst.Value, context.Values.Pop<float>());
+
+            Helper.AssertCleanContext(context);
         }
 
         [TestMethod]
@@ -971,7 +1044,11 @@ namespace Spaghett.Core.Tests
                 runtime.EndStackFrame(context);
 
                 Assert.AreEqual(Helper.Factorial(i), context.Values.Pop<float>());
+
+                Helper.AssertCleanContext(context, $"Expecting clean. Run Index: {i}");
             }
+
+            Helper.AssertCleanContext(context, "Expecting clean after all runs");
         }
     }
 }

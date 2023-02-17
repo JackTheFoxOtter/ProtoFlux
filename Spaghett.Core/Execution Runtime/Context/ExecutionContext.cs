@@ -115,12 +115,17 @@ namespace Spaghett.Runtimes.Execution
 
         HashSet<IExecutionRuntime> onceEnteredRuntimes = new HashSet<IExecutionRuntime>();
 
-        public ExecutionContext(SharedExecutionScope scope = null)
+        public ExecutionContext() : this(new SharedExecutionScope())
+        {
+
+        }
+
+        public ExecutionContext(SharedExecutionScope scope)
         {
             Values = new ValueStack();
             Objects = new ObjectStack();
 
-            SharedScope = scope ?? new SharedExecutionScope();
+            SharedScope = scope;
         }
 
         public void SetStackLayout(short[] layout, short valueSize, short objectSize)
@@ -613,6 +618,30 @@ namespace Spaghett.Runtimes.Execution
                 return Task.CompletedTask;
 
             return context.CurrentRuntime.ExecuteAsync(call.Target, context);
+        }
+
+        // Helpers
+
+        public static void MoveToContext<C>(this C context, NodeContextPath previousPath, NodeContextPath nextPath)
+            where C : ExecutionContext
+        {
+            var sharedRootLength = previousPath.FindSharedRootLength(nextPath);
+
+            int position = previousPath.PathLength;
+
+            // Exit the contexts, all the way to the shared root
+            while (position > sharedRootLength)
+            {
+                context.UnpinFrame();
+                ((NestedNode<C>)previousPath[--position]).ExitTargetFrame(context);
+            }
+
+            // Nest into the target path
+            while (position < nextPath.PathLength)
+            {
+                ((NestedNode<C>)nextPath[position++]).EnterTargetFrame(context);
+                context.PinFrame();
+            }
         }
     }
 }

@@ -447,7 +447,7 @@ namespace Spaghett.Runtimes.Execution
             return DataClass.Value;
         }
 
-        public override void Evaluate(C context)
+        public sealed override void Evaluate(C context)
         {
             var result = Compute(context);
             context.PopInputs();
@@ -494,7 +494,7 @@ namespace Spaghett.Runtimes.Execution
             return DataClass.Object;
         }
 
-        public override void Evaluate(C context)
+        public sealed override void Evaluate(C context)
         {
             var result = Compute(context);
             context.PopInputs();
@@ -509,7 +509,7 @@ namespace Spaghett.Runtimes.Execution
     {
         public override bool CanBeEvaluated => true;
 
-        public override void Evaluate(C context)
+        public sealed override void Evaluate(C context)
         {
             Compute(context);
             context.PopInputs();
