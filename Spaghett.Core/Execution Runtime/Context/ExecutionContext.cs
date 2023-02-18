@@ -200,7 +200,13 @@ namespace Spaghett.Runtimes.Execution
             return ref Unsafe.As<byte, T>(ref data);
         }
 
-        public T ReadStoredObject<T>(int offset) => (T)SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset];
+        public T ReadStoredObject<T>(int offset)
+        {
+            if (SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset] is T obj)
+                return obj;
+
+            return default;
+        }
         public void WriteStoredObject<T>(int offset, T value) => SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset] = value;
 
         public void AllocateFrame(IExecutionRuntime runtime, IExecutionNestedNode nestedNode)
