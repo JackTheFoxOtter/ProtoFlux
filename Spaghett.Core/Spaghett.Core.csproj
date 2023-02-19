@@ -147,6 +147,7 @@
     <Compile Include="Execution Runtime\Core Nodes\Flow\While.cs" />
     <Compile Include="Execution Runtime\Core Nodes\GetType.cs" />
     <Compile Include="Execution Runtime\Core Nodes\GlobalToOutput.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Input.cs" />
     <Compile Include="Execution Runtime\Core Nodes\LocalValue.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Multiplex.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Nullable\PackNullable.cs" />
