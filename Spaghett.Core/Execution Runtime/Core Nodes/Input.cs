@@ -10,7 +10,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     [ChangeSource]
     [NodeOverload("Core.Input")]
     public abstract class ExternalValueInput<C, T> : ValueFunctionNode<C, T>, IScopeEventListener<C>
-        where C : ExtendedExecutionContext<C>
+        where C : ExecutionContext
         where T : unmanaged
     {
         public T Value { get; private set; }
@@ -18,12 +18,14 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public abstract void AddedToScope(C context);
         public abstract void RemovedFromScope(C context);
 
-        public void SetValue(T value, C context)
+        public void SetValue(T value)
         {
             this.Value = value;
 
-            context.Changes.OutputChanged(new ElementPath<IOutput>(this, context.CaptureContextPath()));
+            NotifyValueChanged();
         }
+
+        protected abstract void NotifyValueChanged();
 
         protected override T Compute(C context) => Value;
     }
@@ -31,19 +33,21 @@ namespace Spaghett.Runtimes.Execution.Nodes
     [ChangeSource]
     [NodeOverload("Core.Input")]
     public abstract class ExternalObjectInput<C, T> : ObjectFunctionNode<C, T>, IScopeEventListener<C>
-        where C : ExtendedExecutionContext<C>
+        where C : ExecutionContext
     {
         public T Value { get; private set; }
 
         public abstract void AddedToScope(C context);
         public abstract void RemovedFromScope(C context);
 
-        public void SetValue(T value, C context)
+        public void SetValue(T value)
         {
             this.Value = value;
 
-            context.Changes.OutputChanged(new ElementPath<IOutput>(this, context.CaptureContextPath()));
+            NotifyValueChanged();
         }
+
+        protected abstract void NotifyValueChanged();
 
         protected override T Compute(C context) => Value;
     }
