@@ -13,7 +13,7 @@ namespace Spaghett.Runtimes.Execution
     public class ExecutionEventDispatcher<C>
         where C : ExecutionContext
     {
-        readonly struct Event
+        readonly struct Event : IEquatable<Event>, IComparable<Event>
         {
             public readonly NodeContextPath path;
             public readonly NodeEventHandler<C> handler;
@@ -25,16 +25,22 @@ namespace Spaghett.Runtimes.Execution
                 this.handler = handler;
                 this.eventData = eventData;
             }
+
+            public int CompareTo(Event other) => path.CompareTo(other.path);
+            public bool Equals(Event other) => handler == other.handler && path.Equals(other.path) && ReferenceEquals(eventData, other.eventData);
         }
 
-        public int ScheduledEventCount => scheduledEvents.Count;
+        public int ScheduledEventCount => ScheduledOrderedEventCount + ScheduledUnorderedEventCount;
+        public int ScheduledOrderedEventCount => orderedEvents.Count;
+        public int ScheduledUnorderedEventCount => unorderedEvents.Count;
 
-        List<Event> scheduledEvents = new List<Event>();
+        List<Event> orderedEvents = new List<Event>();
+        List<Event> unorderedEvents = new List<Event>();
 
-        public void ScheduleEvent(NodeContextPath path, NodeEventHandler<C> handler, object eventData) =>
-            scheduledEvents.Add(new Event(path, handler, eventData));
+        public void ScheduleEvent(NodeContextPath path, NodeEventHandler<C> handler, object eventData, bool ordered = true) =>
+            (ordered ? orderedEvents : unorderedEvents).Add(new Event(path, handler, eventData));
 
-        public void ScheduleEvent(NodeContextPath path, Action<C> handler) => ScheduleEvent(path, (context, eventData) => handler(context), null);
+        public void ScheduleEvent(NodeContextPath path, Action<C> handler, bool ordered = true) => ScheduleEvent(path, (context, eventData) => handler(context), null, ordered);
 
         public void DispatchEvents(ExecutionRuntime<C> runtime, C context)
         {
@@ -43,7 +49,18 @@ namespace Spaghett.Runtimes.Execution
 
             NodeContextPath currentPath = new NodeContextPath();
 
-            foreach(var e in scheduledEvents)
+            foreach(var e in orderedEvents)
+            {
+                context.MoveToContext(currentPath, e.path);
+                currentPath = e.path;
+
+                e.handler(context, e.eventData);
+            }
+
+            // Unordered events can be sorted, which reduces the number of transitions between contexts
+            unorderedEvents.Sort();
+
+            foreach (var e in unorderedEvents)
             {
                 context.MoveToContext(currentPath, e.path);
                 currentPath = e.path;
@@ -57,9 +74,10 @@ namespace Spaghett.Runtimes.Execution
             context.UnpinFrame();
             runtime.EndStackFrame(context);
 
-            scheduledEvents.Clear();
+            orderedEvents.Clear();
+            unorderedEvents.Clear();
         }
 
-        public void ClearEvents() => scheduledEvents.Clear();
+        public void ClearEvents() => orderedEvents.Clear();
     }
 }
