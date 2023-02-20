@@ -135,6 +135,7 @@
     <Compile Include="Execution Runtime\Core Nodes\ContinuouslyChangingRelay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Demultiplex.cs" />
     <Compile Include="Execution Runtime\Core Nodes\EvaluationPoint.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\ExternalDisplay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncFor.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncRangeLoop.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncWhile.cs" />
