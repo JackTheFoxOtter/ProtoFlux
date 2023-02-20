@@ -9,45 +9,67 @@ namespace Spaghett.Runtimes.Execution.Nodes
 {
     [ChangeSource]
     [NodeOverload("Core.Input")]
-    public abstract class ExternalValueInput<C, T> : ValueFunctionNode<C, T>, IScopeEventListener<C>
-        where C : ExecutionContext
+    public class ExternalValueInput<C, T> : ValueFunctionNode<C, T>, IScopeEventListener<C>
+        where C : ExtendedExecutionContext<C>
         where T : unmanaged
     {
         public T Value { get; private set; }
 
-        public abstract void AddedToScope(C context);
-        public abstract void RemovedFromScope(C context);
+        Dictionary<NodeContextPath, ExecutionChangesDispatcher<C>> _changeListeners = new Dictionary<NodeContextPath, ExecutionChangesDispatcher<C>>();
+
+        public void AddedToScope(C context)
+        {
+            var path = context.CaptureContextPath();
+            var changes = context.Changes;
+
+            _changeListeners.Add(path, changes);
+        }
+
+        public void RemovedFromScope(C context)
+        {
+            _changeListeners.Remove(context.CaptureContextPath());
+        }
 
         public void SetValue(T value)
         {
             this.Value = value;
 
-            NotifyValueChanged();
+            foreach (var listener in _changeListeners)
+                listener.Value.OutputChanged(new ElementPath<IOutput>(this, listener.Key));
         }
-
-        protected abstract void NotifyValueChanged();
 
         protected override T Compute(C context) => Value;
     }
 
     [ChangeSource]
     [NodeOverload("Core.Input")]
-    public abstract class ExternalObjectInput<C, T> : ObjectFunctionNode<C, T>, IScopeEventListener<C>
-        where C : ExecutionContext
+    public class ExternalObjectInput<C, T> : ObjectFunctionNode<C, T>, IScopeEventListener<C>
+        where C : ExtendedExecutionContext<C>
     {
         public T Value { get; private set; }
 
-        public abstract void AddedToScope(C context);
-        public abstract void RemovedFromScope(C context);
+        Dictionary<NodeContextPath, ExecutionChangesDispatcher<C>> _changeListeners = new Dictionary<NodeContextPath, ExecutionChangesDispatcher<C>>();
+
+        public void AddedToScope(C context)
+        {
+            var path = context.CaptureContextPath();
+            var changes = context.Changes;
+
+            _changeListeners.Add(path, changes);
+        }
+
+        public void RemovedFromScope(C context)
+        {
+            _changeListeners.Remove(context.CaptureContextPath());
+        }
 
         public void SetValue(T value)
         {
             this.Value = value;
 
-            NotifyValueChanged();
+            foreach (var listener in _changeListeners)
+                listener.Value.OutputChanged(new ElementPath<IOutput>(this, listener.Key));
         }
-
-        protected abstract void NotifyValueChanged();
 
         protected override T Compute(C context) => Value;
     }
