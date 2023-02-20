@@ -9,11 +9,14 @@ namespace Spaghett.Runtimes.Execution.Nodes
 {
     [ChangeSource]
     [NodeOverload("Core.Input")]
-    public class ValueInput<C, T> : ValueFunctionNode<C, T>
+    public abstract class ExternalValueInput<C, T> : ValueFunctionNode<C, T>, IScopeEventListener<C>
         where C : ExtendedExecutionContext<C>
         where T : unmanaged
     {
         public T Value { get; private set; }
+
+        public abstract void AddedToScope(C context);
+        public abstract void RemovedFromScope(C context);
 
         public void SetValue(T value, C context)
         {
@@ -27,10 +30,13 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
     [ChangeSource]
     [NodeOverload("Core.Input")]
-    public class ObjectInput<C, T> : ObjectFunctionNode<C, T>
+    public abstract class ExternalObjectInput<C, T> : ObjectFunctionNode<C, T>, IScopeEventListener<C>
         where C : ExtendedExecutionContext<C>
     {
         public T Value { get; private set; }
+
+        public abstract void AddedToScope(C context);
+        public abstract void RemovedFromScope(C context);
 
         public void SetValue(T value, C context)
         {
