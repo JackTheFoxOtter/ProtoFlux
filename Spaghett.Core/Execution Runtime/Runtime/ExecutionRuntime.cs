@@ -809,7 +809,10 @@ namespace Spaghett.Runtimes.Execution
 
         public void EndStackFrame(C context)
         {
-            context.DeallocateFrame();
+            if (context.CurrentRuntime == this)
+                context.DeallocateFrame();
+            else
+                throw new InvalidOperationException("Runtime mismatch, cannot EndStackFrame for another runtime!");
         }
 
         internal void InvokeImpulseExport(C context, int index)
