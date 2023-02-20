@@ -74,6 +74,7 @@
     <Compile Include="TestMultiOutputNode.cs" />
     <Compile Include="TestMultiplyNode.cs" />
     <Compile Include="TestResumptionNode.cs" />
+    <Compile Include="TestScopeEventNode.cs" />
     <Compile Include="TestStringConcatNode.cs" />
     <Compile Include="TestStringLength.cs" />
     <Compile Include="TestToStringNode.cs" />
