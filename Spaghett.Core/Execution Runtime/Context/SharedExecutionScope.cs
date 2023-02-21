@@ -60,6 +60,8 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        public bool HasAnyStoreDataInHierarchy() => RootScope.HasAnyStoreDataInHierarchy();
+
         public void ComputeTotalStoreSizes(out int valueStoreSize, out int objectStoreSize) => RootScope.ComputeTotalStoreSizes(out valueStoreSize, out objectStoreSize);
 
         public ScopePoint CaptureScopeAndSwap(ref byte[] valuesStore, ref object[] objectsStore)

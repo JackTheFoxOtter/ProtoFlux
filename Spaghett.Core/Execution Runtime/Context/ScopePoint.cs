@@ -112,6 +112,21 @@ namespace Spaghett.Runtimes.Execution
             return typedGlobal.Value;
         }
 
+        public bool HasAnyStoreDataInHierarchy()
+        {
+            if (!IsRoot && (Runtime.ValueStoreSize > 0 || Runtime.ObjectStoreSize > 0))
+                return true;
+
+            if (nestedScopes != null)
+            {
+                foreach (var scope in nestedScopes)
+                    if (scope.Value.HasAnyStoreDataInHierarchy())
+                        return true;
+            }
+
+            return false;
+        }
+
         public void ComputeTotalStoreSizes(out int valueStoreSize, out int objectStoreSize)
         {
             valueStoreSize = Runtime.ValueStoreSize;
