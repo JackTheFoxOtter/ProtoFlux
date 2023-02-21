@@ -60,6 +60,39 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        public void ComputeTotalStoreSizes(out int valueStoreSize, out int objectStoreSize) => RootScope.ComputeTotalStoreSizes(out valueStoreSize, out objectStoreSize);
+
+        public ScopePoint CaptureScopeAndSwap(ref byte[] valuesStore, ref object[] objectsStore)
+        {
+            if(valuesStore == null)
+                throw new ArgumentNullException(nameof(valuesStore));
+
+            if (objectsStore == null)
+                throw new ArgumentNullException(nameof(objectsStore));
+
+            if (valuesStore.Length != ValuesStore.Length)
+                throw new ArgumentException("ValuesStore array must be the same length as existing one");
+
+            if (objectsStore.Length != ObjectsStore.Length)
+                throw new ArgumentException("ValuesStore array must be the same length as existing one");
+
+            var currentRoot = RootScope;
+            currentRoot.CaptureExplicitNodeMap();
+
+            var currentValues = ValuesStore;
+            var currentObjects = ObjectsStore;
+
+            ValuesStore = valuesStore;
+            ObjectsStore = objectsStore;
+
+            valuesStore = currentValues;
+            objectsStore = currentObjects;
+
+            RootScope = new ScopePoint();
+
+            return currentRoot;
+        }
+
         public void Clear()
         {
             RootScope = new ScopePoint();

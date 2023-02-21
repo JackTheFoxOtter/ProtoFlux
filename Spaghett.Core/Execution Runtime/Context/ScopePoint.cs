@@ -13,6 +13,8 @@ namespace Spaghett.Runtimes.Execution
     {
         public ScopePoint Parent { get; private set; }
         public ScopeKey Key { get; private set; }
+        public IExecutionRuntime Runtime => Key.runtime;
+        public IExecutionNestedNode NestedNode => Key.nestedNode;
         public bool IsRoot => Parent == null;
 
         public int NestedScopeCount => nestedScopes?.Count ?? 0;
@@ -28,8 +30,9 @@ namespace Spaghett.Runtimes.Execution
 
         IGlobalValue[] _mappedGlobals;
 
-
         ConcurrentDictionary<ScopeKey, ScopePoint> nestedScopes;
+
+        Dictionary<IExecutionNode, int> explicitNodeMap;
 
         public ScopePoint()
         {
@@ -94,6 +97,35 @@ namespace Spaghett.Runtimes.Execution
             var typedGlobal = (IGlobalValue<T>)global;
 
             return typedGlobal.Value;
+        }
+
+        public void ComputeTotalStoreSizes(out int valueStoreSize, out int objectStoreSize)
+        {
+            valueStoreSize = Runtime.ValueStoreSize;
+            objectStoreSize = Runtime.ObjectStoreSize;
+
+            if (nestedScopes != null)
+                return;
+
+            foreach(var point in nestedScopes)
+            {
+                point.Value.ComputeTotalStoreSizes(out var valueSize, out var objectSize);
+
+                valueStoreSize += valueStoreSize;
+                objectStoreSize += objectSize;
+            }
+        }
+
+        internal void CaptureExplicitNodeMap()
+        {
+            explicitNodeMap = new Dictionary<IExecutionNode, int>();
+
+            foreach (var node in Runtime.Nodes)
+                explicitNodeMap.Add(node, explicitNodeMap.Count);
+
+            if (nestedScopes != null)
+                foreach (var scope in nestedScopes)
+                    scope.Value.CaptureExplicitNodeMap();
         }
     }
 }

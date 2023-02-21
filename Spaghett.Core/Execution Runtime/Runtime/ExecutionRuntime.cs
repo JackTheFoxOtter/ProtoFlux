@@ -22,6 +22,8 @@ namespace Spaghett.Runtimes.Execution
         int ObjectStoreSize { get; }
         int TotalValueStackSize { get; }
         int TotalObjectStackSize { get; }
+
+        IEnumerable<IExecutionNode> Nodes { get; }
     }
 
     public class ExecutionRuntime<C> : NodeRuntime<IExecutionNode<C>>, IExecutionRuntime
@@ -33,6 +35,8 @@ namespace Spaghett.Runtimes.Execution
 
         public int TotalValueStackSize => _localValueStackSize + _evaluationFlagsSize;
         public int TotalObjectStackSize => _localObjectStackSize;
+
+        IEnumerable<IExecutionNode> IExecutionRuntime.Nodes => this.Nodes;
 
 
         // Evaluation sequences within this group
