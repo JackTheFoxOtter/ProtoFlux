@@ -227,7 +227,7 @@ namespace Spaghett.Core
 
                 if (index < list.Count)
                 {
-                    listMetadata = metadata.DynamicOutputs[index];
+                    listMetadata = metadata.DynamicOutputs[i];
                     return list;
                 }
 
