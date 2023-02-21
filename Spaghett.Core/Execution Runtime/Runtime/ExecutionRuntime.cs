@@ -844,12 +844,12 @@ namespace Spaghett.Runtimes.Execution
             // Run the same action on each nested node
             foreach (var nested in GetNestedNodes(cache))
             {
-                if (!walkedRuntimes.Add(nested.TargetRuntime))
+                if (!walkedRuntimes.Add((NodeRuntime)nested.TargetRuntime))
                     continue;
 
                 ((NestedNode<C>)nested).DoOnEachNode(action, context, cache, walkedRuntimes);
 
-                walkedRuntimes.Remove(nested.TargetRuntime);
+                walkedRuntimes.Remove((NodeRuntime)nested.TargetRuntime);
             }
 
             context.UnpinFrame();
@@ -932,6 +932,77 @@ namespace Spaghett.Runtimes.Execution
             // Go through all the nested nodes and map the globals for them
             foreach (var nestedNode in GetNestedNodes(true))
                 ((NestedNode<C>)nestedNode).MapGlobals(globals, context);
+        }
+
+        public void RestoreSharedScope(ScopePoint rootScope, C context, byte[] values, object[] objects)
+        {
+            var nested = rootScope.GetNestedScope(new ScopeKey(this));
+
+            if (nested == null)
+                return;
+
+            BeginStackFrame(context);
+
+            RestoreSharedScopeInternal(nested, context, values, objects);
+
+            EndStackFrame(context);
+        }
+
+        void RestoreSharedScopeInternal(ScopePoint point, C context, byte[] values, object[] objects)
+        {
+            if (ValueStoreSize > 0 || ObjectStoreSize > 0)
+            {
+                int valuesOffset = 0;
+                int objectsOffset = 0;
+
+                foreach (var node in Nodes)
+                {
+                    // we can ignore nodes if they have no stores
+                    if (node.FixedStoresCount == 0)
+                        continue;
+
+                    var offset = point.GetStoredOffset(node);
+
+                    if(offset != null)
+                    {
+                        // copy the data
+                        var valueOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
+                        var objectOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
+
+                        if (node.FixedValueStoresSize > 0)
+                        {
+                            Array.Copy(values, valueOffset, context.SharedScope.ValuesStore,
+                                context.CurrentScope.ValuesStoreOffset + valuesOffset,
+                                node.FixedValueStoresSize);
+
+                            valuesOffset += node.FixedValueStoresSize;
+                        }
+
+                        if(node.FixedObjectStoresSize > 0)
+                        {
+                            Array.Copy(objects, objectOffset, context.SharedScope.ObjectsStore,
+                                context.CurrentScope.ObjectsStoreOffset + objectsOffset,
+                                node.FixedObjectStoresSize);
+
+                            objectsOffset += node.FixedObjectStoresSize;
+                        }
+                    }
+                }
+            }
+
+            foreach(var nested in GetNestedNodes(true))
+            {
+                var nestedScope = point.GetNestedScope(new ScopeKey(nested.TargetRuntime, nested));
+
+                if(nestedScope != null)
+                {
+                    var nestedNode = (NestedNode<C>)nested;
+
+                    nestedNode.EnterTargetFrame(context);
+                    nestedNode.Target.RestoreSharedScopeInternal(nestedScope, context, values, objects);
+                    nestedNode.ExitTargetFrame(context);
+                }
+            }
         }
 
         #endregion

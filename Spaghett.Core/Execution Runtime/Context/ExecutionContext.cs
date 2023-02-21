@@ -230,7 +230,7 @@ namespace Spaghett.Runtimes.Execution
                 var scope = SharedScope.GetNestedScopeOrAllocate(currentScope, runtime, nestedNode);
 
                 newFrame.sharedScope = scope;
-                newFrame.valueStoreOffset = scope.ValuesStoresOffset;
+                newFrame.valueStoreOffset = scope.ValuesStoreOffset;
                 newFrame.objectStoreOffset = scope.ObjectsStoreOffset;
             }
             else

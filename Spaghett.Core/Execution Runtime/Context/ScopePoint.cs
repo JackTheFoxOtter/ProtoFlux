@@ -6,9 +6,22 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using Spaghett.Core;
+using System.Runtime.InteropServices.WindowsRuntime;
 
 namespace Spaghett.Runtimes.Execution
 {
+    public readonly struct NodeStoreOffsets
+    {
+        public readonly int valuesOffset;
+        public readonly int objectsOffset;
+
+        public NodeStoreOffsets(int valuesOffset, int objectsOffset)
+        {
+            this.valuesOffset = valuesOffset;
+            this.objectsOffset = objectsOffset;
+        }
+    }
+
     public class ScopePoint
     {
         public ScopePoint Parent { get; private set; }
@@ -19,7 +32,7 @@ namespace Spaghett.Runtimes.Execution
 
         public int NestedScopeCount => nestedScopes?.Count ?? 0;
 
-        public int ValuesStoresOffset { get; private set; }
+        public int ValuesStoreOffset { get; private set; }
         public int ObjectsStoreOffset { get; private set; }
 
         /// <summary>
@@ -32,7 +45,7 @@ namespace Spaghett.Runtimes.Execution
 
         ConcurrentDictionary<ScopeKey, ScopePoint> nestedScopes;
 
-        Dictionary<IExecutionNode, int> explicitNodeMap;
+        Dictionary<IExecutionNode, NodeStoreOffsets> explicitNodeMap;
 
         public ScopePoint()
         {
@@ -43,7 +56,7 @@ namespace Spaghett.Runtimes.Execution
         {
             this.Parent = parent;
             this.Key = key;
-            this.ValuesStoresOffset = valuesStoreOffset;
+            this.ValuesStoreOffset = valuesStoreOffset;
             this.ObjectsStoreOffset = objectsStoreOffset;
         }
 
@@ -118,14 +131,33 @@ namespace Spaghett.Runtimes.Execution
 
         internal void CaptureExplicitNodeMap()
         {
-            explicitNodeMap = new Dictionary<IExecutionNode, int>();
+            explicitNodeMap = new Dictionary<IExecutionNode, NodeStoreOffsets>();
+
+            int valuesOffset = 0;
+            int objectsOffset = 0;
 
             foreach (var node in Runtime.Nodes)
-                explicitNodeMap.Add(node, explicitNodeMap.Count);
+            {
+                if (node.FixedStoresCount > 0)
+                {
+                    explicitNodeMap.Add(node, new NodeStoreOffsets(valuesOffset, objectsOffset));
+
+                    valuesOffset += node.FixedValueStoresSize;
+                    objectsOffset += node.FixedObjectStoresSize;
+                }
+            }
 
             if (nestedScopes != null)
                 foreach (var scope in nestedScopes)
                     scope.Value.CaptureExplicitNodeMap();
+        }
+
+        internal NodeStoreOffsets? GetStoredOffset(IExecutionNode node)
+        {
+            if (explicitNodeMap.TryGetValue(node, out var offsets))
+                return offsets;
+
+            return null;
         }
     }
 }
