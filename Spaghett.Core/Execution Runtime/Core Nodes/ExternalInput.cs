@@ -77,12 +77,12 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class ExternalCall<C> : VoidNode<C>
         where C : ExecutionContext
     {
-        public Call Call;
+        public Call Target;
     }
 
     public class ExternalAsyncCall<C> : VoidNode<C>
         where C : ExecutionContext
     {
-        public AsyncCall Call;
+        public AsyncCall Target;
     }
 }
