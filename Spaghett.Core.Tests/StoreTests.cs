@@ -73,7 +73,10 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(1, context.Values.Pop<int>(), "Local - Iteration 3");
             Assert.AreEqual(3, context.Values.Pop<int>(), "Store - Iteration 3");
 
-            context.SharedScope.Clear();
+            var values = new byte[context.SharedScope.ValuesStore.Length];
+            var objects = new object[context.SharedScope.ObjectsStore.Length];
+
+            var captured = context.SharedScope.CaptureScopeAndSwap(ref values, ref objects);
 
             runtime.BeginStackFrame(context);
             runtime.ExecuteImpulseImport(0, context);
@@ -82,6 +85,16 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(1, context.Values.Pop<int>(), "Local - Iteration Reset");
             Assert.AreEqual(1, context.Values.Pop<int>(), "Store - Iteration Reset");
+
+            runtime.RestoreSharedScope(captured, context, values, objects);
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(1, context.Values.Pop<int>(), "Local - Restored Scope - Iteration 4");
+            Assert.AreEqual(4, context.Values.Pop<int>(), "Store - Restored Scope - Iteration 4");
         }
 
         [TestMethod]

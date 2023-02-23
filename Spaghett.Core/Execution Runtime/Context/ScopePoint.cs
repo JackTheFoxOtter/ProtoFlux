@@ -6,18 +6,33 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using Spaghett.Core;
+using System.Runtime.InteropServices.WindowsRuntime;
 
 namespace Spaghett.Runtimes.Execution
 {
+    public readonly struct NodeStoreOffsets
+    {
+        public readonly int valuesOffset;
+        public readonly int objectsOffset;
+
+        public NodeStoreOffsets(int valuesOffset, int objectsOffset)
+        {
+            this.valuesOffset = valuesOffset;
+            this.objectsOffset = objectsOffset;
+        }
+    }
+
     public class ScopePoint
     {
         public ScopePoint Parent { get; private set; }
         public ScopeKey Key { get; private set; }
+        public IExecutionRuntime Runtime => Key.runtime;
+        public IExecutionNestedNode NestedNode => Key.nestedNode;
         public bool IsRoot => Parent == null;
 
         public int NestedScopeCount => nestedScopes?.Count ?? 0;
 
-        public int ValuesStoresOffset { get; private set; }
+        public int ValuesStoreOffset { get; private set; }
         public int ObjectsStoreOffset { get; private set; }
 
         /// <summary>
@@ -28,8 +43,9 @@ namespace Spaghett.Runtimes.Execution
 
         IGlobalValue[] _mappedGlobals;
 
-
         ConcurrentDictionary<ScopeKey, ScopePoint> nestedScopes;
+
+        Dictionary<IExecutionNode, NodeStoreOffsets> explicitNodeMap;
 
         public ScopePoint()
         {
@@ -40,7 +56,7 @@ namespace Spaghett.Runtimes.Execution
         {
             this.Parent = parent;
             this.Key = key;
-            this.ValuesStoresOffset = valuesStoreOffset;
+            this.ValuesStoreOffset = valuesStoreOffset;
             this.ObjectsStoreOffset = objectsStoreOffset;
         }
 
@@ -94,6 +110,72 @@ namespace Spaghett.Runtimes.Execution
             var typedGlobal = (IGlobalValue<T>)global;
 
             return typedGlobal.Value;
+        }
+
+        public bool HasAnyStoreDataInHierarchy()
+        {
+            if (!IsRoot && (Runtime.ValueStoreSize > 0 || Runtime.ObjectStoreSize > 0))
+                return true;
+
+            if (nestedScopes != null)
+            {
+                foreach (var scope in nestedScopes)
+                    if (scope.Value.HasAnyStoreDataInHierarchy())
+                        return true;
+            }
+
+            return false;
+        }
+
+        public void ComputeTotalStoreSizes(out int valueStoreSize, out int objectStoreSize)
+        {
+            valueStoreSize = Runtime.ValueStoreSize;
+            objectStoreSize = Runtime.ObjectStoreSize;
+
+            if (nestedScopes != null)
+                return;
+
+            foreach(var point in nestedScopes)
+            {
+                point.Value.ComputeTotalStoreSizes(out var valueSize, out var objectSize);
+
+                valueStoreSize += valueStoreSize;
+                objectStoreSize += objectSize;
+            }
+        }
+
+        internal void CaptureExplicitNodeMap()
+        {
+            if (!IsRoot)
+            {
+                explicitNodeMap = new Dictionary<IExecutionNode, NodeStoreOffsets>();
+
+                int valuesOffset = 0;
+                int objectsOffset = 0;
+
+                foreach (var node in Runtime.Nodes)
+                {
+                    if (node.FixedStoresCount > 0)
+                    {
+                        explicitNodeMap.Add(node, new NodeStoreOffsets(valuesOffset, objectsOffset));
+
+                        valuesOffset += node.FixedValueStoresSize;
+                        objectsOffset += node.FixedObjectStoresSize;
+                    }
+                }
+            }
+
+            if (nestedScopes != null)
+                foreach (var scope in nestedScopes)
+                    scope.Value.CaptureExplicitNodeMap();
+        }
+
+        internal NodeStoreOffsets? GetStoredOffset(IExecutionNode node)
+        {
+            if (explicitNodeMap.TryGetValue(node, out var offsets))
+                return offsets;
+
+            return null;
         }
     }
 }

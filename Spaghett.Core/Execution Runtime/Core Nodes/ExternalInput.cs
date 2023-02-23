@@ -73,4 +73,20 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         protected override T Compute(C context) => Value;
     }
+
+    public class ExternalCall<C> : VoidNode<C>
+        where C : ExecutionContext
+    {
+        public Call Target;
+
+        public void Execute(C context) => Target.Execute(context);
+    }
+
+    public class ExternalAsyncCall<C> : VoidNode<C>
+        where C : ExecutionContext
+    {
+        public AsyncCall Target;
+
+        public Task Execute(C context) => Target.ExecuteAsync(context);
+    }
 }

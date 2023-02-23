@@ -76,6 +76,14 @@ namespace Spaghett.Runtimes.Execution
             return _frames[frameIndex].nestedNode;
         }
 
+        public int GetFrameSource(int frameIndex)
+        {
+            if (frameIndex > _allocatedFrames)
+                throw new ArgumentOutOfRangeException(nameof(frameIndex));
+
+            return _frames[frameIndex].sourceFrame;
+        }
+
         Stack<ExecutionImpulseExportHandler> _impulseExportHandlers = new Stack<ExecutionImpulseExportHandler>();
         Stack<ExecutionAsyncImpulseExportHandler> _asyncImpulseExportHandlers = new Stack<ExecutionAsyncImpulseExportHandler>();
 
@@ -222,7 +230,7 @@ namespace Spaghett.Runtimes.Execution
                 var scope = SharedScope.GetNestedScopeOrAllocate(currentScope, runtime, nestedNode);
 
                 newFrame.sharedScope = scope;
-                newFrame.valueStoreOffset = scope.ValuesStoresOffset;
+                newFrame.valueStoreOffset = scope.ValuesStoreOffset;
                 newFrame.objectStoreOffset = scope.ObjectsStoreOffset;
             }
             else

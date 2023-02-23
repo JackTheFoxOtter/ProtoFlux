@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Spaghett.Runtimes.Execution;
+using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -184,7 +185,7 @@ namespace Spaghett.Core
         List<N> nodes = new List<N>();
 
         ConcurrentDictionary<Type, IList> cachedNodeTypes = new ConcurrentDictionary<Type, IList>();
-        List<INestedNode> cachedNestedNodes;
+        List<IExecutionNestedNode> cachedNestedNodes;
 
         public static bool IsCompatibleNodeType(Type type) => typeof(N).IsAssignableFrom(type);
 
@@ -509,17 +510,17 @@ namespace Spaghett.Core
             }
         }
 
-        public IEnumerable<INestedNode> GetNestedNodes(bool cache)
+        public IEnumerable<IExecutionNestedNode> GetNestedNodes(bool cache)
         {
             if (cache)
             {
                 if (cachedNestedNodes == null)
-                    cachedNestedNodes = Nodes.OfType<INestedNode>().ToList();
+                    cachedNestedNodes = Nodes.OfType<IExecutionNestedNode>().ToList();
 
                 return cachedNestedNodes;
             }
             else
-                return Nodes.OfType<INestedNode>();
+                return Nodes.OfType<IExecutionNestedNode>();
         }
 
         public IEnumerable<T> GetNodesOfType<T>(bool cache)
@@ -557,7 +558,7 @@ namespace Spaghett.Core
                 // try entering the nested node and enumerating there
                 if (context.TryEnterNestedNode(nested))
                 {
-                    count += nested.TargetRuntime.ForeachNode<T>(action, context, cache);
+                    count += ((NodeRuntime)nested.TargetRuntime).ForeachNode<T>(action, context, cache);
                     context.ExitNestedNode(nested);
                 }
             }

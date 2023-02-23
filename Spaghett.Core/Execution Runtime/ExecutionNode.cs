@@ -314,7 +314,7 @@ namespace Spaghett.Runtimes.Execution
                     else
                     {
                         // find a method with the right name
-                        var method = type.GetMethod("Do" + operation.Name, OPERATION_BIND_FLAGS);
+                        var method = type.FindMethodInHierarchy("Do" + operation.Name, OPERATION_BIND_FLAGS);
 
                         if (method == null)
                             throw new Exception($"Matching method not found for operation {operation.Name}");
@@ -331,7 +331,7 @@ namespace Spaghett.Runtimes.Execution
 
                     if(operationList.SupportsSync)
                     {
-                        syncMethod = type.GetMethod($"Do{operationList.Name}", OPERATION_BIND_FLAGS);
+                        syncMethod = type.FindMethodInHierarchy($"Do{operationList.Name}", OPERATION_BIND_FLAGS);
                        
                         if(syncMethod == null)
                             throw new Exception($"Matching sync method not found for operation list {operationList.Name}");
@@ -339,7 +339,7 @@ namespace Spaghett.Runtimes.Execution
 
                     if(operationList.SupportsAsync)
                     {
-                        asyncMethod = type.GetMethod($"Do{operationList.Name}Async", OPERATION_BIND_FLAGS);
+                        asyncMethod = type.FindMethodInHierarchy($"Do{operationList.Name}Async", OPERATION_BIND_FLAGS);
 
                         if(asyncMethod == null)
                             throw new Exception($"Matching async method not found for operation list {operationList.Name}");
@@ -350,7 +350,7 @@ namespace Spaghett.Runtimes.Execution
 
                 foreach(var globalRef in baseMetadata.FixedGlobalRefs)
                 {
-                    var method = type.GetMethod($"On{globalRef.Name}Changed", GLOBAL_BIND_FLAGS);
+                    var method = type.FindMethodInHierarchy($"On{globalRef.Name}Changed", GLOBAL_BIND_FLAGS);
 
                     if (method == null)
                         throw new Exception($"Matching GlobalRef change not found for {globalRef.Name}");
@@ -360,7 +360,7 @@ namespace Spaghett.Runtimes.Execution
 
                 foreach(var globalRefList in baseMetadata.DynamicGlobalRefs)
                 {
-                    var method = type.GetMethod($"On{globalRefList.Name}Changed", GLOBAL_BIND_FLAGS);
+                    var method = type.FindMethodInHierarchy($"On{globalRefList.Name}Changed", GLOBAL_BIND_FLAGS);
 
                     if(method == null)
                         throw new Exception($"Matching GlobalRefList change not found for {globalRefList.Name}");
