@@ -9,6 +9,19 @@ namespace Spaghett.Core
 {
     public static class ReflectionHelper
     {
+        public static MethodInfo FindMethodInHierarchy(this Type type, string name, BindingFlags flags)
+        {
+            var method = type.GetMethod(name, flags);
+
+            if (method != null)
+                return method;
+
+            if (type.BaseType != null)
+                return FindMethodInHierarchy(type.BaseType, name, flags);
+
+            return null;
+        }
+
         public static IEnumerable<FieldInfo> EnumerateAllInstanceFields(this Type type, Predicate<Type> filter = null) =>
             type.EnumerateAllInstanceFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public, filter);
 
