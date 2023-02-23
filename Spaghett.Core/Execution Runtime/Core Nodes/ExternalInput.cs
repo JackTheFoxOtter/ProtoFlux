@@ -73,4 +73,12 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         protected override T Compute(C context) => Value;
     }
+
+    public abstract class ExternalImpulseInput<C> : VoidNode<C>
+        where C : ExecutionContext
+    {
+        public Call Call;
+
+        public abstract void Trigger();
+    }
 }
