@@ -77,7 +77,7 @@ namespace Spaghett.Runtimes.Execution
 
             var current = new NodeContextPath();
 
-            UpdateBucket(updateBuckets[])
+            UpdateBucket(receivers, ref current, context);
 
             context.MoveToContext(current, new NodeContextPath());
             context.UnpinFrame();
