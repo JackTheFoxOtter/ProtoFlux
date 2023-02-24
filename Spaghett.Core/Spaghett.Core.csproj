@@ -171,7 +171,9 @@
     <Compile Include="Execution Runtime\Context\IGlobalValue.cs" />
     <Compile Include="Execution Runtime\Events\ExecutionChangesDispatcher.cs" />
     <Compile Include="Execution Runtime\Events\ExecutionEventDispatcher.cs" />
+    <Compile Include="Execution Runtime\Events\ExecutionUpdateDispatcher.cs" />
     <Compile Include="Execution Runtime\Events\IExecutionChangeListener.cs" />
+    <Compile Include="Execution Runtime\Events\IExecutionUpdateReceiver.cs" />
     <Compile Include="Execution Runtime\Events\IScopeEventListener.cs" />
     <Compile Include="Execution Runtime\Events\ScopeAddRemoveDispatcher.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefExecutionMetadata.cs" />

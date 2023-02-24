@@ -12,6 +12,7 @@ namespace Spaghett.Runtimes.Execution
     public abstract class ExtendedExecutionContext<C> : ExecutionContext
         where C : ExtendedExecutionContext<C>
     {
+        public ExecutionUpdateDispatcher<C> Updates { get; set; }
         public ExecutionChangesDispatcher<C> Changes { get; set; }
 
         ExecutionEventDispatcher<C> _eventDispatcher;
@@ -36,15 +37,17 @@ namespace Spaghett.Runtimes.Execution
             _eventDispatcher = eventDispatcher;
         }
 
-        public ExtendedExecutionContext() : this(new SharedExecutionScope(), new ExecutionEventDispatcher<C>(), null)
+        public ExtendedExecutionContext() : this(new SharedExecutionScope(), new ExecutionUpdateDispatcher<C>(), new ExecutionEventDispatcher<C>(), null)
         {
 
         }
 
         public ExtendedExecutionContext(SharedExecutionScope sharedExecutionScope,
+            ExecutionUpdateDispatcher<C> updateDispatcher,
             ExecutionEventDispatcher<C> eventDispatcher,
             ExecutionChangesDispatcher<C> changesDispatcher) : base(sharedExecutionScope)
         {
+            Updates = updateDispatcher;
             Changes = changesDispatcher;
             _eventDispatcher = eventDispatcher;
         }
