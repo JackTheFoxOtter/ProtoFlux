@@ -46,9 +46,18 @@ namespace Spaghett.Core.Tests
 
             var global = runtime.AddGlobal<IList<int>>("Test");
             var node = runtime.AddNode<TestGlobalGenericNode<int>>();
+            node.Source.Global = global;
+
             runtime.AddExport(node);
 
+            runtime.Rebuild();
+
             var context = new ExecutionContext();
+            var value = new SimpleGlobalValue<IList<int>>();
+            var globals = new IGlobalValue[1];
+            globals[0] = value;
+
+            runtime.MapGlobals(globals, context);
 
             runtime.UpdateGlobal(global, null, context);
 
@@ -61,7 +70,9 @@ namespace Spaghett.Core.Tests
             var list = new List<int>();
             list.Add(42);
 
-            runtime.UpdateGlobal(global, null, context);
+            value.SetValue(list);
+
+            runtime.UpdateGlobal(global, list, context);
 
             runtime.BeginStackFrame(context);
             runtime.RunEvaluation(context);

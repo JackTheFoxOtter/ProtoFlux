@@ -16,7 +16,7 @@ namespace Spaghett.Core.TestNodes
 
         void OnSourceChanged(IList<T> source, ExecutionContext context)
         {
-
+            Console.WriteLine("Source changed: " + source);
         }
     }
 }
