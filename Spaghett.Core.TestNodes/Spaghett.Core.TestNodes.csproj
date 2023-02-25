@@ -67,6 +67,7 @@
     <Compile Include="TestEvaluateOnImpulseNode.cs" />
     <Compile Include="TestEventDispatchNode.cs" />
     <Compile Include="TestExecutionOperationNode.cs" />
+    <Compile Include="TestGlobalGenericNode.cs" />
     <Compile Include="TestGlobalListUpdateNode.cs" />
     <Compile Include="TestGlobalUpdateNode.cs" />
     <Compile Include="TestImpulseNode.cs" />

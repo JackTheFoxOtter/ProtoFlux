@@ -39,6 +39,38 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void GenericGlobal()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var global = runtime.AddGlobal<IList<int>>("Test");
+            var node = runtime.AddNode<TestGlobalGenericNode<int>>();
+            runtime.AddExport(node);
+
+            var context = new ExecutionContext();
+
+            runtime.UpdateGlobal(global, null, context);
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(0, context.Values.Pop<int>());
+
+            var list = new List<int>();
+            list.Add(42);
+
+            runtime.UpdateGlobal(global, null, context);
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(42, context.Values.Pop<int>());
+        }
+
+        [TestMethod]
         public void SimpleGlobalUpdate()
         {
             string newValue = "NEW";
