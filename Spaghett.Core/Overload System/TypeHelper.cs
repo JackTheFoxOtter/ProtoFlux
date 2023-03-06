@@ -175,7 +175,7 @@ namespace Spaghett.Core
             return -1;
         }
 
-        public static int GetPrimitiveClassMaxRank(PrimitiveClass primitiveClass)
+        public static int GetPrimitiveClassMaxRank(this PrimitiveClass primitiveClass)
         {
             switch (primitiveClass)
             {
@@ -188,7 +188,7 @@ namespace Spaghett.Core
             }
         }
 
-        public static Type GetPrimitive(PrimitiveClass primitiveClass, int rank)
+        public static Type GetPrimitive(this PrimitiveClass primitiveClass, int rank)
         {
             switch (primitiveClass)
             {
