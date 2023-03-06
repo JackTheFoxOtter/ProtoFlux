@@ -229,7 +229,7 @@ namespace Spaghett.Core
             }
         }
 
-        public static PrimitiveClass ClassifyPrimitive(Type type)
+        public static PrimitiveClass ClassifyPrimitive(this Type type)
         {
             if (type == typeof(bool))
                 return PrimitiveClass.Boolean;
