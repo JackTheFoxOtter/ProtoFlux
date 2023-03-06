@@ -45,7 +45,7 @@ namespace Spaghett.Core
 
                 return baseScore;
             }
-            else if(type.ContainsGenericParameters)
+            else if (type.ContainsGenericParameters)
             {
                 var total = 0;
 
@@ -166,7 +166,7 @@ namespace Spaghett.Core
             if (type == typeof(ushort) || type == typeof(short) || type == typeof(double))
                 return 1;
 
-            if(type == typeof(uint) || type == typeof(int))
+            if (type == typeof(uint) || type == typeof(int))
                 return 2;
 
             if (type == typeof(ulong) || type == typeof(long))
@@ -175,12 +175,25 @@ namespace Spaghett.Core
             return -1;
         }
 
+        public static int GetPrimitiveClassMaxRank(PrimitiveClass primitiveClass)
+        {
+            switch (primitiveClass)
+            {
+                case PrimitiveClass.Boolean: return 0;
+                case PrimitiveClass.SignedInteger: return 3;
+                case PrimitiveClass.UnsignedInteger: return 3;
+                case PrimitiveClass.FloatingPoint: return 1;
+                case PrimitiveClass.String: return 0;
+                default: return -1;
+            }
+        }
+
         public static Type GetPrimitive(PrimitiveClass primitiveClass, int rank)
         {
-            switch(primitiveClass)
+            switch (primitiveClass)
             {
                 case PrimitiveClass.SignedInteger:
-                    switch(rank)
+                    switch (rank)
                     {
                         case 0: return typeof(sbyte);
                         case 1: return typeof(short);
