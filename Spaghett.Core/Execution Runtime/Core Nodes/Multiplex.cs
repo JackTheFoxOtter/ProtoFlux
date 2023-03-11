@@ -21,7 +21,11 @@ namespace Spaghett.Runtimes.Execution.Nodes
         {
             var _index = Index.ReadValue(context);
 
-            Output.Write(Inputs.ReadValue(_index, context), context);
+            if (_index >= 0 && _index < Inputs.Count)
+                Output.Write(Inputs.ReadValue(_index, context), context);
+            else
+                Output.Write(default, context);
+
             InputCount.Write(Inputs.Count, context);
         }
     }
@@ -39,7 +43,11 @@ namespace Spaghett.Runtimes.Execution.Nodes
         {
             var _index = Index.ReadObject(context);
 
-            Output.Write(Inputs.ReadObject(_index, context), context);
+            if (_index >= 0 && _index < Inputs.Count)
+                Output.Write(Inputs.ReadObject(_index, context), context);
+            else
+                Output.Write(default, context);
+
             InputCount.Write(Inputs.Count, context);
         }
     }
