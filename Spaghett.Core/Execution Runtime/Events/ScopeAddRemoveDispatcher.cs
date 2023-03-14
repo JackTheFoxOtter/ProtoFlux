@@ -62,7 +62,10 @@ namespace Spaghett.Runtimes.Execution
                         context.MoveToContext(currentPath, group.Key);
                         currentPath = group.Key;
 
-                        node.Value.Node.RemovedFromScope(context);
+                        // Never send removed event to nodes that are NewlyAdded - those have not received the added event yet
+                        // for some reason, so they should not receive the removal event either
+                        if(!node.Value.NewlyAdded)
+                            node.Value.Node.RemovedFromScope(context);
 
                         if (toRemove == null)
                             toRemove = new List<IScopeEventListener<C>>();
