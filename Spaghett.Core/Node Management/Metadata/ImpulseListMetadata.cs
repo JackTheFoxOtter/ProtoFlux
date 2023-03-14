@@ -11,6 +11,7 @@ namespace Spaghett.Core
     {
         public int Index { get; internal set; }
         public string Name { get; internal set; }
+        public ImpulseType? Type { get; internal set; }
         public FieldInfo Field { get; internal set; }
 
         public ImpulseListMetadata(int index, FieldInfo field)
@@ -18,6 +19,11 @@ namespace Spaghett.Core
             Index = index;
             Name = field.Name;
             Field = field;
+
+            if (field.FieldType == typeof(ContinuationList))
+                Type = ImpulseType.Continuation;
+            else if (field.FieldType == typeof(CallList))
+                Type = ImpulseType.Call;
         }
     }
 }
