@@ -565,6 +565,7 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(-2 + 10, context.Values.Pop<int>());
         }
 
+        // This test is Earthmark's fault! :3
         [TestMethod]
         public void ContinuationListWithSingleElement()
         {
