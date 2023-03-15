@@ -44,6 +44,7 @@ namespace Spaghett.Runtimes.Execution
             if (node == null)
                 return;
 
+            // If it has more continuations, they will be executed dynamically, we can stop
             if (!node.HasSingleContinuation)
                 return;
 
@@ -53,11 +54,34 @@ namespace Spaghett.Runtimes.Execution
                 if (node.GetImpulseType(i) != ImpulseType.Continuation)
                     continue;
 
-                // automatically sequence any implicit impulse targets
+                // automatically sequence any continuations
                 var target = node.GetImpulseTarget(i);
 
                 if (target != null && IsSupported(target))
+                {
                     BuildRecursive(target);
+                    return;
+                }
+            }
+
+            // We need to run through dynamic impulse lists can have the one continuation
+            for(int i = 0; i < node.DynamicImpulseCount; i++)
+            {
+                var list = node.GetImpulseList(i);
+
+                for(int n = 0; n < list.Count; n++)
+                {
+                    if (list.GetImpulseType(n) != ImpulseType.Continuation)
+                        continue;
+
+                    var target = list.GetImpulseTarget(n);
+
+                    if(target != null && IsSupported(target))
+                    {
+                        BuildRecursive(target);
+                        return;
+                    }
+                }
             }
         }
 
