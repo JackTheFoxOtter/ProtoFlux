@@ -564,5 +564,36 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(-2 + 10, context.Values.Pop<int>());
         }
+
+        // This test is Earthmark's fault! :3
+        [TestMethod]
+        public void ContinuationListWithSingleElement()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var random = runtime.AddNode<TestContinuationList>();
+            var step = runtime.AddNode<TestImpulseNode>();
+
+            bool triggered = false;
+
+            step.OnTriggered = () => triggered = true;
+
+            runtime.AddImpulseImport(random);
+
+            random.Impulses.AddImpulse(step);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            runtime.ExecuteImpulseImport(0, context);
+
+            runtime.EndStackFrame(context);
+
+            Assert.IsTrue(triggered);
+        }
     }
 }

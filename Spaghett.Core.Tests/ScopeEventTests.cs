@@ -27,7 +27,8 @@ namespace Spaghett.Core.Tests
             var scopeEvents = new ScopeAddRemoveDispatcher<ExecutionContext>();
             var context = new ExecutionContext();
 
-            scopeEvents.Update(runtime, context);
+            scopeEvents.UpdateScopesAndSendRemoved(runtime, context);
+            scopeEvents.SendAddedEvents(runtime, context);
 
             Assert.IsTrue(added, "Node has been added");
             Assert.IsFalse(removed, "Node has not been removed yet");
@@ -35,7 +36,8 @@ namespace Spaghett.Core.Tests
             added = false;
             removed = false;
 
-            scopeEvents.Update(runtime, context);
+            scopeEvents.UpdateScopesAndSendRemoved(runtime, context);
+            scopeEvents.SendAddedEvents(runtime, context);
 
             Assert.IsFalse(added, "Nothing has changed");
             Assert.IsFalse(removed, "Nothing has changed");
@@ -45,7 +47,8 @@ namespace Spaghett.Core.Tests
 
             runtime.RemoveNode(eventNode);
 
-            scopeEvents.Update(runtime, context);
+            scopeEvents.UpdateScopesAndSendRemoved(runtime, context);
+            scopeEvents.SendAddedEvents(runtime, context);
 
             Assert.IsFalse(added, "Node was not added");
             Assert.IsTrue(removed, "Node was removed");
@@ -105,7 +108,8 @@ namespace Spaghett.Core.Tests
             var scopeEvents = new ScopeAddRemoveDispatcher<ExecutionContext>();
             var context = new ExecutionContext();
 
-            scopeEvents.Update(rootRuntime, context);
+            scopeEvents.UpdateScopesAndSendRemoved(rootRuntime, context);
+            scopeEvents.SendAddedEvents(rootRuntime, context);
 
             Assert.IsTrue(added0, "Nested0 was added");
             Assert.IsTrue(added1, "Nested1 was added");
@@ -114,7 +118,8 @@ namespace Spaghett.Core.Tests
 
             Reset();
 
-            scopeEvents.Update(rootRuntime, context);
+            scopeEvents.UpdateScopesAndSendRemoved(rootRuntime, context);
+            scopeEvents.SendAddedEvents(rootRuntime, context);
 
             Assert.IsFalse(added0, "Nothing was changed");
             Assert.IsFalse(added1, "Nothing was changed");
@@ -126,7 +131,8 @@ namespace Spaghett.Core.Tests
             // Point one of the nested nodes to the empty runtime, so the other node will be effectively removed
             nested1.Target = emptyRuntime;
 
-            scopeEvents.Update(rootRuntime, context);
+            scopeEvents.UpdateScopesAndSendRemoved(rootRuntime, context);
+            scopeEvents.SendAddedEvents(rootRuntime, context);
 
             Assert.IsFalse(added0, "Nested0 wasn't affected");
             Assert.IsFalse(removed0, "Nested0 wasn't affected");
@@ -137,7 +143,8 @@ namespace Spaghett.Core.Tests
 
             nested1.Target = nestedRuntime;
 
-            scopeEvents.Update(rootRuntime, context);
+            scopeEvents.UpdateScopesAndSendRemoved(rootRuntime, context);
+            scopeEvents.SendAddedEvents(rootRuntime, context);
 
             Assert.IsFalse(added0, "Nested0 wasn't affected");
             Assert.IsFalse(removed0, "Nested0 wasn't affected");
@@ -150,7 +157,8 @@ namespace Spaghett.Core.Tests
             nestedRuntime.RemoveNode(eventNode);
             nestedRuntime.Rebuild();
 
-            scopeEvents.Update(rootRuntime, context);
+            scopeEvents.UpdateScopesAndSendRemoved(rootRuntime, context);
+            scopeEvents.SendAddedEvents(rootRuntime, context);
 
             Assert.IsFalse(added0, "Nested0 wasn't added");
             Assert.IsTrue(removed0, "Both instances were removed");

@@ -21,7 +21,7 @@ namespace Spaghett.Runtimes.Execution
             this.group = group;
         }
 
-        public void AllChanged() => group.AllChanged(changedNodes);
+        public void AllTrackedChanged() => group.AllChanged(changedNodes);
 
         public void OutputChanged(ElementPath<IOutput> node)
         {
@@ -31,6 +31,49 @@ namespace Spaghett.Runtimes.Execution
         public void ClearChanges()
         {
             changedNodes.Clear();
+        }
+
+        public void DispatchChangeToAllListeners(ExecutionRuntime<C> runtime, C context)
+        {
+            if (!context.TryEnterRuntimeOnce(runtime))
+                throw new InvalidOperationException("Target runtime has already been entered");
+
+            runtime.BeginStackFrame(context);
+            context.PinFrame();
+
+            DispatchChangeToAllRecursively(runtime, context);
+
+            context.UnpinFrame();
+            runtime.EndStackFrame(context);
+
+            context.ExitRuntimeOnce(runtime);
+        }
+
+        void DispatchChangeToAllRecursively(ExecutionRuntime<C> runtime, C context)
+        {
+            foreach (var node in runtime.Nodes)
+            {
+                if (node is IExecutionChangeListener<C> listener)
+                    listener.Changed(context);
+            }
+
+            foreach (var nestedNode in runtime.GetNestedNodes(true))
+            {
+                var nested = (NestedNode<C>)nestedNode;
+
+                if (!context.TryEnterRuntimeOnce(nested.Target))
+                    continue;
+
+                nested.EnterTargetFrame(context);
+                context.PinFrame();
+
+                DispatchChangeToAllRecursively(nested.Target, context);
+
+                context.UnpinFrame();
+                nested.ExitTargetFrame(context);
+
+                context.ExitRuntimeOnce(nested.Target);
+            }
         }
 
         public void DispatchChanges(ExecutionRuntime<C> runtime, C context)

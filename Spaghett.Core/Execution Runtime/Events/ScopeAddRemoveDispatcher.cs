@@ -15,9 +15,12 @@ namespace Spaghett.Runtimes.Execution
     {
         Dictionary<NodeContextPath, Dictionary<IScopeEventListener<C>, ScopeNode>> registeredNodes = new Dictionary<NodeContextPath, Dictionary<IScopeEventListener<C>, ScopeNode>>();
 
+        bool _hasNewNodes;
+
         class ScopeNode
         {
             public readonly IScopeEventListener<C> Node;
+            public bool NewlyAdded;
             public bool Exists;
 
             public ScopeNode(IScopeEventListener<C> node)
@@ -26,7 +29,7 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        public void Update(ExecutionRuntime<C> runtime, C context)
+        public void UpdateScopesAndSendRemoved(ExecutionRuntime<C> runtime, C context)
         {
             if (!context.TryEnterRuntimeOnce(runtime))
                 throw new InvalidOperationException("Target runtime can be entered only once, but it has already been entered in this context");
@@ -59,7 +62,10 @@ namespace Spaghett.Runtimes.Execution
                         context.MoveToContext(currentPath, group.Key);
                         currentPath = group.Key;
 
-                        node.Value.Node.RemovedFromScope(context);
+                        // Never send removed event to nodes that are NewlyAdded - those have not received the added event yet
+                        // for some reason, so they should not receive the removal event either
+                        if(!node.Value.NewlyAdded)
+                            node.Value.Node.RemovedFromScope(context);
 
                         if (toRemove == null)
                             toRemove = new List<IScopeEventListener<C>>();
@@ -96,6 +102,45 @@ namespace Spaghett.Runtimes.Execution
             context.ExitRuntimeOnce(runtime);
         }
 
+        public void SendAddedEvents(ExecutionRuntime<C> runtime, C context)
+        {
+            if (!_hasNewNodes)
+                return;
+
+            if (!context.TryEnterRuntimeOnce(runtime))
+                throw new InvalidOperationException("Target runtime can be entered only once, but it has already been entered in this context");
+
+            runtime.BeginStackFrame(context);
+            context.PinFrame();
+
+            var currentPath = new NodeContextPath();
+
+            foreach (var group in registeredNodes)
+            {
+                foreach(var node in group.Value)
+                {
+                    if(node.Value.NewlyAdded)
+                    {
+                        context.MoveToContext(currentPath, group.Key);
+                        currentPath = group.Key;
+
+                        node.Value.Node.AddedToScope(context);
+
+                        node.Value.NewlyAdded = false;
+                    }
+                }
+            }
+
+            _hasNewNodes = false;
+
+            context.MoveToContext(currentPath, new NodeContextPath());
+
+            context.UnpinFrame();
+            runtime.EndStackFrame(context);
+
+            context.ExitRuntimeOnce(runtime);
+        }
+
         void ProcessScope(ExecutionRuntime<C> runtime, C context)
         {
             var path = context.CaptureContextPath();
@@ -115,12 +160,12 @@ namespace Spaghett.Runtimes.Execution
                         else
                         {
                             scopeNode = new ScopeNode(listener);
+                            scopeNode.NewlyAdded = true;
                             scopeNode.Exists = true;
 
-                            dict.Add(listener, scopeNode);
+                            _hasNewNodes = true;
 
-                            // call the actual event
-                            listener.AddedToScope(context);
+                            dict.Add(listener, scopeNode);
                         }
 
                         break;
