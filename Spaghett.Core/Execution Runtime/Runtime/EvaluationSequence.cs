@@ -161,17 +161,45 @@ namespace Spaghett.Runtimes.Execution
 
                 var fixedCount = stackLayout?.Length ?? 0;
 
-                int offset = 0;
+                int valueOffset = 0;
+                int objectOffset = 0;
 
                 for (int i = inputCount - 1; i >= fixedCount; i--)
                 {
-                    offset -= node.GetValueInputSize(i);
-                    dynamicStackLayout[i] = (short)offset;
+                    switch(node.GetInputTypeClass(i))
+                    {
+                        case DataClass.Value:
+                            valueOffset -= node.GetValueInputSize(i);
+                            dynamicStackLayout[i] = (short)valueOffset;
+                            break;
+
+                        case DataClass.Object:
+                            objectOffset -= 1;
+                            dynamicStackLayout[i] = (short)objectOffset;
+                            break;
+
+                        default:
+                            throw new NotSupportedException("Unsupported data class: " + node.GetInputTypeClass(i));
+                    }
                 }
 
                 // must adjust the offset of the fixed parts
                 for (int i = 0; i < fixedCount; i++)
-                    dynamicStackLayout[i] += (short)offset;
+                {
+                    switch(node.GetInputTypeClass(i))
+                    {
+                        case DataClass.Value:
+                            dynamicStackLayout[i] += (short)valueOffset;
+                            break;
+
+                        case DataClass.Object:
+                            dynamicStackLayout[i] += (short)objectOffset;
+                            break;
+
+                        default:
+                            throw new NotSupportedException("Unsupported data class: " + node.GetInputTypeClass(i));
+                    }
+                }
 
                 stackLayout = dynamicStackLayout;
             }

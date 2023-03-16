@@ -1053,6 +1053,7 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public void MultiNullCoalesce()
         {
+            // This test is Cyro's fault :3
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
 
@@ -1076,10 +1077,18 @@ namespace Spaghett.Core.Tests
             var context = new ExtendedExecutionContext();
 
             runtime.BeginStackFrame(context);
-            display.Evaluate(context);
+            display.Changed(context);
             runtime.EndStackFrame(context);
 
             Assert.AreEqual("Test", result);
+
+            input0.SetValue("First");
+
+            runtime.BeginStackFrame(context);
+            display.Changed(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual("First", result);
         }
     }
 }
