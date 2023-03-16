@@ -16,7 +16,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
         where C : ExtendedExecutionContext<C>
     {
         [ChangeListener]
-        [ConditionalInput]
         public ValueInput<T> Input;
 
         public DisplayHandler<C, T> OnDisplay;
@@ -34,7 +33,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
         where C : ExtendedExecutionContext<C>
     {
         [ChangeListener]
-        [ConditionalInput]
         public ObjectInput<T> Input;
 
         public DisplayHandler<C, T> OnDisplay;

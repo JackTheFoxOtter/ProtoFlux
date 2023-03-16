@@ -12,14 +12,12 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class ValueEvaluationPoint<T> : VoidNode<ExecutionContext>
         where T : unmanaged
     {
-        [ConditionalInput]
         public ValueInput<T> Input;
     }
 
     [NodeOverload("Core.EvaluationPoint")]
     public class ObjectEvaluationPoint<T> : VoidNode<ExecutionContext>
     {
-        [ConditionalInput]
         public ObjectInput<T> Input;
     }
 }

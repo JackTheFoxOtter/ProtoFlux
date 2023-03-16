@@ -10,7 +10,6 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestContinuationList : ActionNode<ExecutionContext>
     {
-        [ConditionalInput]
         public ValueInput<int> ImpulseIndex;
 
         public readonly ContinuationList Impulses;

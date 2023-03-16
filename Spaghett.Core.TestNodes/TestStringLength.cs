@@ -9,7 +9,7 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestStringLength : ValueFunctionNode<ExecutionContext, int>
     {
-        public ObjectInput<string> String;
+        public ObjectArgument<string> String;
 
         protected override int Compute(ExecutionContext context) => String.ReadObject(context)?.Length ?? -1;
     }

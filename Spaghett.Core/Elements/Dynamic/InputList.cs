@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class InputList : IInputList
+    public abstract class InputListBase : IInputList
     {
         abstract class Input
         {
@@ -84,5 +84,15 @@ namespace Spaghett.Core
 
             _inputs.Add(input);
         }
+    }
+
+    public class InputList : InputListBase
+    {
+      
+    }
+
+    public class ArgumentList : InputListBase
+    {
+
     }
 }

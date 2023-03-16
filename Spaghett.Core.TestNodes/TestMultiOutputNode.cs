@@ -13,7 +13,7 @@ namespace Spaghett.Core.TestNodes
         public const float A_FACTOR = 0.5f;
         public const float B_FACTOR = 2f;
 
-        public ValueInput<float> N;
+        public ValueArgument<float> N;
 
         public readonly ValueOutput<float> A;
         public readonly ValueOutput<float> B;

@@ -9,7 +9,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
 {
     public class GetType : ObjectFunctionNode<ExecutionContext, Type>
     {
-        public ObjectInput<object> Object;
+        public ObjectArgument<object> Object;
 
         protected override Type Compute(ExecutionContext context) => Object.ReadObject(context)?.GetType();
     }

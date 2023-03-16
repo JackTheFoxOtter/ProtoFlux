@@ -10,12 +10,10 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestConditionalNode : ValueFunctionNode<ExecutionContext, float>
     {
-        [ConditionalInput]
         public ValueInput<float> True;
-        [ConditionalInput]
         public ValueInput<float> False;
 
-        public ValueInput<bool> Condition;
+        public ValueArgument<bool> Condition;
 
         protected override float Compute(ExecutionContext context)
         {

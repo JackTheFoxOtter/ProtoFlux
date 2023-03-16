@@ -9,8 +9,8 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestStringConcatNode : ObjectFunctionNode<ExecutionContext, string>
     {
-        public ObjectInput<string> A;
-        public ObjectInput<string> B;
+        public ObjectArgument<string> A;
+        public ObjectArgument<string> B;
 
         protected override string Compute(ExecutionContext context) => A.ReadObject(context) + B.ReadObject(context);
     }

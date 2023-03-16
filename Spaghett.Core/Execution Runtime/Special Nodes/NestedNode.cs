@@ -25,7 +25,7 @@ namespace Spaghett.Runtimes.Execution
 
         abstract class InputMapping
         {
-            public abstract void Map(InputList inputList, IOutput output);
+            public abstract void Map(ArgumentList inputList, IOutput output);
             public abstract void SetImport(int index, ExecutionRuntime<C> group, C context, int valueOffset, int objectOffset);
             public abstract void EvaluateInput(ExecutionRuntime<C> group, C context);
             public abstract void SetFromStack(int index, ExecutionRuntime<C> group, C context);
@@ -53,7 +53,7 @@ namespace Spaghett.Runtimes.Execution
             IInput<T> input;
             ValueOutput<T> import;
 
-            public override void Map(InputList inputList, IOutput output)
+            public override void Map(ArgumentList inputList, IOutput output)
             {
                 input = inputList.AddInput<T>();
                 import = (ValueOutput<T>)output;
@@ -83,7 +83,7 @@ namespace Spaghett.Runtimes.Execution
             IInput<T> input;
             ObjectOutput<T> import;
 
-            public override void Map(InputList inputList, IOutput output)
+            public override void Map(ArgumentList inputList, IOutput output)
             {
                 input = inputList.AddInput<T>();
                 import = (ObjectOutput<T>)output;
@@ -156,7 +156,7 @@ namespace Spaghett.Runtimes.Execution
         // evaluated from within an impulse that it fired, as well as just direct evaluation
         public override bool IsInputConditional(int index) => !CanBeEvaluated;
 
-        public readonly InputList Inputs;
+        public readonly ArgumentList Inputs;
         public readonly OutputList Outputs;
         public readonly MixedOperationList Operations;
         public readonly CallList Impulses;

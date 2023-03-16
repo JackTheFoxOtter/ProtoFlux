@@ -113,7 +113,6 @@
     <Compile Include="Elements\Fixed\GlobalRef.cs" />
     <Compile Include="Elements\Fixed\Operation.cs" />
     <Compile Include="Elements\Dynamic\SyncOperationList.cs" />
-    <Compile Include="ConditionalInput.cs" />
     <Compile Include="DataClass.cs" />
     <Compile Include="DefaultValue.cs" />
     <Compile Include="Elements\Fixed\Reference.cs" />

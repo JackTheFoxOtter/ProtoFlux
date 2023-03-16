@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class ObjectInputList<T> : IInputList
+    public abstract class ObjectInputListBase<T> : IInputList
     {
         List<IOutput<T>> inputs = new List<IOutput<T>>();
 
@@ -23,5 +23,15 @@ namespace Spaghett.Core
         public void AddInput(IOutput source) => AddInput((IOutput<T>)source);
         public void RemoveInput() => inputs.RemoveAt(inputs.Count - 1);
         public void Clear() => inputs.Clear();
+    }
+
+    public class ObjectInputList<T> : ObjectInputListBase<T>
+    {
+
+    }
+
+    public class ObjectArgumentList<T> : ObjectInputListBase<T>
+    {
+
     }
 }

@@ -10,9 +10,7 @@ namespace Spaghett.Runtimes.DSP.Array
 {
     public class TestConditionalCollectArrayNode : DSP_Array_Node
     {
-        [ConditionalInput]
         public ValueInput<float> OnTrue;
-        [ConditionalInput]
         public ValueInput<float> OnFalse;
 
         [ExecutionInput]

@@ -9,7 +9,7 @@ namespace Spaghett.Core
 {
     public class TestToStringNode<T> : ObjectFunctionNode<ExecutionContext, string>
     {
-        public ObjectInput<T> Input;
+        public ObjectArgument<T> Input;
 
         protected override string Compute(ExecutionContext context) => Input.ReadObject(context)?.ToString();
     }

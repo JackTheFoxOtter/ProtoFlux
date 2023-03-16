@@ -40,6 +40,7 @@ namespace Spaghett.Core
         public bool HasDynamicActions => DynamicOperations.Count > 0;
         public bool HasDynamicGlobalRefs => DynamicGlobalRefs.Count > 0;
 
+        public int FixedArgumentCount { get; private set; }
         public int FixedContinuationCount { get; private set; }
         public int FixedCallCount { get; private set; }
         public int FixedAsyncCallCount { get; private set; }
@@ -90,6 +91,8 @@ namespace Spaghett.Core
 
         public void ComputeMetadata()
         {
+            FixedArgumentCount = FixedInputs.Count(c => !c.IsConditional);
+
             FixedContinuationCount = FixedImpulses.Count(c => c.Type == ImpulseType.Continuation);
             FixedCallCount = FixedImpulses.Count(c => c.Type == ImpulseType.Call);
             FixedAsyncCallCount = FixedImpulses.Count(c => c.Type == ImpulseType.AsyncCall);

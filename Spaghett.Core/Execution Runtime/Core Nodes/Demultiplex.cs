@@ -11,9 +11,9 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class ValueDemultiplex<T> : VoidNode<ExecutionContext>
         where T : unmanaged
     {
-        public ValueInput<T> Value;
-        public ValueInput<T> DefaultValue;
-        public ValueInput<int> Index;
+        public ValueArgument<T> Value;
+        public ValueArgument<T> DefaultValue;
+        public ValueArgument<int> Index;
 
         public readonly ValueOutputList<T> ValueOutputs;
 
@@ -31,9 +31,9 @@ namespace Spaghett.Runtimes.Execution.Nodes
     [NodeOverload("Core.Demultiplex")]
     public class ObjectDemultiplex<T> : VoidNode<ExecutionContext>
     {
-        public ObjectInput<T> Value;
-        public ObjectInput<T> DefaultValue;
-        public ValueInput<int> Index;
+        public ObjectArgument<T> Value;
+        public ObjectArgument<T> DefaultValue;
+        public ValueArgument<int> Index;
 
         public readonly ObjectOutputList<T> ValueOutputs;
 

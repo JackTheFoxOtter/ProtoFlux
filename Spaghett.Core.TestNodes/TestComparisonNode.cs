@@ -10,8 +10,8 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestComparisonNode : ValueFunctionNode<ExecutionContext, bool>
     {
-        public ValueInput<float> A;
-        public ValueInput<float> B;
+        public ValueArgument<float> A;
+        public ValueArgument<float> B;
 
         protected override bool Compute(ExecutionContext context)
         {

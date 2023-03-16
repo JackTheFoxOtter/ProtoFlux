@@ -12,7 +12,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class UnpackNullable<T> : VoidNode<ExecutionContext>
         where T : unmanaged
     {
-        public ObjectInput<T?> Nullable;
+        public ObjectArgument<T?> Nullable;
 
         public readonly ValueOutput<T> Value;
         public readonly ValueOutput<bool> HasValue;

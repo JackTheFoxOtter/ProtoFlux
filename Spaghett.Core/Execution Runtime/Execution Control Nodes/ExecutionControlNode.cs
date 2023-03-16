@@ -72,6 +72,8 @@ namespace Spaghett.Runtimes.Execution
 
         public int FixedGlobalRefCount => throw new NotImplementedException();
 
+        public int ArgumentCount => throw new NotImplementedException();
+
         public abstract void Evaluate(C context);
 
         public IOperation GetOperation(int index)

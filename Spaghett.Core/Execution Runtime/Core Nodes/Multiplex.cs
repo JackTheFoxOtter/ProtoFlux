@@ -12,7 +12,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         where T : unmanaged
     {
         public readonly ValueInputList<T> Inputs;
-        public ValueInput<int> Index;
+        public ValueArgument<int> Index;
 
         public readonly ValueOutput<T> Output;
         public readonly ValueOutput<int> InputCount;
@@ -22,7 +22,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
             var _index = Index.ReadValue(context);
 
             if (_index >= 0 && _index < Inputs.Count)
-                Output.Write(Inputs.ReadValue(_index, context), context);
+                Output.Write(Inputs.Evaluate(_index, context), context);
             else
                 Output.Write(default, context);
 
@@ -34,17 +34,17 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class ObjectMultiplex<T> : VoidNode<ExecutionContext>
     {
         public readonly ObjectInputList<T> Inputs;
-        public ObjectInput<int> Index;
+        public ValueArgument<int> Index;
 
         public readonly ObjectOutput<T> Output;
         public readonly ValueOutput<int> InputCount;
 
         protected override void Compute(ExecutionContext context)
         {
-            var _index = Index.ReadObject(context);
+            var _index = Index.ReadValue(context);
 
             if (_index >= 0 && _index < Inputs.Count)
-                Output.Write(Inputs.ReadObject(_index, context), context);
+                Output.Write(Inputs.Evaluate(_index, context), context);
             else
                 Output.Write(default, context);
 

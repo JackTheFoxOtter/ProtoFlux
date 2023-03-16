@@ -11,7 +11,7 @@ namespace Spaghett.Runtimes.Execution.Nodes.Casts
         where I : unmanaged
         where O : unmanaged
     {
-        public ValueInput<I> Input;
+        public ValueArgument<I> Input;
         public override bool IsPassthrough => true;
 
         public Type InputType => typeof(I);
@@ -25,7 +25,7 @@ namespace Spaghett.Runtimes.Execution.Nodes.Casts
         where I : class
         where O : class
     {
-        public ObjectInput<I> Input;
+        public ObjectArgument<I> Input;
 
         public override bool IsPassthrough => base.IsPassthrough;
 

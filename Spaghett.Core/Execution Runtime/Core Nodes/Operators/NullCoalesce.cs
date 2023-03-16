@@ -11,8 +11,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class NullCoalesce<T> : ObjectFunctionNode<ExecutionContext, T>
         where T : class
     {
-        public ObjectInput<T> A;
-        [ConditionalInput]
+        public ObjectArgument<T> A;
         public ObjectInput<T> B;
 
         protected override T Compute(ExecutionContext context)
@@ -30,7 +29,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class MultiNullCoalesce<T> : ObjectFunctionNode<ExecutionContext, T>
         where T : class
     {
-        [ConditionalInput]
         public readonly ObjectInputList<T> Operands;
 
         protected override T Compute(ExecutionContext context)
