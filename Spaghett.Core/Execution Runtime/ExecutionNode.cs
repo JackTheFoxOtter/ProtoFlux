@@ -515,7 +515,7 @@ namespace Spaghett.Runtimes.Execution
             context.PopInputs();
         }
 
-        protected virtual void Compute(C context) => throw new NotImplementedException();
+        protected virtual void Compute(C context) => throw new NotImplementedException($"Method Compute() is not implemented on derived type {GetType()}");
     }
 
     public interface IExecutionOperationNode : ISyncOperation
