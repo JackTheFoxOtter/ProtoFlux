@@ -504,7 +504,7 @@ namespace Spaghett.Runtimes.Execution
         public static T ReadValue<T>(this IInputList list, int index, ExecutionContext context) where T : unmanaged => throw Exception();
         public static T ReadObject<T>(this IInputList list, int index, ExecutionContext context) => throw Exception();
         public static T ReadValue<T>(this ValueArgumentList<T> list, int index, ExecutionContext context) where T : unmanaged => throw Exception();
-        public static T ReadObject<T>(this ObjectInputList<T> list, int index, ExecutionContext context) => throw Exception();
+        public static T ReadObject<T>(this ObjectArgumentList<T> list, int index, ExecutionContext context) => throw Exception();
 
         // It's not recommended to actually use these directly, they're just there to make weaving easier
         public static T ReadValue<T>(this int index, ExecutionContext context) where T : unmanaged => context.ReadValue<T>(index);
