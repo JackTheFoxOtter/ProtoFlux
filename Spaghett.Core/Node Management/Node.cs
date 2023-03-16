@@ -667,7 +667,13 @@ namespace Spaghett.Core
                 var metadata = Metadata;
 
                 if (metadata.FixedContinuationCount == 1 && metadata.DynamicImpulseCount == 0)
-                    return GetImpulseTarget(0) != null;
+                {
+                    for(int i = 0; i < metadata.FixedImpulseCount; i++)
+                        if (metadata.FixedImpulses[i].Type == ImpulseType.Continuation)
+                            return GetImpulseTarget(i) != null;
+
+                    throw new Exception("This code should not be reachable, since the node indicated there's one fixed continuation");
+                }
 
                 // must actually compute
                 bool foundContinuation = false;

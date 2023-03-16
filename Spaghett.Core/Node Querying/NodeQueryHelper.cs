@@ -46,21 +46,21 @@ namespace Spaghett.Core
 
             if(context.WalkImpulseTargets)
             {
-                for (int i = 0; i < node.ImpulseCount; i++)
+                if (!context.OnlyDirectFlows || node.HasSingleContinuation)
                 {
-                    if (context.OnlyDirectFlows && !node.HasSingleContinuation)
-                        continue;
+                    for (int i = 0; i < node.ImpulseCount; i++)
+                    {
+                        var target = node.GetImpulseTarget(i);
 
-                    var target = node.GetImpulseTarget(i);
+                        if (target == null)
+                            continue;
 
-                    if (target == null)
-                        continue;
+                        if (context.SkipWalkingBack && target.OwnerNode == sourceNode && sourceElement == SourceElement.Action)
+                            continue;
 
-                    if (context.SkipWalkingBack && target.OwnerNode == sourceNode && sourceElement == SourceElement.Action)
-                        continue;
-
-                    foreach (var nestedNode in target.OwnerNode.EnumerateNodes(context, node, SourceElement.Impulse))
-                        yield return nestedNode;
+                        foreach (var nestedNode in target.OwnerNode.EnumerateNodes(context, node, SourceElement.Impulse))
+                            yield return nestedNode;
+                    }
                 }
             }
 

@@ -53,6 +53,26 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void ImpulseLoopWithAsyncFor()
+        {
+            // This is Earthmark's fault
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var asyncFor = runtime.AddNode<AsyncFor>();
+            var relay = runtime.AddNode<ImpulseRelay>();
+            runtime.AddAsyncImpulseImport(relay);
+
+            relay.Next.Target = asyncFor;
+
+            Assert.IsNull(group.ValidateImpulseConnections());
+
+            asyncFor.LoopEnd.Target = asyncFor;
+
+            Assert.IsNotNull(group.ValidateImpulseConnections());
+        }
+
+        [TestMethod]
         public void SyncToAsyncContinuation()
         {
             var group = new NodeGroup("Group");
