@@ -17,14 +17,21 @@ namespace Spaghett.Runtimes.Execution
             if (_sizeCache.TryGetValue(type, out var size))
                 return size;
 
-            var method = typeof(ExecutionHelper).GetMethod("SizeOfGeneric", BindingFlags.Static | BindingFlags.NonPublic);
-            var generic = method.MakeGenericMethod(type);
+            try
+            {
+                var method = typeof(ExecutionHelper).GetMethod("SizeOfGeneric", BindingFlags.Static | BindingFlags.NonPublic);
+                var generic = method.MakeGenericMethod(type);
 
-            size = (int)generic.Invoke(null, null);
+                size = (int)generic.Invoke(null, null);
 
-            _sizeCache.TryAdd(type, size);
+                _sizeCache.TryAdd(type, size);
 
-            return size;
+                return size;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Exception when determining size of type {type}", ex);
+            }
         }
 
         static unsafe int SizeOfGeneric<T>() where T : unmanaged => sizeof(T);
