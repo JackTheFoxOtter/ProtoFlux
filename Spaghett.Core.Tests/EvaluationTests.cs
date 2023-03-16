@@ -184,7 +184,6 @@ namespace Spaghett.Core.Tests
 
             Assert.IsFalse(resultHasValue);
             Assert.AreEqual(resultValue, default(int));
-
         }
 
         [TestMethod]
@@ -1049,6 +1048,38 @@ namespace Spaghett.Core.Tests
             }
 
             Helper.AssertCleanContext(context, "Expecting clean after all runs");
+        }
+
+        [TestMethod]
+        public void MultiNullCoalesce()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
+
+            var coalesce = runtime.AddNode<MultiNullCoalesce<string>>();
+            var input0 = runtime.AddNode<ExternalObjectInput<ExtendedExecutionContext, string>>();
+            var input1 = runtime.AddNode<ExternalObjectInput<ExtendedExecutionContext, string>>();
+            var display = runtime.AddNode<ExternalObjectDisplay<ExtendedExecutionContext, string>>();
+
+            coalesce.Operands.AddInput(input0);
+            coalesce.Operands.AddInput(input1);
+
+            input1.SetValue("Test");
+
+            string result = null;
+
+            display.Input.Source = coalesce;
+            display.OnDisplay += (v, c) => result = v;
+
+            runtime.Rebuild();
+
+            var context = new ExtendedExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            display.Evaluate(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual("Test", result);
         }
     }
 }
