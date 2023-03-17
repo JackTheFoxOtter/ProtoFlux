@@ -10,6 +10,11 @@ namespace Spaghett.Core.TestNodes
     public class TestGlobalBase<T> : VoidNode<ExecutionContext>
     {
         public readonly GlobalRef<T> Data;
+
+        void OnDataChanged(T data, ExecutionContext context)
+        {
+
+        }
     }
 
     public class TestGlobalDerived<T> : TestGlobalBase<List<T>>
