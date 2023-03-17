@@ -1,0 +1,18 @@
+﻿using Spaghett.Runtimes.Execution;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Spaghett.Core.TestNodes
+{
+    public class TestGlobalBase<T> : VoidNode<ExecutionContext>
+    {
+        public readonly GlobalRef<T> Data;
+    }
+
+    public class TestGlobalDerived<T> : TestGlobalBase<List<T>>
+    {
+    }
+}
