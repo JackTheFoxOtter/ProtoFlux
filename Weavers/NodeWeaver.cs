@@ -120,6 +120,10 @@ namespace Weavers
             {
                 var field = element.field;
 
+                // Do not generate constructors for fields that belong to the parent classes - it's their responsibility
+                if (field.DeclaringType != type)
+                    continue;
+
                 if (RequiresInstantiation(field, element.type))
                 {
                     var fieldCtor = ModuleDefinition.ImportReference(field.FieldType.Resolve().GetConstructors().FirstOrDefault());
