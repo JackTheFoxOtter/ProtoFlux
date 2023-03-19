@@ -8,11 +8,11 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution.Nodes
 {
-    public class Box<T> : ObjectFunctionNode<ExecutionContext, T>
+    public class Box<T> : ObjectFunctionNode<ExecutionContext, object>
         where T : unmanaged
     {
         public ValueArgument<T> Input;
 
-        protected override T Compute(ExecutionContext context) => Input.ReadValue(context);
+        protected override object Compute(ExecutionContext context) => Input.ReadValue(context);
     }
 }
