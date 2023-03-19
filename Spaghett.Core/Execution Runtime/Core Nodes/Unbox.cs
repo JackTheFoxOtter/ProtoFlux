@@ -11,7 +11,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class Unbox<T> : ValueFunctionNode<ExecutionContext, T>
         where T : unmanaged
     {
-        public ObjectInput<T> Input;
+        public ObjectArgument<T> Input;
 
         protected override T Compute(ExecutionContext context) => Input.ReadObject(context);
     }

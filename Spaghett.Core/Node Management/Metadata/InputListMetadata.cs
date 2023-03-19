@@ -20,9 +20,9 @@ namespace Spaghett.Core
 
                 var genericDefinition = field.FieldType.GetGenericTypeDefinition();
 
-                if (genericDefinition == typeof(ValueInputList<>))
+                if (genericDefinition == typeof(ValueInputList<>) || genericDefinition == typeof(ValueArgumentList<>))
                     DataClassConstraint = DataClass.Value;
-                else if (genericDefinition == typeof(ObjectInputList<>))
+                else if (genericDefinition == typeof(ObjectInputList<>) || genericDefinition == typeof(ObjectArgumentList<>))
                     DataClassConstraint = DataClass.Object;
                 else
                     throw new NotImplementedException("Unsupported list type: " + genericDefinition);

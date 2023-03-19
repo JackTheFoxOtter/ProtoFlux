@@ -21,7 +21,7 @@ namespace Spaghett.Core
             Index = index;
             Name = field.Name;
             Field = field;
-            IsConditional = field.GetCustomAttribute<ConditionalInputAttribute>() != null;
+            IsConditional = !field.FieldType.Name.Contains("Argument");
             IsListeningToChanges = field.GetCustomAttribute<ChangeListenerAttribute>() != null;
             CrossRuntime = field.GetCustomAttribute<CrossRuntimeInputAttribute>(true);
         }

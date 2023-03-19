@@ -10,7 +10,7 @@ namespace Spaghett.Runtimes.Execution.Nodes.Casts
     public class ValueToObjectCast<I> : ObjectFunctionNode<ExecutionContext, object>, ICast
         where I : unmanaged
     {
-        public ValueInput<I> Input;
+        public ValueArgument<I> Input;
 
         public override bool IsPassthrough => true;
 

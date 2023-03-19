@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class ValueInputList<T> : IInputList
+    public abstract class ValueInputListBase<T> : IInputList
         where T : unmanaged
     {
         List<IOutput<T>> inputs = new List<IOutput<T>>();
@@ -24,5 +24,18 @@ namespace Spaghett.Core
         public void AddInput(IOutput source) => AddInput((IOutput<T>)source);
         public void RemoveInput() => inputs.RemoveAt(inputs.Count - 1);
         public void Clear() => inputs.Clear();
+    }
+
+
+    public class ValueInputList<T> : ValueInputListBase<T>
+        where T : unmanaged
+    {
+        
+    }
+
+    public class ValueArgumentList<T> : ValueInputListBase<T>
+        where T : unmanaged
+    {
+
     }
 }

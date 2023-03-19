@@ -54,14 +54,14 @@ namespace Spaghett.Core
 
                     var genericDefinition = field.FieldType.GetGenericTypeDefinition();
 
-                    if (genericDefinition == typeof(ValueInput<>))
+                    if (genericDefinition == typeof(ValueArgument<>) || genericDefinition == typeof(ValueInput<>))
                     {
                         if (defaultValue == null && !field.FieldType.ContainsGenericParameters)
                             defaultValue = Activator.CreateInstance(field.FieldType.GenericTypeArguments[0]);
 
                         metadata.FixedInputs.Add(new InputMetadata(metadata.FixedInputs.Count, field, DataClass.Value, defaultValue));
                     }
-                    else if (genericDefinition == typeof(ObjectInput<>))
+                    else if (genericDefinition == typeof(ObjectArgument<>) || genericDefinition == typeof(ObjectInput<>))
                         metadata.FixedInputs.Add(new InputMetadata(metadata.FixedInputs.Count, field, DataClass.Object, defaultValue));
                     else if (genericDefinition == typeof(ValueOutput<>))
                         metadata.FixedOutputs.Add(new OutputMetadata(metadata.FixedOutputCount, field, DataClass.Value));

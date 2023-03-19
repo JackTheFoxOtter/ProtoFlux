@@ -11,7 +11,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class IsNull<T> : ObjectFunctionNode<ExecutionContext, bool>
         where T : class
     {
-        public ObjectInput<T> Instance;
+        public ObjectArgument<T> Instance;
 
         protected override bool Compute(ExecutionContext context) => Instance.ReadObject(context) == null;
     }
@@ -20,7 +20,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class NotNull<T> : ObjectFunctionNode<ExecutionContext, bool>
         where T : class
     {
-        public ObjectInput<T> Instance;
+        public ObjectArgument<T> Instance;
 
         protected override bool Compute(ExecutionContext context) => Instance.ReadObject(context) != null;
     }

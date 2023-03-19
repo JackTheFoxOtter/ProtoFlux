@@ -3,6 +3,7 @@ using Spaghett.Runtimes.Execution;
 using Spaghett.Runtimes.Execution.Nodes;
 using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
+using System.Text.RegularExpressions;
 
 namespace Spaghett.Core.Tests
 {
@@ -83,6 +84,22 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(0, metadata.FixedCallCount, "Fixed Call Count");
             Assert.AreEqual(0, metadata.FixedContinuationCount, "Fixed Continuation Count");
             Assert.AreEqual(0, metadata.FixedOperationCount, "Fixed Operation Count");
+        }
+
+        [TestMethod]
+        public void TestGenericArguments()
+        {
+            var metadata = NodeMetadataHelper.GetMetadata(typeof(TestGlobalDerived<int>));
+
+            Assert.AreEqual(1, metadata.FixedGlobalRefCount, "Should have one GlobalRef");
+            Assert.AreEqual(typeof(List<int>), metadata.FixedGlobalRefs[0].ValueType);
+
+            var group = new NodeGroup("Test");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var node = runtime.AddNode<TestGlobalDerived<int>>();
+
+            Assert.AreEqual(typeof(GlobalRef<List<int>>), ((object)node.Data).GetType());
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Spaghett.Core.TestNodes
     {
         ValueLocal<T> local;
 
-        public ValueInput<T> Input;
+        public ValueArgument<T> Input;
 
         public void SetLocal(T value, ExecutionContext context)
         {

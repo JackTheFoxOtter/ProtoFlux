@@ -49,7 +49,7 @@ namespace Spaghett.Core.TestNodes
         public const int MULTIPLIER = 2;
         public static TestStruct DEFAULT => new TestStruct(1, 2);
 
-        public ValueInput<TestStruct> Value;
+        public ValueArgument<TestStruct> Value;
 
         public static TestStruct ValueDefault => DEFAULT;
 
@@ -66,7 +66,6 @@ namespace Spaghett.Core.TestNodes
         public const int MULTIPLIER = 3;
         public static TestStruct DEFAULT => new TestStruct(1, 2);
 
-        [ConditionalInput]
         public ValueInput<TestStruct> Value;
 
         public static TestStruct ValueDefault => DEFAULT;

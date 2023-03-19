@@ -398,56 +398,69 @@ namespace Spaghett.Core
         /// <param name="isAsync">Whether this node is called from async context</param>
         /// <param name="isContinuation">Whther this node is called from a continuation</param>
         /// <returns></returns>
-        public static ImpulseFlowError ValidateImpulseFlow(this INode node, bool isAsync, bool isContinuation)
+        public static ImpulseFlowError ValidateImpulseFlow(this INode node, bool isAsync, bool isContinuation, HashSet<INode> walkedNodes)
         {
-            for(int i = 0; i < node.ImpulseCount; i++)
+            bool isAlreadyWalked = !walkedNodes.Add(node);
+
+            try
             {
-                var target = node.GetImpulseTarget(i);
-
-                if (target == null)
-                    continue;
-
-                var type = node.GetImpulseType(i);
-
-                ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, isAsync, isContinuation, reason);
-
-                // We reached a continuation export, but we're in a continuation, This is invalid!
-                if (target is ContinuationExport && !isContinuation)
-                    return GenerateError("Non-continuations cannot target continuation exposts.");
-
-                // We reached an async operation, but we're not in async context! This is also invalid, unless it's a resumption
-                // Async resumptions can switch the flow from sync to asynchronous, because they're not executed directly
-                if (target is IAsyncOperation && !isAsync && type != ImpulseType.AsyncResumption)
-                    return GenerateError("Cannot target async operations from synchronous context");
-
-                var nextIsContinuation = isContinuation;
-                var nextIsAsync = isAsync;
-
-                if (nextIsContinuation)
+                for (int i = 0; i < node.ImpulseCount; i++)
                 {
-                    // If the impulse is not a continuation, we are now within an explicit call context, must clear the flag
-                    if (type != ImpulseType.Continuation)
-                        nextIsContinuation = false;
-                }                
+                    var target = node.GetImpulseTarget(i);
 
-                if(nextIsAsync)
-                {
-                    // If the impulse is a sync call, we need to clear the async status
-                    if (type == ImpulseType.Call || type == ImpulseType.SyncResumption)
-                        nextIsAsync = false;
+                    if (target == null)
+                        continue;
+
+                    var type = node.GetImpulseType(i);
+
+                    ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, isAsync, isContinuation, reason);
+
+                    // We reached a continuation export, but we're in a continuation, This is invalid!
+                    if (target is ContinuationExport && !isContinuation)
+                        return GenerateError("Non-continuations cannot target continuation exposts.");
+
+                    // We reached an async operation, but we're not in async context! This is also invalid, unless it's a resumption
+                    // Async resumptions can switch the flow from sync to asynchronous, because they're not executed directly
+                    if (target is IAsyncOperation && !isAsync && type != ImpulseType.AsyncResumption)
+                        return GenerateError("Cannot target async operations from synchronous context");
+
+                    var nextIsContinuation = isContinuation;
+                    var nextIsAsync = isAsync;
+
+                    if (nextIsContinuation)
+                    {
+                        // If the impulse is not a continuation, we are now within an explicit call context, must clear the flag
+                        if (type != ImpulseType.Continuation)
+                            nextIsContinuation = false;
+                    }
+
+                    if (nextIsAsync)
+                    {
+                        // If the impulse is a sync call, we need to clear the async status
+                        if (type == ImpulseType.Call || type == ImpulseType.SyncResumption)
+                            nextIsAsync = false;
+                    }
+                    else
+                    {
+                        // Async resumption will change the context to async, even if we arrived here in a synchronous one
+                        if (type == ImpulseType.AsyncResumption)
+                            nextIsAsync = true;
+                    }
+
+                    // Test recursively, but only if it hasn't been walked yet
+                    if (!isAlreadyWalked)
+                    {
+                        var result = ValidateImpulseFlow(target.OwnerNode, nextIsAsync, nextIsContinuation, walkedNodes);
+
+                        if (result != null)
+                            return result;
+                    }
                 }
-                else
-                {
-                    // Async resumption will change the context to async, even if we arrived here in a synchronous one
-                    if (type == ImpulseType.AsyncResumption)
-                        nextIsAsync = true;
-                }
-
-                // Test recursively
-                var result = ValidateImpulseFlow(target.OwnerNode, nextIsAsync, nextIsContinuation);
-
-                if (result != null)
-                    return result;
+            }
+            finally
+            {
+                if(!isAlreadyWalked)
+                    walkedNodes.Remove(node);
             }
 
             return null;
@@ -556,6 +569,8 @@ namespace Spaghett.Core
                     return new ImpulseLoopError(node);
             }
 
+            var walkedNodes = new HashSet<INode>();
+
             // Determine if all impulse flows are valid
             for (int i = 0; i < runtime.ImpulseImportsCount; i++)
             {
@@ -566,7 +581,7 @@ namespace Spaghett.Core
 
                 var isAsync = runtime.IsImpulseImportAsync(i);
 
-                var result = target.OwnerNode.ValidateImpulseFlow(isAsync, true);
+                var result = target.OwnerNode.ValidateImpulseFlow(isAsync, true, walkedNodes);
 
                 if(result != null)
                 {
@@ -578,6 +593,8 @@ namespace Spaghett.Core
             // Validate remainder nodes that have calls, but are not reachable from imports
             var callingNodes = new HashSet<INode>();
             runtime.GetCallingNodesUnreachableFromImports(callingNodes);
+
+            walkedNodes.Clear();
 
             foreach (var node in callingNodes)
             {
@@ -595,7 +612,7 @@ namespace Spaghett.Core
 
                     var isAsync = type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption;
 
-                    var result = target.OwnerNode.ValidateImpulseFlow(isAsync, false);
+                    var result = target.OwnerNode.ValidateImpulseFlow(isAsync, false, walkedNodes);
 
                     if (result != null)
                     {

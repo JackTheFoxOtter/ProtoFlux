@@ -10,9 +10,9 @@ namespace Spaghett.Core.TestNodes
     public class TestChangeListener : VoidNode<ExecutionContext>
     {
         [ChangeListener]
-        public ValueInput<int> A;
+        public ValueArgument<int> A;
         [ChangeListener]
-        public ValueInput<int> B;
+        public ValueArgument<int> B;
 
         public readonly ValueOutput<int> Output;
     }

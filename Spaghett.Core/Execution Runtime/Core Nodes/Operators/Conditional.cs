@@ -11,12 +11,10 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class ValueConditional<T> : ValueFunctionNode<ExecutionContext, T>
         where T : unmanaged
     {
-        [ConditionalInput]
         public ValueInput<T> OnTrue;
-        [ConditionalInput]
         public ValueInput<T> OnFalse;
 
-        public ValueInput<bool> Condition;
+        public ValueArgument<bool> Condition;
 
         protected override T Compute(ExecutionContext context)
         {
@@ -30,12 +28,10 @@ namespace Spaghett.Runtimes.Execution.Nodes
     [NodeOverload("Core.Conditional")]
     public class ObjectConditional<T> : ObjectFunctionNode<ExecutionContext, T>
     {
-        [ConditionalInput]
         public ObjectInput<T> OnTrue;
-        [ConditionalInput]
         public ObjectInput<T> OnFalse;
 
-        public ValueInput<bool> Condition;
+        public ValueArgument<bool> Condition;
 
         protected override T Compute(ExecutionContext context)
         {

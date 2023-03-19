@@ -107,6 +107,25 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void SimpleGlobalUpdateWithGenerics()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var global = runtime.AddGlobal<List<int>>("Test");
+
+            var node = runtime.AddNode<TestGlobalDerived<int>>();
+
+            node.Data.Global = global;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.UpdateGlobal(global, new List<int>(), context);
+        }
+
+        [TestMethod]
         public void SimpleGlobalListUpdate()
         {
             string newValue = "NEW";

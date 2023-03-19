@@ -17,7 +17,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public override bool IsPassthrough => true;
 
-        public ValueInput<T> Input;
+        public ValueArgument<T> Input;
 
         protected override T Compute(ExecutionContext context) => Input.ReadValue(context);
     }
@@ -27,7 +27,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public override bool IsPassthrough => true;
 
-        public ObjectInput<T> Input;
+        public ObjectArgument<T> Input;
 
         protected override T Compute(ExecutionContext context) => Input.ReadObject(context);
     }

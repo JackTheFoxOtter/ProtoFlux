@@ -14,8 +14,8 @@ namespace Spaghett.Core.TestNodes
         public const int DEFAULT_A_VALUE = 7;
 
         [DefaultValue(DEFAULT_A_VALUE)]
-        public ValueInput<int> A;
-        public ValueInput<int> B;
+        public ValueArgument<int> A;
+        public ValueArgument<int> B;
 
         protected override int Compute(ExecutionContext context)
         {
@@ -32,8 +32,8 @@ namespace Spaghett.Core.TestNodes
         public const float DEFAULT_A_VALUE = 7.7f;
 
         [DefaultValue(DEFAULT_A_VALUE)]
-        public ValueInput<float> A;
-        public ValueInput<float> B;
+        public ValueArgument<float> A;
+        public ValueArgument<float> B;
 
         protected override float Compute(ExecutionContext context)
         {

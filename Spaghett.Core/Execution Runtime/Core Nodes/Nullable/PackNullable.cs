@@ -12,8 +12,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class PackNullable<T> : ObjectFunctionNode<ExecutionContext, T?>
         where T : unmanaged
     {
-        public ValueInput<T> Value;
-        public ValueInput<bool> HasValue;
+        public ValueArgument<T> Value;
+        public ValueArgument<bool> HasValue;
 
         protected override T? Compute(ExecutionContext context)
         {

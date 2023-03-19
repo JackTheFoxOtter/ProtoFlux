@@ -499,12 +499,12 @@ namespace Spaghett.Runtimes.Execution
     {
         static NotImplementedException Exception() => new NotImplementedException("This method must be replaced by NodeWeaver");
 
-        public static T ReadValue<T>(this ValueInput<T> input, ExecutionContext context) where T : unmanaged => throw Exception();
-        public static T ReadObject<T>(this ObjectInput<T> input, ExecutionContext context) => throw Exception();
+        public static T ReadValue<T>(this ValueArgument<T> input, ExecutionContext context) where T : unmanaged => throw Exception();
+        public static T ReadObject<T>(this ObjectArgument<T> input, ExecutionContext context) => throw Exception();
         public static T ReadValue<T>(this IInputList list, int index, ExecutionContext context) where T : unmanaged => throw Exception();
         public static T ReadObject<T>(this IInputList list, int index, ExecutionContext context) => throw Exception();
-        public static T ReadValue<T>(this ValueInputList<T> list, int index, ExecutionContext context) where T : unmanaged => throw Exception();
-        public static T ReadObject<T>(this ObjectInputList<T> list, int index, ExecutionContext context) => throw Exception();
+        public static T ReadValue<T>(this ValueArgumentList<T> list, int index, ExecutionContext context) where T : unmanaged => throw Exception();
+        public static T ReadObject<T>(this ObjectArgumentList<T> list, int index, ExecutionContext context) => throw Exception();
 
         // It's not recommended to actually use these directly, they're just there to make weaving easier
         public static T ReadValue<T>(this int index, ExecutionContext context) where T : unmanaged => context.ReadValue<T>(index);
@@ -529,7 +529,7 @@ namespace Spaghett.Runtimes.Execution
             return context.ReadObject<T>(listOffset + index);
         }
 
-        public static T ReadValue<T>(this ValueInputList<T> list, int index, ExecutionContext context, int listOffset)
+        public static T ReadValue<T>(this ValueArgumentList<T> list, int index, ExecutionContext context, int listOffset)
             where T : unmanaged
         {
             if (index < 0 || index >= list.Count)
@@ -538,7 +538,7 @@ namespace Spaghett.Runtimes.Execution
             return context.ReadValue<T>(listOffset + index);
         }
 
-        public static T ReadObject<T>(this ObjectInputList<T> list, int index, ExecutionContext context, int listOffset)
+        public static T ReadObject<T>(this ObjectArgumentList<T> list, int index, ExecutionContext context, int listOffset)
         {
             if (index < 0 || index >= list.Count)
                 throw new ArgumentOutOfRangeException(nameof(index));

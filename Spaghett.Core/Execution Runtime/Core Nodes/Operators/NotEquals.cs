@@ -11,8 +11,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
     public class ValueNotEquals<T> : ValueFunctionNode<ExecutionContext, bool>
         where T : unmanaged
     {
-        public ValueInput<T> A;
-        public ValueInput<T> B;
+        public ValueArgument<T> A;
+        public ValueArgument<T> B;
 
         protected override bool Compute(ExecutionContext context) => !EqualityComparer<T>.Default.Equals(A.ReadValue(context), B.ReadValue(context));
     }
@@ -20,8 +20,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
     [NodeOverload("Core.Equals")]
     public class ObjectNotEquals<T> : ValueFunctionNode<ExecutionContext, bool>
     {
-        public ObjectInput<T> A;
-        public ObjectInput<T> B;
+        public ObjectArgument<T> A;
+        public ObjectArgument<T> B;
 
         protected override bool Compute(ExecutionContext context) => !EqualityComparer<T>.Default.Equals(A.ReadObject(context), B.ReadObject(context));
     }

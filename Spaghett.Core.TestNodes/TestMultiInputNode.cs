@@ -9,10 +9,10 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestMultiInputNode : ValueFunctionNode<ExecutionContext, float>
     {
-        public readonly InputList MoreInputs;
-        public readonly InputList EvenMoreInputs;
-        public readonly InputList Inputs;
-        public readonly InputList MoreInputsAfter;
+        public readonly ArgumentList MoreInputs;
+        public readonly ArgumentList EvenMoreInputs;
+        public readonly ArgumentList Inputs;
+        public readonly ArgumentList MoreInputsAfter;
 
         protected override float Compute(ExecutionContext context)
         {

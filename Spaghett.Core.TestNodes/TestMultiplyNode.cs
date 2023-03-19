@@ -10,8 +10,8 @@ namespace Spaghett.Core.TestNodes
 {
     public class TestMultiplyNode : ValueFunctionNode<ExecutionContext, float>
     {
-        public ValueInput<float> A;
-        public ValueInput<float> B;
+        public ValueArgument<float> A;
+        public ValueArgument<float> B;
 
         protected override float Compute(ExecutionContext context)
         {

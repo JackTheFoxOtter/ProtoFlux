@@ -101,7 +101,11 @@ namespace Weavers
             }
 
             // add constructor
-            var defaultCtor = type.Methods.First(m => m.Name == ".ctor" && !m.HasParameters);
+            var defaultCtor = type.Methods.FirstOrDefault(m => m.Name == ".ctor" && !m.HasParameters);
+
+            if (defaultCtor == null)
+                throw new Exception($"Node {type} has no default constructor");
+
             var processor = defaultCtor.Body.GetILProcessor();
 
             // remove final Ret, it'll be re-added
@@ -116,9 +120,17 @@ namespace Weavers
             {
                 var field = element.field;
 
+                // Do not generate constructors for fields that belong to the parent classes - it's their responsibility
+                if (field.DeclaringType != type)
+                    continue;
+
                 if (RequiresInstantiation(field, element.type))
                 {
-                    var fieldCtor = ModuleDefinition.ImportReference(field.FieldType.Resolve().GetConstructors().First());
+                    var fieldCtor = ModuleDefinition.ImportReference(field.FieldType.Resolve().GetConstructors().FirstOrDefault());
+
+                    if (fieldCtor == null)
+                        throw new Exception($"Element: {element} of type {field.FieldType} on node {type} has no default constructor!");
+
                     fieldCtor = fieldCtor.MakeHostInstanceGeneric(field.FieldType);
 
                     processor.Emit(OpCodes.Ldarg_0);
@@ -208,7 +220,7 @@ namespace Weavers
                                         il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldarg_0));
                                         il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Ldfld, elementData.field));
                                         il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Callvirt,
-                                            ModuleDefinition.ImportReference(elementData.field.FieldType.Resolve().Methods.First(m => m.Name == "get_Count"))));
+                                            ModuleDefinition.ImportReference(FindMethodInHierarchy(elementData.field.FieldType.Resolve(), m => m.Name == "get_Count"))));
                                         il.Body.Instructions.Insert(i++, Instruction.Create(OpCodes.Add));
                                     }
                                 }
@@ -328,6 +340,19 @@ namespace Weavers
             throw new NotImplementedException($"Missing support for argument of type {arg.Value?.GetType()}");
         }
 
+        static MethodDefinition FindMethodInHierarchy(TypeDefinition type, Func<MethodDefinition, bool> filter)
+        {
+            var method = type.Methods.FirstOrDefault(filter);
+
+            if (method != null)
+                return method;
+
+            if (type.BaseType != null)
+                return FindMethodInHierarchy(type.BaseType.Resolve(), filter);
+
+            return null;
+        }
+
         static ElementData FindFieldForCall(ILProcessor il, int callIndex, List<ElementData> elementTypes)
         {
             // find the field for a call to a method
@@ -401,8 +426,10 @@ namespace Weavers
             var paramType = method.Parameters[0].ParameterType.Name;
 
             if (!paramType.Contains("ValueInput") &&
+                !paramType.Contains("ValueArgument") &&
                 !paramType.Contains("ValueOutput") &&
                 !paramType.Contains("ObjectInput") &&
+                !paramType.Contains("ObjectArgument") &&
                 !paramType.Contains("ObjectOutput") &&
                 !paramType.Contains("IInputList"))
                 return false;
@@ -431,7 +458,9 @@ namespace Weavers
             var paramType = method.Parameters[0].ParameterType.Name;
 
             if (!paramType.Contains("ValueInput") &&
-                 !paramType.Contains("ObjectInput"))
+                !paramType.Contains("ObjectInput") &&
+                !paramType.Contains("ValueArgument") &&
+                !paramType.Contains("ObjectArgument"))
                 return false;
 
             if (method.Name == "Evaluate")
@@ -447,10 +476,10 @@ namespace Weavers
             if (name.Contains("IInputList"))
                 return true;
 
-            if (name.Contains("ValueInputList"))
+            if (name.Contains("ValueInputList") || name.Contains("ValueArgumentList"))
                 return true;
 
-            if (name.Contains("ObjectInputList"))
+            if (name.Contains("ObjectInputList") || name.Contains("ObjectArgumentList"))
                 return true;
 
             return false;
@@ -464,13 +493,13 @@ namespace Weavers
             if (!field.FieldType.FullName.Contains("Spaghett"))
                 return ElementType.NONE;
 
-            if (typename.Contains("InputList"))
+            if (typename.Contains("InputList") || typename.Contains("ArgumentList"))
                 return ElementType.InputList;
 
-            if (typename.Contains("ValueInputList"))
+            if (typename.Contains("ValueInputList") || typename.Contains("ValueArgumentList"))
                 return ElementType.InputList;
 
-            if (typename.Contains("ObjectInputList"))
+            if (typename.Contains("ObjectInputList") || typename.Contains("ObjectArgumentList"))
                 return ElementType.InputList;
 
             if (typename.Contains("OutputList"))
@@ -491,10 +520,10 @@ namespace Weavers
             if (typename.StartsWith("GlobalRefList"))
                 return ElementType.GlobalRefList;
 
-            if (typename.Contains("ValueInput"))
+            if (typename.Contains("ValueInput") || typename.Contains("ValueArgument"))
                 return ElementType.Input;
 
-            if (typename.Contains("ObjectInput"))
+            if (typename.Contains("ObjectInput") || typename.Contains("ObjectArgument"))
                 return ElementType.Input;
 
             if (typename.Contains("ValueOutput"))

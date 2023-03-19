@@ -148,12 +148,12 @@ namespace Spaghett.Runtimes.Execution
             bool stackLayoutModified = false;
             bool isLocalNode = false;
 
-            var inputCount = node.InputCount;
+            var argumentCount = node.ArgumentCount;
 
-            if (inputCount > node.FixedInputCount)
+            if (argumentCount > node.FixedInputCount)
             {
                 // must create a custom stack layout
-                var dynamicStackLayout = new short[inputCount];
+                var dynamicStackLayout = new short[argumentCount];
                 stackLayoutModified = true;
 
                 if (stackLayout != null)
@@ -164,7 +164,7 @@ namespace Spaghett.Runtimes.Execution
                 int valueOffset = 0;
                 int objectOffset = 0;
 
-                for (int i = inputCount - 1; i >= fixedCount; i--)
+                for (int i = argumentCount - 1; i >= fixedCount; i--)
                 {
                     switch(node.GetInputTypeClass(i))
                     {
