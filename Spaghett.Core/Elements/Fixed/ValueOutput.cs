@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class ValueOutput<T> : Output<T>
+    public class ValueOutput<T> : Output<T>, IValueOutput<T>
         where T : unmanaged
     {
         public override DataClass OutputDataClass => DataClass.Value;

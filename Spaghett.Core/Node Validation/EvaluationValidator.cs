@@ -10,6 +10,10 @@ namespace Spaghett.Core
     {
         public static bool IsSourceValid(this INode node, int inputIndex, IOutput source)
         {
+            // The data class must match
+            if (node.GetInputTypeClass(inputIndex) != source.OutputDataClass)
+                return false;
+
             if (node.Runtime != source.OwnerNode.Runtime)
             {
                 var crossRuntime = node.GetInputCrossRuntime(inputIndex);
