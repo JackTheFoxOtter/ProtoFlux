@@ -862,6 +862,6 @@ namespace Spaghett.Core
             }
         }
 
-        public override string ToString() => $"Node {GetType().Name} (Instance: {GetHashCode()}) on {Runtime.Group}";
+        public override string ToString() => $"Node {GetType().Name} (Instance: {GetHashCode()}) on Group {Runtime?.Group}";
     }
 }
