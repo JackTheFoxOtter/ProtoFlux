@@ -103,7 +103,8 @@ namespace Spaghett.Runtimes.Execution
             // dynamic evaluation will mark the evaluation as dirty
             MarkEvaluationDirty(typedContext);
 
-            var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
+            if (!evaluationSequences.TryGetValue((IExecutionNode<C>)output.OwnerNode, out var sequence))
+                throw new InvalidOperationException("No evaluation sequence found for output: " + output + " on node: " + output.OwnerNode);
 
             try
             {
