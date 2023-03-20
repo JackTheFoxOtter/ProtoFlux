@@ -54,13 +54,26 @@ namespace Spaghett.Runtimes.Execution
 
             Top--;
 
-            var obj = (T)stack[Top];
+            T obj;
+
+            if (stack[Top] is T value)
+                obj = value;
+            else
+                obj = default;
+
             stack[Top] = null;
 
             return obj;
         }
 
-        public T Read<T>(int offset) => (T)stack[GetPosition(offset)];
+        public T Read<T>(int offset)
+        {
+            if (stack[GetPosition(offset)] is T value)
+                return value;
+
+            return default;
+        }
+
         public void Write<T>(int offset, T obj) => stack[GetPosition(offset)] = obj;
 
         public void Pop(int size)
