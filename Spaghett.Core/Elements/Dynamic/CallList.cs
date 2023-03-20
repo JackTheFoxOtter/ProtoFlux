@@ -26,10 +26,21 @@ namespace Spaghett.Core
 
         public IImpulse AddImpulse(IOperation target = null)
         {
-            var impulse = new InternalCall();
-            impulse.Target = (ISyncOperation)target;
-            calls.Add(impulse);
-            return impulse;
+            if (target is ISyncOperation syncOperation)
+            {
+                var impulse = new InternalCall();
+                impulse.Target = syncOperation;
+                calls.Add(impulse);
+                return impulse;
+            }
+            else if (target is null)
+            {
+                var impulse = new InternalCall();
+                calls.Add(impulse);
+                return impulse;
+            }
+            else
+                throw new ArgumentException("Invalid target operation: " + target);
         }
 
         public void RemoveImpulse() => calls.RemoveAt(calls.Count - 1);
