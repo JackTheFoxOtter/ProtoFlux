@@ -15,6 +15,7 @@ namespace Spaghett.Runtimes.Execution
         NodeGroup group;
 
         SortedSet<ElementPath<INode>> changedNodes = new SortedSet<ElementPath<INode>>();
+        SortedSet<ElementPath<INode>> backBuffer = new SortedSet<ElementPath<INode>>();
 
         public ExecutionChangesDispatcher(NodeGroup group)
         {
@@ -78,6 +79,8 @@ namespace Spaghett.Runtimes.Execution
 
         public void DispatchChanges(ExecutionRuntime<C> runtime, C context)
         {
+            (backBuffer, changedNodes) = (changedNodes, backBuffer);
+
             runtime.BeginStackFrame(context);
             context.PinFrame();
 
@@ -98,7 +101,7 @@ namespace Spaghett.Runtimes.Execution
             }
 
             // dispatch any changed nodes
-            foreach(var element in changedNodes)
+            foreach(var element in backBuffer)
             {
                 var node = element.element;
 
@@ -111,7 +114,7 @@ namespace Spaghett.Runtimes.Execution
                 }
             }
 
-            changedNodes.Clear();
+            backBuffer.Clear();
 
             // Exit back to root
             context.MoveToContext(currentPath, new NodeContextPath());
