@@ -182,7 +182,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
     [NodeOverload("Core.DelayWithData")]
     public class DelayWithObjectTimeSpan<T> : AsyncActionFlowNode<ExecutionContext>
-       where T : unmanaged
     {
         public AsyncCall OnTriggered;
 
@@ -206,7 +205,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
     [NodeOverload("Core.DelayWithDataSeconds")]
     public class DelayWithObjectSecondsDouble<T> : AsyncActionFlowNode<ExecutionContext>
-        where T : unmanaged
     {
         public AsyncCall OnTriggered;
 
@@ -230,7 +228,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
     [NodeOverload("Core.DelayWithDataSeconds")]
     public class DelayWithObjectSecondsFloat<T> : AsyncActionFlowNode<ExecutionContext>
-        where T : unmanaged
     {
         public AsyncCall OnTriggered;
 
@@ -254,7 +251,6 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
     [NodeOverload("Core.DelayWithDataSeconds")]
     public class DelayWithObjectSecondsInt<T> : AsyncActionFlowNode<ExecutionContext>
-        where T : unmanaged
     {
         public AsyncCall OnTriggered;
 
