@@ -172,5 +172,7 @@ namespace Spaghett.Runtimes.Execution
 
             Buffer.BlockCopy(stack, sourcePos, target.stack, targetPos, size);
         }
+
+        public Span<byte> GetRawStack() => stack;
     }
 }

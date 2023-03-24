@@ -16,10 +16,21 @@ namespace Spaghett.Core.Tests
         static void FillContext(ExecutionContext context)
         {
             for (int i = 0; i < context.Values.Size; i++)
-                context.Values.Write(i, (byte)0xFF);
+                context.Values.GetRawStack().Fill(0xFF);
 
-            var stackFrame = MemoryMarshal.Cast<ExecutionContext.StackFrame, byte>(context.GetRawStackFrame());
-            stackFrame.Fill(0xFF);
+            var stackFrame = context.GetRawStackFrame();
+
+            stackFrame.Fill(new ExecutionContext.StackFrame()
+            {
+                valueBottom = int.MinValue,
+                objectBottom = int.MinValue,
+
+                pinCount = ushort.MaxValue,
+                sourceFrame = ushort.MaxValue,
+
+                valueStoreOffset = int.MinValue,
+                objectStoreOffset = int.MinValue
+            });
         }
 
         [TestMethod]
