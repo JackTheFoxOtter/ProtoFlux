@@ -485,6 +485,9 @@ namespace Spaghett.Runtimes.Execution
             // The shared scope is shared, so we can just assign it directly, no copy needed
             targetFrame.sharedScope = frame.sharedScope;
 
+            targetFrame.valueStoreOffset = frame.valueStoreOffset;
+            targetFrame.objectStoreOffset = frame.objectStoreOffset;
+
             // Copy the value and object bottoms
             Values.CopyBottomTo(frame.valueBottom, targetFrame.valueBottom, frame.runtime.TotalValueStackSize, target.Values);
             Objects.CopyBottomTo(frame.objectBottom, targetFrame.objectBottom, frame.runtime.TotalObjectStackSize, target.Objects);
