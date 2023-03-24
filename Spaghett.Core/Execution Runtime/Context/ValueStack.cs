@@ -11,6 +11,7 @@ namespace Spaghett.Runtimes.Execution
     {
         public int Top { get; private set; }
         public int Bottom { get; internal set; }
+        public int Size => stack.Length;
 
         byte[] stack = new byte[10 * 1024];
 

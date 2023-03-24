@@ -10,6 +10,8 @@ namespace Spaghett.Core
     public struct ValueStore<T> : IStore<T>
         where T : unmanaged
     {
+        public int Offset => offset;
+
         internal int offset;
 
         public T Read(ExecutionContext context) => context.ReadStoredValue<T>(offset);

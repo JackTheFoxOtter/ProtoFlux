@@ -87,7 +87,7 @@ namespace Spaghett.Runtimes.Execution
         Stack<ExecutionImpulseExportHandler> _impulseExportHandlers = new Stack<ExecutionImpulseExportHandler>();
         Stack<ExecutionAsyncImpulseExportHandler> _asyncImpulseExportHandlers = new Stack<ExecutionAsyncImpulseExportHandler>();
 
-        struct StackFrame
+        public struct StackFrame
         {
             public int valueBottom;
             public int objectBottom;
@@ -237,10 +237,11 @@ namespace Spaghett.Runtimes.Execution
             {
                 newFrame.sharedScope = currentScope; // just keep the current scope, it won't be accessed
 
-                // Since this frame will not access the stores, use the minimum value
+                // Since this frame will not access the stores, use the minimum value halved
                 // in case there's a bug, this will help catch invalid accessed, since a negative offset would be computed
-                newFrame.valueStoreOffset = int.MinValue;
-                newFrame.objectStoreOffset = int.MinValue;
+                // Halving the value also makes sure this isn't just a incorrectly calculated offset
+                newFrame.valueStoreOffset = int.MinValue >> 1;
+                newFrame.objectStoreOffset = int.MinValue >> 1;
             }
 
             _currentFrameIndex = newFrameIndex;
@@ -357,6 +358,8 @@ namespace Spaghett.Runtimes.Execution
 
             return frame.pinCount == 0;
         }
+
+        public Span<StackFrame> GetRawStackFrame() => _frames;
 
         internal void PopToLocal(in LocalNodeData mapping)
         {

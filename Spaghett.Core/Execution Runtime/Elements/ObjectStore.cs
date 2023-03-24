@@ -9,6 +9,8 @@ namespace Spaghett.Core
 {
     public struct ObjectStore<T> : IStore<T>
     {
+        public int Offset => offset;
+
         internal int offset;
 
         public T Read(ExecutionContext context) => context.ReadStoredObject<T>(offset);

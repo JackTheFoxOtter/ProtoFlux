@@ -3,12 +3,25 @@ using Spaghett.Runtimes.Execution;
 using Spaghett.Runtimes.Execution.Nodes;
 using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Spaghett.Core.Tests
 {
     [TestClass]
     public class ExecutionContextTests
     {
+        // Fills the context with 1's. This ensures that capturing the context properly overwrites all the necessary data
+        // rather than leaving whatever is in and causing random issues
+        static void FillContext(ExecutionContext context)
+        {
+            for (int i = 0; i < context.Values.Size; i++)
+                context.Values.Write(i, (byte)0xFF);
+
+            var stackFrame = MemoryMarshal.Cast<ExecutionContext.StackFrame, byte>(context.GetRawStackFrame());
+            stackFrame.Fill(0xFF);
+        }
+
         [TestMethod]
         public void CaptureContext()
         {
@@ -47,6 +60,8 @@ namespace Spaghett.Core.Tests
 
             var mainContext = new ExecutionContext();
             var capturedContext = new ExecutionContext();
+
+            FillContext(capturedContext);
 
             capture.TargetContext = capturedContext;
 
@@ -92,6 +107,8 @@ namespace Spaghett.Core.Tests
 
             var mainContext = new ExecutionContext();
             var capturedContext = new ExecutionContext();
+
+            FillContext(capturedContext);
 
             resumption.TargetContext = capturedContext;
 
@@ -187,6 +204,8 @@ namespace Spaghett.Core.Tests
 
             var mainContext = new ExecutionContext();
             var capturedContext = new ExecutionContext();
+
+            FillContext(capturedContext);
 
             rootValue.Value = 1;
             nestedValue.Value = 2;
