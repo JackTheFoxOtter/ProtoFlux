@@ -68,11 +68,13 @@ namespace Spaghett.Runtimes.Execution
 
         public bool HasSyncAsyncTransition => throw new NotImplementedException();
 
-        public int Index { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public int IndexInGroup { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         public int FixedGlobalRefCount => throw new NotImplementedException();
 
         public int ArgumentCount => throw new NotImplementedException();
+
+        public int AllocationIndex => throw new NotImplementedException();
 
         public abstract void Evaluate(C context);
 
@@ -291,7 +293,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public void Initialize(NodeRuntime runtime)
+        public void Initialize(NodeRuntime runtime, int allocationIndex)
         {
             throw new NotImplementedException();
         }

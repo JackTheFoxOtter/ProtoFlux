@@ -25,7 +25,19 @@ namespace Spaghett.Runtimes.Execution
             }
 
             public bool Equals(UpdateNode other) => receiver == other.receiver && path.Equals(other.path);
-            public int CompareTo(UpdateNode other) => path.CompareTo(other.path);
+            public int CompareTo(UpdateNode other)
+            {
+                var order = path.CompareTo(other.path);
+
+                if (order != 0)
+                    return order;
+
+                // SortedSet will consider any items that have same order as the same item, even if the items
+                // do not actually equal. Therefore we must make sure that if the path is the same, the nodes
+                // are still deterministically sorted based on their allocation index in the group
+                // this index is unchanging
+                return receiver.AllocationIndex.CompareTo(other.receiver.AllocationIndex);
+            }
 
             public override int GetHashCode() => HashCode.Combine(path, receiver);
         }
@@ -40,7 +52,8 @@ namespace Spaghett.Runtimes.Execution
                 updateBuckets.Add(bucket, receivers);
             }
 
-            receivers.Add(new UpdateNode(path, node));
+            if (!receivers.Add(new UpdateNode(path, node)))
+                throw new InvalidOperationException($"Node has already been registered for updates in bucket {bucket} at path {path}: {node}.");
         }
 
         public void UnregisterNode(NodeContextPath path, IExecutionUpdateReceiver<C> node, int bucket)

@@ -29,10 +29,10 @@ namespace Spaghett.Core
             this.Group = group;
 
             importNode = new DataImportNode();
-            importNode.Initialize(this);
+            importNode.Initialize(this, group.GetNodeAllocationIndex());
 
             exportNode = new ImpulseExportNode();
-            exportNode.Initialize(this);
+            exportNode.Initialize(this, group.GetNodeAllocationIndex());
 
             dataImports = new OutputList(importNode);
         }
@@ -200,7 +200,7 @@ namespace Spaghett.Core
             if (node.Runtime != null)
                 throw new InvalidOperationException("Node already belongs to a runtime and cannot be added");
 
-            node.Initialize(this);
+            node.Initialize(this, Group.GetNodeAllocationIndex());
 
             nodes.Add(node);
         }
@@ -223,7 +223,7 @@ namespace Spaghett.Core
                 throw new ArgumentException($"Node of type {type} is not compatible with runtime {this}");
 
             var node = (N)Activator.CreateInstance(type);
-            node.Initialize(this);
+            node.Initialize(this, Group.GetNodeAllocationIndex());
 
             nodes.Add(node);
             return node;

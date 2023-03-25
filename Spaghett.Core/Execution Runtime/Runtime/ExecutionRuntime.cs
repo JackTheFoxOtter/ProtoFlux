@@ -357,7 +357,7 @@ namespace Spaghett.Runtimes.Execution
 
             foreach(var node in Nodes)
             {
-                node.Index = nodeIndex++;
+                node.IndexInGroup = nodeIndex++;
 
                 for (int i = 0; i < node.InputCount; i++)
                 {

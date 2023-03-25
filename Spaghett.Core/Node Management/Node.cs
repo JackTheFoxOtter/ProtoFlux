@@ -11,12 +11,13 @@ namespace Spaghett.Core
     public interface INode
     {
         NodeRuntime Runtime { get; }
-        void Initialize(NodeRuntime runtime);
+        void Initialize(NodeRuntime runtime, int allocationIndex);
         void Dispose();
 
         NodeMetadata Metadata { get; }
 
-        int Index { get; set; }
+        int IndexInGroup { get; set; }
+        int AllocationIndex { get; }
 
         string Overload { get; }
         bool IsPassthrough { get; }
@@ -95,12 +96,13 @@ namespace Spaghett.Core
         public NodeRuntime Runtime { get; private set; }
 
         // Should hide this? This should never be called by user, but it will require some casting
-        public void Initialize(NodeRuntime runtime)
+        public void Initialize(NodeRuntime runtime, int allocationIndex)
         {
             if (Runtime != null)
                 throw new InvalidOperationException("Runtime is already assigned to this node");
 
             Runtime = runtime;
+            AllocationIndex = allocationIndex;
         }
 
         public void Dispose()
@@ -115,7 +117,8 @@ namespace Spaghett.Core
             Runtime = null;
         }
 
-        public int Index { get; set; }
+        public int IndexInGroup { get; set; }
+        public int AllocationIndex { get; private set; }
 
         public virtual NodeMetadata Metadata => NodeMetadataHelper.GetMetadata(GetType());
 
