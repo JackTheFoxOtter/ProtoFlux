@@ -474,6 +474,40 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void DefaultStructInherited()
+        {
+            TestStruct TEST_VALUE = new TestStruct(7, -3);
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var explicitValue = runtime.AddNode<ValueConstant<TestStruct>>();
+            var explicitNode = runtime.AddNode<TestDefaultStructDerived>();
+            var implicitNode = runtime.AddNode<TestDefaultStructDerived>();
+
+            explicitValue.Value = TEST_VALUE;
+
+            explicitNode.Value.Source = explicitValue;
+
+            runtime.AddExport(implicitNode);
+            runtime.AddExport(explicitNode);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<TestStruct>();
+            var implicitResult = context.Values.Pop<TestStruct>();
+
+            Assert.AreEqual(TEST_VALUE * TestDefaultStructDerived.MULTIPLIER, explicitResult, "Explicit result (non-default)");
+            Assert.AreEqual(TestDefaultStructDerived.DEFAULT * TestDefaultStructDerived.MULTIPLIER, implicitResult, "Implicit result (using default)");
+        }
+
+        [TestMethod]
         public void DefaultStructConditional()
         {
             TestStruct TEST_VALUE = new TestStruct(7, -3);
