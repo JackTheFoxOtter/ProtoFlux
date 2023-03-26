@@ -309,10 +309,10 @@ namespace Spaghett.Core.Tests
             startStep.Next.Target = multiplex;
 
             multiplex.Impulses.AddImpulse(testFirst);
-            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddOperation());
-            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddOperation());
-            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddOperation());
-            multiplex.Impulses.AddImpulse(demultiplex.Trigger.AddOperation());
+            multiplex.Impulses.AddImpulse(demultiplex.Operations.AddOperation());
+            multiplex.Impulses.AddImpulse(demultiplex.Operations.AddOperation());
+            multiplex.Impulses.AddImpulse(demultiplex.Operations.AddOperation());
+            multiplex.Impulses.AddImpulse(demultiplex.Operations.AddOperation());
             multiplex.Index.Source = input;
 
             testFirst.OnTriggered += ()=> sequence.Add(-1);

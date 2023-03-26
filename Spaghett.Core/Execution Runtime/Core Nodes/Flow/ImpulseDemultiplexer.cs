@@ -11,11 +11,11 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public override bool CanBeEvaluated => false;
 
-        public readonly SyncOperationList Trigger;
+        public readonly SyncOperationList Operations;
         public Continuation OnTriggered;
         public readonly ValueOutput<int> Index;
 
-        public IOperation DoTrigger(ExecutionContext context, int index)
+        public IOperation DoOperations(ExecutionContext context, int index)
         {
             Index.Write(index, context);
             return OnTriggered.Target;
