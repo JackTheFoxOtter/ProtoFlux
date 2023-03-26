@@ -40,5 +40,21 @@ namespace Spaghett.Core
             foreach (var f in type.GetFields(bindingFlags | BindingFlags.DeclaredOnly))
                 yield return f;
         }
+
+        public static IEnumerable<PropertyInfo> EnumerateAllProperties(this Type type, BindingFlags bindingFlags, Predicate<Type> filter = null)
+        {
+            if (type == typeof(object))
+                yield break;
+
+            if (filter != null && !filter(type))
+                yield break;
+
+            // Do parents first, so the fields are in order going from base -> derived
+            foreach (var f in type.BaseType.EnumerateAllProperties(bindingFlags, filter))
+                yield return f;
+
+            foreach (var f in type.GetProperties(bindingFlags | BindingFlags.DeclaredOnly))
+                yield return f;
+        }
     }
 }

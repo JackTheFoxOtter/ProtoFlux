@@ -269,7 +269,7 @@ namespace Weavers
                                     var referenceName = data.field.Name + "Default";
 
                                     // check if there is default value property
-                                    var property = type.Properties.FirstOrDefault(p =>
+                                    var property = FindProperty(type, p =>
                                         p.Name == referenceName &&
                                         p.PropertyType.Name == expectedType.Name &&
                                         p.GetMethod != null &&
@@ -295,6 +295,19 @@ namespace Weavers
                     }
                 }
             }
+        }
+
+        PropertyDefinition FindProperty(TypeDefinition type, Func<PropertyDefinition, bool> filter)
+        {
+            var property = type.Properties.FirstOrDefault(filter);
+
+            if (property != null)
+                return property;
+
+            if (type.BaseType != null)
+                return FindProperty(type.BaseType.Resolve(), filter);
+
+            return null;
         }
 
         Instruction CreateValueInstruction(CustomAttributeArgument arg)
