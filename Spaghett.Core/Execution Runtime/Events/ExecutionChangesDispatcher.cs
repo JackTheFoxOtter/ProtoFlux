@@ -14,6 +14,9 @@ namespace Spaghett.Runtimes.Execution
     {
         NodeGroup group;
 
+        public int CurrentChangedCount => changedNodes.Count;
+        public IEnumerable<ElementPath<INode>> CurrentChangedNodes => changedNodes;
+
         SortedSet<ElementPath<INode>> changedNodes = new SortedSet<ElementPath<INode>>();
         SortedSet<ElementPath<INode>> backBuffer = new SortedSet<ElementPath<INode>>();
 
