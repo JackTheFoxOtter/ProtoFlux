@@ -86,6 +86,13 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(1, context.Values.Pop<int>(), "Local - Iteration Reset");
             Assert.AreEqual(1, context.Values.Pop<int>(), "Store - Iteration Reset");
 
+            // Re-order the nodes
+            for (int i = 0; i < runtime.NodeCount; i++)
+                runtime.GetNode(i).IndexInGroup = runtime.NodeCount - i - 1;
+
+            runtime.SortNodesByIndex();
+            runtime.Rebuild();
+
             runtime.RestoreSharedScope(captured, context, values, objects);
 
             runtime.BeginStackFrame(context);

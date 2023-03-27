@@ -22,6 +22,8 @@ namespace Spaghett.Core
         public abstract void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> nodeReplcements = null);
         public abstract void TranslateReferences(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
 
+        public abstract void SortNodesByIndex();
+
         internal abstract int ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache) where T : INode;
 
         internal void Init(NodeGroup group)
@@ -246,6 +248,11 @@ namespace Spaghett.Core
                     node.Dispose();
 
             return nodes.RemoveAll(predicate);
+        }
+
+        public override void SortNodesByIndex()
+        {
+            nodes.Sort((a, b) => a.IndexInGroup.CompareTo(b.IndexInGroup));
         }
 
         public override Type GetCompatibleNodeType(Type type)
