@@ -109,9 +109,9 @@ namespace Spaghett.Core
                 }
 
                 if (i == typeof(ISyncOperation))
-                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, false));
+                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, false, type));
                 else if (i == typeof(IAsyncOperation))
-                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, true));
+                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, true, type));
             }
 
             if(type.GetCustomAttribute<PassthroughNodeAttribute>() != null)

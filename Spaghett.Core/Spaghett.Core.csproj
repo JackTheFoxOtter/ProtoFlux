@@ -107,6 +107,7 @@
     <Compile Include="Elements\Dynamic\CallList.cs" />
     <Compile Include="Elements\Dynamic\GlobalRefList.cs" />
     <Compile Include="Elements\Dynamic\IImpulseList.cs" />
+    <Compile Include="Elements\Dynamic\IListOperation.cs" />
     <Compile Include="Elements\Dynamic\IOperationList.cs" />
     <Compile Include="Elements\Dynamic\MixedOperationList.cs" />
     <Compile Include="Elements\Fixed\AsyncCall.cs" />
@@ -251,6 +252,7 @@
     <Compile Include="Node Validation\ImpulseValidator.cs" />
     <Compile Include="Overload System\ConnectionResult.cs" />
     <Compile Include="Overload System\ICastNode.cs" />
+    <Compile Include="PossibleContinuationsAttribute.cs" />
     <Compile Include="Utility\ITaskScheduler.cs" />
     <Compile Include="Node Management\ElementRef.cs" />
     <Compile Include="Node Management\Metadata\OperationListMetadata.cs" />

@@ -160,7 +160,7 @@ namespace Spaghett.Core
             if (node.WouldFormContinuationLoop(impulseIndex, target))
                 return false;
 
-            if(target.ReachesAsyncOperation())
+            if (target.ReachesAsyncOperation())
             {
                 // This target reaches an async operation. This means that this target will only be valid if the node
                 // is actually being called from async context
@@ -171,7 +171,7 @@ namespace Spaghett.Core
                     return false;
             }
 
-            if(target is ContinuationExport)
+            if (target is ContinuationExport)
             {
                 // Continuation exports must be reached purely from continuations, never any calls!
                 var sources = node.ComputeOperationInvokeSourcesForImpulse(impulseIndex);
@@ -237,7 +237,7 @@ namespace Spaghett.Core
                     break;
             }
 
-            return sources;            
+            return sources;
         }
 
         /// <summary>
@@ -304,13 +304,13 @@ namespace Spaghett.Core
             {
                 var impulseTarget = node.GetImpulseTarget(i);
 
-                if(impulseTarget == null) 
+                if (impulseTarget == null)
                     continue;
 
                 // The node was hit. Update the flags
-                if(impulseTarget.OwnerNode == target)
+                if (impulseTarget.OwnerNode == target)
                 {
-                    switch(node.GetImpulseType(i))
+                    switch (node.GetImpulseType(i))
                     {
                         case ImpulseType.Continuation:
                             sources |= OperationInvokeSource.Continuation;
@@ -363,7 +363,7 @@ namespace Spaghett.Core
 
             var node = operation.OwnerNode;
 
-            for(int i = 0; i < node.ImpulseCount; i++)
+            for (int i = 0; i < node.ImpulseCount; i++)
             {
                 // If it's a synchronous call, we know for sure that it won't reach asynchronous operation 
                 // (assuming that all connections prior to this have been validated)
@@ -398,26 +398,56 @@ namespace Spaghett.Core
         /// <param name="isAsync">Whether this node is called from async context</param>
         /// <param name="isContinuation">Whther this node is called from a continuation</param>
         /// <returns></returns>
-        public static ImpulseFlowError ValidateImpulseFlow(this INode node, bool isAsync, bool isContinuation, HashSet<INode> walkedNodes)
+        public static ImpulseFlowError ValidateImpulseFlow(this INode node, bool isAsync, bool isContinuation, IOperation targettedOperation, HashSet<IOperation> walkedOperations)
         {
-            bool isAlreadyWalked = !walkedNodes.Add(node);
+            // Check first, in case the targetting is directly from impulse import and do not validate the node further
+            if (targettedOperation is ContinuationExport && !isContinuation)
+                return new ImpulseFlowError(node, -1, targettedOperation, isAsync, isContinuation, "Non-continuations cannot target continuation exports.");
 
-            try
+            if (targettedOperation is CallExport)
+                return null;
+
+            if(targettedOperation is AsyncCallExport)
             {
-                for (int i = 0; i < node.ImpulseCount; i++)
+                if (isAsync)
+                    return null;
+
+                return new ImpulseFlowError(node, -1, targettedOperation, isAsync, isContinuation, "Non-async flow cannot target async call export");
+            }
+
+            targettedOperation.FindOperationIndex(out int targettedOperationIndex, out int targettedListIndex);
+
+            for (int i = 0; i < node.ImpulseCount; i++)
+            {
+                var impulseName = node.GetImpulseName(i);
+
+                if(targettedListIndex < 0)
                 {
-                    var target = node.GetImpulseTarget(i);
-
-                    if (target == null)
+                    if (!node.CanOperationContinueTo(targettedOperationIndex, impulseName))
                         continue;
+                }
+                else
+                {
+                    if (!node.CanOperationListContinueTo(targettedListIndex, impulseName))
+                        continue;
+                }
 
+                var target = node.GetImpulseTarget(i);
+
+                if (target == null)
+                    continue;
+
+                bool isAlreadyWalked = !walkedOperations.Add(target);
+
+                try
+                {
                     var type = node.GetImpulseType(i);
 
                     ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, isAsync, isContinuation, reason);
 
                     // We reached a continuation export, but we're in a continuation, This is invalid!
                     if (target is ContinuationExport && !isContinuation)
-                        return GenerateError("Non-continuations cannot target continuation exposts.");
+                        return GenerateError("Non-continuations cannot target continuation exports.");
 
                     // We reached an async operation, but we're not in async context! This is also invalid, unless it's a resumption
                     // Async resumptions can switch the flow from sync to asynchronous, because they're not executed directly
@@ -450,17 +480,17 @@ namespace Spaghett.Core
                     // Test recursively, but only if it hasn't been walked yet
                     if (!isAlreadyWalked)
                     {
-                        var result = ValidateImpulseFlow(target.OwnerNode, nextIsAsync, nextIsContinuation, walkedNodes);
+                        var result = ValidateImpulseFlow(target.OwnerNode, nextIsAsync, nextIsContinuation, target, walkedOperations);
 
                         if (result != null)
                             return result;
                     }
                 }
-            }
-            finally
-            {
-                if(!isAlreadyWalked)
-                    walkedNodes.Remove(node);
+                finally
+                {
+                    if (isAlreadyWalked)
+                        walkedOperations.Remove(target);
+                }
             }
 
             return null;
@@ -472,7 +502,7 @@ namespace Spaghett.Core
                 throw new ArgumentException("Node hash set must be empty!");
 
             // fill it will all the nodes that have calls first
-            for(int i = 0; i < runtime.NodeCount; i++)
+            for (int i = 0; i < runtime.NodeCount; i++)
             {
                 var node = runtime.GetNodeGeneric(i);
 
@@ -480,11 +510,11 @@ namespace Spaghett.Core
                 if (node.FixedImpulseCount == 0 && node.DynamicImpulseCount == 0)
                     continue;
 
-                for(int n = 0; n < node.ImpulseCount; n++)
+                for (int n = 0; n < node.ImpulseCount; n++)
                 {
                     if (node.GetImpulseType(n) != ImpulseType.Continuation)
                         nodes.Add(node);
-                }    
+                }
             }
 
             var context = new NodeQueryContext()
@@ -492,7 +522,7 @@ namespace Spaghett.Core
                 WalkImpulseTargets = true,
             };
 
-            for(int i = 0; i < runtime.ImpulseImportsCount; i++)
+            for (int i = 0; i < runtime.ImpulseImportsCount; i++)
             {
                 var target = runtime.GetImpulseImport(i);
 
@@ -555,11 +585,11 @@ namespace Spaghett.Core
             context.OnlyRuntime = runtime;
 
             // follow all the implicit impulses and make sure there are no loops
-            for(int i = 0; i < runtime.NodeCount; i++)
+            for (int i = 0; i < runtime.NodeCount; i++)
             {
                 var node = runtime.GetNodeGeneric(i);
 
-                foreach(var targetNode in node.EnumerateNodes(context))
+                foreach (var targetNode in node.EnumerateNodes(context))
                 {
                     if (targetNode == node || context.DetectedAnyLoops)
                         return new ImpulseLoopError(node);
@@ -569,7 +599,7 @@ namespace Spaghett.Core
                     return new ImpulseLoopError(node);
             }
 
-            var walkedNodes = new HashSet<INode>();
+            var walkedOperations = new HashSet<IOperation>();
 
             // Determine if all impulse flows are valid
             for (int i = 0; i < runtime.ImpulseImportsCount; i++)
@@ -581,9 +611,9 @@ namespace Spaghett.Core
 
                 var isAsync = runtime.IsImpulseImportAsync(i);
 
-                var result = target.OwnerNode.ValidateImpulseFlow(isAsync, true, walkedNodes);
+                var result = target.OwnerNode.ValidateImpulseFlow(isAsync, true, target, walkedOperations);
 
-                if(result != null)
+                if (result != null)
                 {
                     result.SetOriginInfo(target, isAsync, true);
                     return result;
@@ -594,7 +624,7 @@ namespace Spaghett.Core
             var callingNodes = new HashSet<INode>();
             runtime.GetCallingNodesUnreachableFromImports(callingNodes);
 
-            walkedNodes.Clear();
+            walkedOperations.Clear();
 
             foreach (var node in callingNodes)
             {
@@ -612,7 +642,7 @@ namespace Spaghett.Core
 
                     var isAsync = type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption;
 
-                    var result = target.OwnerNode.ValidateImpulseFlow(isAsync, false, walkedNodes);
+                    var result = target.OwnerNode.ValidateImpulseFlow(isAsync, false, target, walkedOperations);
 
                     if (result != null)
                     {
@@ -623,6 +653,6 @@ namespace Spaghett.Core
             }
 
             return null;
-        }
+        } 
     }
 }

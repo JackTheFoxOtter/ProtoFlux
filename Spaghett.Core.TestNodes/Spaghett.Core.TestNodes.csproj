@@ -77,6 +77,7 @@
     <Compile Include="TestMultiOutputNode.cs" />
     <Compile Include="TestMultiplyNode.cs" />
     <Compile Include="TestContinuationList.cs" />
+    <Compile Include="TestPossibleContiuationsFlow.cs" />
     <Compile Include="TestResumptionNode.cs" />
     <Compile Include="TestScopeEventNode.cs" />
     <Compile Include="TestStringConcatNode.cs" />
