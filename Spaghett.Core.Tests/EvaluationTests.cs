@@ -544,6 +544,7 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public async Task DefaultValueInAsyncFlow()
         {
+            // This test is Sharkmare's fault :3
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
