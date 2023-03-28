@@ -437,13 +437,16 @@ namespace Spaghett.Core
                 if (target == null)
                     continue;
 
+                ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, isAsync, isContinuation, reason);
+
                 bool isAlreadyWalked = !walkedOperations.Add(target);
+
+                if (isAlreadyWalked && isContinuation)
+                    return GenerateError("Infinite continuation loop detected");
 
                 try
                 {
                     var type = node.GetImpulseType(i);
-
-                    ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, isAsync, isContinuation, reason);
 
                     // We reached a continuation export, but we're in a continuation, This is invalid!
                     if (target is ContinuationExport && !isContinuation)
@@ -488,7 +491,7 @@ namespace Spaghett.Core
                 }
                 finally
                 {
-                    if (isAlreadyWalked)
+                    if (!isAlreadyWalked)
                         walkedOperations.Remove(target);
                 }
             }
@@ -576,27 +579,6 @@ namespace Spaghett.Core
                     if (!node.IsValidTarget(j, target))
                         return new InvalidImpulseTargetError(node, j, target);
                 }
-            }
-
-            var context = new NodeQueryContext();
-
-            context.WalkImpulseTargets = true;
-            context.OnlyDirectFlows = true;
-            context.OnlyRuntime = runtime;
-
-            // follow all the implicit impulses and make sure there are no loops
-            for (int i = 0; i < runtime.NodeCount; i++)
-            {
-                var node = runtime.GetNodeGeneric(i);
-
-                foreach (var targetNode in node.EnumerateNodes(context))
-                {
-                    if (targetNode == node || context.DetectedAnyLoops)
-                        return new ImpulseLoopError(node);
-                }
-
-                if (context.DetectedAnyLoops)
-                    return new ImpulseLoopError(node);
             }
 
             var walkedOperations = new HashSet<IOperation>();
