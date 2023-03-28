@@ -23,8 +23,8 @@ namespace Spaghett.Runtimes.Execution
         {
             RootScope = new ScopePoint();
 
-            ValuesStore = new byte[1024 * 4]; // 4 kB? Just eyeballed this, will probably make this dynamically expandable later, but might need a limit
-            ObjectsStore = new object[1024];
+            ValuesStore = new byte[4096 * 4]; // 16 kB? Just eyeballed this, will probably make this dynamically expandable later, but might need a limit
+            ObjectsStore = new object[4096];
         }
 
         public ScopePoint GetNestedScopeOrAllocate(ScopePoint sourcePoint, IExecutionRuntime runtime, IExecutionNestedNode node)
@@ -51,10 +51,10 @@ namespace Spaghett.Runtimes.Execution
                 _allocatedObjectStoreSize += runtime.ObjectStoreSize;
 
                 if (_allocatedValueStoreSize > ValuesStore.Length)
-                    throw new OverflowException("ValueStore overflow");
+                    throw new OverflowException($"ValueStore overflow. ValueStore.Length: {ValuesStore.Length}. AllocatedSize: {_allocatedValueStoreSize}. RuntimeSize: {runtime.ValueStoreSize}");
 
                 if (_allocatedObjectStoreSize > ObjectsStore.Length)
-                    throw new OverflowException("ObjectStore overflow");
+                    throw new OverflowException($"ObjectStore overflow. ObjectStore.Length: {ObjectsStore.Length}. AllocatedSize: {_allocatedObjectStoreSize}. RuntimeSize: {runtime.ObjectStoreSize}");
 
                 return nestedScope;
             }
