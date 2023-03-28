@@ -156,7 +156,16 @@ namespace Weavers
 
             processor.Emit(OpCodes.Ret);
 
+            var methods = new List<MethodDefinition>();
+
             foreach (var method in type.Methods)
+                methods.Add(method);
+
+            foreach (var nestedType in type.NestedTypes)
+                foreach (var method in nestedType.Methods)
+                    methods.Add(method);
+
+            foreach (var method in methods)
             {
                 if (!method.HasBody)
                     continue;
