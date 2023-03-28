@@ -67,8 +67,10 @@ namespace Spaghett.Core
         void SetImpulseTarget(int index, IOperation target);
         IOperation GetOperation(int index);
         bool IsOperationAsync(int index);
+        bool CanOperationContinueTo(int index, string impulseName);
         IImpulseList GetImpulseList(int index);
         string GetImpulseListName(int index);
+        bool CanOperationListContinueTo(int index, string impulseName);
         IOperationList GetOperationList(int index);
         string GetOperationListName(int index);
         ImpulseType GetImpulseType(int index);
@@ -600,7 +602,7 @@ namespace Spaghett.Core
             return field.GetValue(this) as IOperation;
         }
 
-        public virtual IOperationList GetDynamicOperationList(ref int index, out OutputListMetadata listMetadata)
+        public virtual IOperationList GetDynamicOperationList(ref int index, out OperationListMetadata listMetadata)
         {
             index -= FixedOperationCount;
 
@@ -615,7 +617,7 @@ namespace Spaghett.Core
 
                 if(index < list.Count)
                 {
-                    listMetadata = metadata.DynamicOutputs[i];
+                    listMetadata = metadata.DynamicOperations[i];
                     return list;
                 }
 
@@ -637,6 +639,25 @@ namespace Spaghett.Core
             var list = GetOperationList(listMetadata.Index);
 
             return list.IsOperationAsync(index);
+        }
+
+        public virtual bool CanOperationContinueTo(int index, string impulseName)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedOperationCount)
+                return metadata.FixedOperations[index]?.PossibleContinuations?.CanContinueTo(impulseName) ?? true;
+
+            GetDynamicOperationList(ref index, out var listMetadata);
+
+            return listMetadata.PossibleContinuations?.CanContinueTo(impulseName) ?? true;
+        }
+
+        public virtual bool CanOperationListContinueTo(int index, string impulseName)
+        {
+            var metadata = Metadata;
+
+            return metadata.DynamicOperations[index]?.PossibleContinuations?.CanContinueTo(impulseName) ?? true;
         }
 
         public virtual IOperationList GetOperationList(int index)

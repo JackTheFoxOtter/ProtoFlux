@@ -407,5 +407,15 @@ namespace Spaghett.Runtimes.Execution
         {
             throw new NotImplementedException();
         }
+
+        public bool CanOperationContinueTo(int index, string impulseName)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool CanOperationListContinueTo(int index, string impulseName)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

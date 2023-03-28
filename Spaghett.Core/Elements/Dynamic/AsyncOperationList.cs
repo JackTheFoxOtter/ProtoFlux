@@ -8,11 +8,13 @@ namespace Spaghett.Core
 {
     public class AsyncOperationList : IOperationList
     {
-        public class Operation : IAsyncOperation
+        public class Operation : IAsyncOperation, IListOperation
         {
             public int Index { get; private set; }
             public AsyncOperationList List { get; private set; }
             public Node OwnerNode => List.Owner;
+
+            IOperationList IListOperation.List => List;
 
             public Operation(int index, AsyncOperationList list)
             {

@@ -53,6 +53,37 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void PossibleContinuationsLoop()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var startRelay = runtime.AddNode<ImpulseRelay>();
+            var testNode = runtime.AddNode<TestPossibleContiuationsFlow>();
+            var endRelay = runtime.AddNode<ImpulseRelay>();
+
+            runtime.AddImpulseImport(startRelay);
+
+            startRelay.Next.Target = testNode.First;
+            testNode.OnFirst.Target = testNode.Second;
+            testNode.OnSecond.Target = endRelay;
+
+            Assert.IsNull(group.ValidateImpulseConnections(), "The flow goes from first to second and then ends. This is ok.");
+
+            endRelay.Next.Target = testNode.First;
+
+            Assert.IsNotNull(group.ValidateImpulseConnections(), "The second flow goes back into the first, which is infinite loop. Not ok.");
+
+            endRelay.Next.Target = null;
+
+            Assert.IsNull(group.ValidateImpulseConnections(), "We rest it back to previous state, this is ok again.");
+
+            testNode.OnSecond.Target = testNode.Second;
+
+            Assert.IsNotNull(group.ValidateImpulseConnections(), "The second flow back into itself. This is not ok");
+        }
+
+        [TestMethod]
         public void ImpulseLoopWithAsyncFor()
         {
             // This is Earthmark's fault
