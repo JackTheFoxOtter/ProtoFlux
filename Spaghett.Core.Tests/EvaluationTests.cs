@@ -541,6 +541,34 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(TestDefaultConditionalStructNode.DEFAULT * TestDefaultConditionalStructNode.MULTIPLIER, implicitResult, "Implicit result (using default)");
         }
 
+        [TestMethod]
+        public async Task DefaultValueInAsyncFlow()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var asyncNode = runtime.AddNode<TestAsyncDefaultValueNode>();
+            var eval = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
+            runtime.AddAsyncImpulseImport(asyncNode);
+
+            eval.Value.Source = asyncNode.OutputValue;
+            asyncNode.Call.Target = eval;
+
+            int evaluatedValue = -1;
+
+            eval.OnTriggered += v => evaluatedValue = v;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(TestAsyncDefaultValueNode.DEFAULT_VALUE * TestAsyncDefaultValueNode.MULTIPLIER, evaluatedValue);
+        }
+
         void TestAddition(float a, float b,
             Action<ExecutionRuntime<ExecutionContext>> setupNodes,
             Action<ExecutionRuntime<ExecutionContext>, ExecutionContext> setupContext)
