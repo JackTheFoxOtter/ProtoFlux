@@ -27,6 +27,9 @@ namespace Spaghett.Runtimes.Execution
 
         public void AllTrackedChanged() => group.AllChanged(changedNodes);
 
+        public void MarkChanged(INode node) => changedNodes.Add(new ElementPath<INode>(node));
+        public void MarkChanged(INode node, NodeContextPath path) => changedNodes.Add(new ElementPath<INode>(node, path));
+
         public void OutputChanged(ElementPath<IOutput> node)
         {
             group.OutputChanged(node, changedNodes);
