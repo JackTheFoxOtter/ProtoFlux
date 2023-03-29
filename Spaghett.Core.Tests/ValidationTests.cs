@@ -70,6 +70,8 @@ namespace Spaghett.Core.Tests
 
             Assert.IsNull(group.ValidateImpulseConnections(), "The flow goes from first to second and then ends. This is ok.");
 
+            runtime.Rebuild();
+
             endRelay.Next.Target = testNode.First;
 
             Assert.IsNotNull(group.ValidateImpulseConnections(), "The second flow goes back into the first, which is infinite loop. Not ok.");
@@ -77,6 +79,8 @@ namespace Spaghett.Core.Tests
             endRelay.Next.Target = null;
 
             Assert.IsNull(group.ValidateImpulseConnections(), "We rest it back to previous state, this is ok again.");
+
+            runtime.Rebuild();
 
             testNode.OnSecond.Target = testNode.Second;
 
