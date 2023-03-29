@@ -53,6 +53,23 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void ImpulseLoopWithIf()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var externalCall = runtime.AddNode<ExternalCall<ExecutionContext>>();
+            var @if = runtime.AddNode<If>();
+            var relay = runtime.AddNode<ImpulseRelay>();
+
+            externalCall.Target.Target = @if;
+            @if.OnTrue.Target = relay;
+            relay.Next.Target = @if;
+
+            Assert.IsNotNull(group.ValidateImpulseConnections());
+        }
+
+        [TestMethod]
         public void PossibleContinuationsLoop()
         {
             var group = new NodeGroup("Group");
