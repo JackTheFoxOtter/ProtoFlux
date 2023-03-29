@@ -9,7 +9,7 @@ namespace Spaghett.Core
     public static class NodeQueryHelper
     {
         public static IEnumerable<INode> EnumerateNodes(this INode node, NodeQueryContext context,
-            INode sourceNode = null, SourceElement sourceElement = SourceElement.NONE)
+            INode sourceNode = null, SourceElement sourceElementType = SourceElement.NONE, object sourceElement = null)
         {
             if (context.OnlyRuntime != null && node.Runtime != context.OnlyRuntime)
                 yield break;
@@ -36,7 +36,7 @@ namespace Spaghett.Core
                         continue;
 
                     // Don't walk back on the same element that this node got walked from
-                    if (context.SkipWalkingBack && source.OwnerNode == sourceNode && sourceElement == SourceElement.Output)
+                    if (context.SkipWalkingBack && source.OwnerNode == sourceNode && sourceElementType == SourceElement.Output)
                         continue;
 
                     foreach (var nestedNode in source.OwnerNode.EnumerateNodes(context, node, SourceElement.Input))
@@ -46,21 +46,18 @@ namespace Spaghett.Core
 
             if(context.WalkImpulseTargets)
             {
-                if (!context.OnlyDirectFlows || node.HasSingleContinuation)
+                for (int i = 0; i < node.ImpulseCount; i++)
                 {
-                    for (int i = 0; i < node.ImpulseCount; i++)
-                    {
-                        var target = node.GetImpulseTarget(i);
+                    var target = node.GetImpulseTarget(i);
 
-                        if (target == null)
-                            continue;
+                    if (target == null)
+                        continue;
 
-                        if (context.SkipWalkingBack && target.OwnerNode == sourceNode && sourceElement == SourceElement.Action)
-                            continue;
+                    if (context.SkipWalkingBack && target.OwnerNode == sourceNode && sourceElementType == SourceElement.Action)
+                        continue;
 
-                        foreach (var nestedNode in target.OwnerNode.EnumerateNodes(context, node, SourceElement.Impulse))
-                            yield return nestedNode;
-                    }
+                    foreach (var nestedNode in target.OwnerNode.EnumerateNodes(context, node, SourceElement.Impulse))
+                        yield return nestedNode;
                 }
             }
 
@@ -73,7 +70,7 @@ namespace Spaghett.Core
                     if (target == null)
                         continue;
 
-                    if (context.SkipWalkingBack && target == sourceNode && sourceElement == SourceElement.ReferencingNode)
+                    if (context.SkipWalkingBack && target == sourceNode && sourceElementType == SourceElement.ReferencingNode)
                         continue;
 
                     foreach (var nestedNode in target.EnumerateNodes(context, node, SourceElement.Reference))
@@ -85,7 +82,7 @@ namespace Spaghett.Core
             {
                 foreach(var evaluatingNode in context.Acceleration.GetEvaluatingNodes(node))
                 {
-                    if (context.SkipWalkingBack && evaluatingNode == sourceNode && sourceElement == SourceElement.Input)
+                    if (context.SkipWalkingBack && evaluatingNode == sourceNode && sourceElementType == SourceElement.Input)
                         continue;
 
                     foreach (var nestedNode in evaluatingNode.EnumerateNodes(context, node, SourceElement.Output))
@@ -97,7 +94,7 @@ namespace Spaghett.Core
             {
                 foreach(var impulsingNode in context.Acceleration.GetImpulsingNodes(node))
                 {
-                    if (context.SkipWalkingBack && impulsingNode == sourceNode && sourceElement == SourceElement.Impulse)
+                    if (context.SkipWalkingBack && impulsingNode == sourceNode && sourceElementType == SourceElement.Impulse)
                         continue;
 
                     foreach (var nestedNode in impulsingNode.EnumerateNodes(context, node, SourceElement.Action))
@@ -109,7 +106,7 @@ namespace Spaghett.Core
             {
                 foreach(var referencingNode in context.Acceleration.GetReferencingNodes(node))
                 {
-                    if (context.SkipWalkingBack && referencingNode == sourceNode && sourceElement == SourceElement.Reference)
+                    if (context.SkipWalkingBack && referencingNode == sourceNode && sourceElementType == SourceElement.Reference)
                         continue;
 
                     foreach (var nestedNode in referencingNode.EnumerateNodes(context, node, SourceElement.ReferencingNode))

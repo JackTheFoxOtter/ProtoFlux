@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
+using System.Runtime.InteropServices.WindowsRuntime;
 
 namespace Spaghett.Core
 {
@@ -74,8 +75,8 @@ namespace Spaghett.Core
         IOperationList GetOperationList(int index);
         string GetOperationListName(int index);
         ImpulseType GetImpulseType(int index);
-        bool HasSingleContinuation { get; }
-        bool HasSyncAsyncTransition { get; }
+        bool OperationHasSingleContinuation(int index);
+        bool OperationHasSyncAsyncTransition(int index);
 
         string GetReferenceName(int index);
         Type GetReferenceType(int index);
@@ -684,80 +685,71 @@ namespace Spaghett.Core
             return list.GetImpulseType(index);
         }
 
-        public virtual bool HasSingleContinuation
+        public virtual bool OperationHasSingleContinuation(int index)
         {
-            get
+            var metadata = Metadata;
+
+            if (metadata.FixedContinuationCount == 1 && metadata.DynamicImpulseCount == 0)
             {
-                var metadata = Metadata;
-
-                if (metadata.FixedContinuationCount == 1 && metadata.DynamicImpulseCount == 0)
-                {
-                    for(int i = 0; i < metadata.FixedImpulseCount; i++)
-                        if (metadata.FixedImpulses[i].Type == ImpulseType.Continuation)
-                            return GetImpulseTarget(i) != null;
-
-                    throw new Exception("This code should not be reachable, since the node indicated there's one fixed continuation");
-                }
-
-                // must actually compute
-                bool foundContinuation = false;
-
-                for (int i = 0; i < ImpulseCount; i++)
-                    if (GetImpulseTarget(i) != null && GetImpulseType(i) == ImpulseType.Continuation)
+                for (int i = 0; i < metadata.FixedImpulseCount; i++)
+                    if (metadata.FixedImpulses[i].Type == ImpulseType.Continuation)
                     {
-                        // found another continuation, must break
-                        if (foundContinuation)
+                        if (GetImpulseTarget(i) == null)
                             return false;
 
-                        foundContinuation = true;
+                        return CanOperationContinueTo(index, metadata.FixedImpulses[i].Name);
                     }
 
-                return foundContinuation;
+                throw new Exception("This code should not be reachable, since the node indicated there's one fixed continuation");
             }
-        }
 
-        public virtual bool HasSyncAsyncTransition
-        {
-            get
+            // must actually compute
+            bool foundContinuation = false;
+
+            for (int i = 0; i < ImpulseCount; i++)
             {
-                var metadata = Metadata;
-
-                var hasSyncOps = metadata.FixedSyncOperationCount > 0;
-                var hasAsyncOps = metadata.FixedAsyncOperationCount > 0;
-
-                // If it has both types of operation, then there is a guaranteed transition
-                if (hasSyncOps && hasAsyncOps)
-                    return true;
-
-                // must check all the dynamic ones too
-                for(int i = 0; i < OperationCount; i++)
+                if (GetImpulseTarget(i) != null && GetImpulseType(i) == ImpulseType.Continuation)
                 {
-                    if (IsOperationAsync(i))
-                        hasAsyncOps = true;
-                    else
-                        hasSyncOps = true;
-
-                    if (hasSyncOps && hasAsyncOps)
-                        return true;
-                }
-
-                // At this point we're sure that it has only one type of operation - sync or async, we must check the impulses
-                for(int i = 0; i < ImpulseCount; i++)
-                {
-                    var target = GetImpulseTarget(i);
-
-                    if (target == null)
+                    // Check if given operation can pulse this one
+                    if (!CanOperationContinueTo(index, GetImpulseName(i)))
                         continue;
 
-                    if (hasSyncOps && target is IAsyncOperation)
-                        return true;
+                    // found another continuation, must break
+                    if (foundContinuation)
+                        return false;
 
-                    if (hasAsyncOps && target is ISyncOperation)
-                        return true;
+                    foundContinuation = true;
                 }
-
-                return false;
             }
+
+            return foundContinuation;
+        }
+
+        public virtual bool OperationHasSyncAsyncTransition(int index)
+        {
+            var metadata = Metadata;
+
+            var isOperationAsync = IsOperationAsync(index);
+
+            // At this point we're sure that it has only one type of operation - sync or async, we must check the impulses
+            for(int i = 0; i < ImpulseCount; i++)
+            {
+                var target = GetImpulseTarget(i);
+
+                if (target == null)
+                    continue;
+
+                if (!CanOperationContinueTo(index, GetImpulseName(i)))
+                    continue;
+
+                if (target is IAsyncOperation && !isOperationAsync)
+                    return true;
+
+                if (target is ISyncOperation && isOperationAsync)
+                    return true;
+            }
+
+            return false;
         }
 
         public virtual string GetReferenceName(int index) => Metadata.FixedReferences[index].Name;

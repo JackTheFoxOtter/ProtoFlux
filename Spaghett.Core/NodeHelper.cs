@@ -81,6 +81,19 @@ namespace Spaghett.Core
             throw new NotImplementedException("Unsupported action type: " + operation);
         }
 
+        public static int FindLinearOperationIndex(this IOperation operation)
+        {
+            operation.FindOperationIndex(out int index, out int listIndex);
+
+            if (listIndex < 0)
+                return index;
+
+            for (int i = 0; i < listIndex; i++)
+                index += operation.OwnerNode.GetOperationList(i).Count;
+
+            return index;
+        }
+
         public static IOutput RemapOutput(this IOutput output, Dictionary<INode, INode> remappedNodes = null)
         {
             if (output == null)

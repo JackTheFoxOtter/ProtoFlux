@@ -44,14 +44,22 @@ namespace Spaghett.Runtimes.Execution
             if (node == null)
                 return;
 
+            if (operation is ImpulseExport)
+                return;
+
+            var operationIndex = operation.FindLinearOperationIndex();
+
             // If it has more continuations, they will be executed dynamically, we can stop
-            if (!node.HasSingleContinuation)
+            if (!node.OperationHasSingleContinuation(operationIndex))
                 return;
 
             for (int i = 0; i < node.FixedImpulseCount; i++)
             {
                 // Only continuations can be sequenced
                 if (node.GetImpulseType(i) != ImpulseType.Continuation)
+                    continue;
+
+                if (!node.CanOperationContinueTo(operationIndex, node.GetImpulseName(i)))
                     continue;
 
                 // automatically sequence any continuations
@@ -67,9 +75,12 @@ namespace Spaghett.Runtimes.Execution
             // We need to run through dynamic impulse lists can have the one continuation
             for(int i = 0; i < node.DynamicImpulseCount; i++)
             {
+                if (!node.CanOperationContinueTo(operationIndex, node.GetImpulseListName(i)))
+                    continue;
+
                 var list = node.GetImpulseList(i);
 
-                for(int n = 0; n < list.Count; n++)
+                for (int n = 0; n < list.Count; n++)
                 {
                     if (list.GetImpulseType(n) != ImpulseType.Continuation)
                         continue;

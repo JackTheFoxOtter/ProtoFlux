@@ -196,20 +196,7 @@ namespace Spaghett.Core
             if (node.GetImpulseType(impulseIndex) != ImpulseType.Continuation)
                 return false;
 
-            foreach (var targetNode in target.OwnerNode.EnumerateNodes(new NodeQueryContext()
-            {
-                WalkImpulseTargets = true,
-                OnlyDirectFlows = true,
-                OnlyRuntime = node.Runtime
-            }))
-            {
-                // we reached the source node from the target by following only continuations
-                // meaning we'd end up forming an infinite sequence
-                if (targetNode == node)
-                    return true;
-            }
-
-            return false;
+            return ValidateImpulseFlow(target.OwnerNode, true, true, target, new HashSet<IOperation>()) != null;
         }
 
         public static OperationInvokeSource ComputeOperationInvokeSourcesForImpulse(this INode node, int impulseIndex)
@@ -421,7 +408,13 @@ namespace Spaghett.Core
             {
                 var impulseName = node.GetImpulseName(i);
 
-                if(targettedListIndex < 0)
+                var target = node.GetImpulseTarget(i);
+
+                if (target == null)
+                    continue;
+
+                // Skip impulses that will never be continued to from the targetted operation
+                if (targettedListIndex < 0)
                 {
                     if (!node.CanOperationContinueTo(targettedOperationIndex, impulseName))
                         continue;
@@ -431,11 +424,6 @@ namespace Spaghett.Core
                     if (!node.CanOperationListContinueTo(targettedListIndex, impulseName))
                         continue;
                 }
-
-                var target = node.GetImpulseTarget(i);
-
-                if (target == null)
-                    continue;
 
                 ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, isAsync, isContinuation, reason);
 

@@ -384,40 +384,61 @@ namespace Spaghett.Runtimes.Execution
                 // Calls - those are always called dynamically
                 // Multiple Continuations - if node has multiple continuations, it will branch off
                 // Sync <---> Async transitions - if the flow transitions from one to the other, it needs to be split into separate sequences
-                var requiresFlowSplit = false;
 
-                if (!node.HasSingleContinuation)
-                    requiresFlowSplit = true;
-                else if (node.HasSyncAsyncTransition)
-                    requiresFlowSplit = true;
+                // Determine which impulses need the flow split
+                Span<bool> splitFlow = stackalloc bool[node.ImpulseCount];
 
                 for(int i = 0; i < node.ImpulseCount; i++)
-                    if(requiresFlowSplit || node.GetImpulseType(i) != ImpulseType.Continuation)
+                { 
+                    if(node.GetImpulseType(i) != ImpulseType.Continuation)
+                        splitFlow[i] = true;
+                }
+
+                for(int o = 0; o < node.OperationCount; o++)
+                {
+                    if (node.OperationHasSingleContinuation(o) && !node.OperationHasSyncAsyncTransition(o))
+                        continue;
+
+                    // Mark all the impulses that it can continue to for flow splitting
+                    for(int i = 0; i < node.ImpulseCount; i++)
                     {
-                        var target = node.GetImpulseTarget(i);
+                        if (splitFlow[i])
+                            continue;
 
-                        switch(target)
-                        {
-                            case ISyncOperation syncOperation:
-                                if(!syncOperationSequences.ContainsKey(syncOperation))
-                                    syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
-                                break;
-
-                            case IAsyncOperation asyncOperation:
-                                if (!asyncOperationSequences.ContainsKey(asyncOperation))
-                                    asyncOperationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
-                                break;
-
-                            case null:
-                                break;
-
-                            default:
-                                throw new NotImplementedException("Unsupported operation type: " + target.GetType());
-                        }
-
-                        if (target == null)
-                            continue;                            
+                        if (node.CanOperationContinueTo(o, node.GetImpulseName(i)))
+                            splitFlow[i] = true;
                     }
+                }
+
+                for (int i = 0; i < node.ImpulseCount; i++)
+                {
+                    if (!splitFlow[i])
+                        continue;
+
+                    var target = node.GetImpulseTarget(i);
+
+                    switch (target)
+                    {
+                        case ISyncOperation syncOperation:
+                            if (!syncOperationSequences.ContainsKey(syncOperation))
+                                syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
+                            break;
+
+                        case IAsyncOperation asyncOperation:
+                            if (!asyncOperationSequences.ContainsKey(asyncOperation))
+                                asyncOperationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
+                            break;
+
+                        case null:
+                            break;
+
+                        default:
+                            throw new NotImplementedException("Unsupported operation type: " + target.GetType());
+                    }
+
+                    if (target == null)
+                        continue;
+                }
 
                 // Generate explicit sequences for all inputs for impulse targets
                 if (node.OperationCount > 0)

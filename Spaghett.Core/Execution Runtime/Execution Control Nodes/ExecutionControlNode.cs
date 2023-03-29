@@ -417,5 +417,15 @@ namespace Spaghett.Runtimes.Execution
         {
             throw new NotImplementedException();
         }
+
+        public bool OperationHasSingleContinuation(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool OperationHasSyncAsyncTransition(int index)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

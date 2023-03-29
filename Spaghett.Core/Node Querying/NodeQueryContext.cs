@@ -33,11 +33,6 @@ namespace Spaghett.Core
         /// </summary>
         public bool SkipWalkingBack = true;
 
-        /// <summary>
-        /// Walk only impulses that are implicit (automatically executed), skipping any that are dynamically executed
-        /// </summary>
-        public bool OnlyDirectFlows;
-
         public NodeRuntime OnlyRuntime;
         public Predicate<INode> NodeFilter;
 
