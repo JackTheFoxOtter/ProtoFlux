@@ -98,7 +98,7 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var syncRelay = runtime.AddNode<ImpulseRelay>();
+            var syncRelay = runtime.AddNode<ContinuationRelay>();
             var resumption = runtime.AddNode<TestAsyncResumptionNode>();
             var delay = runtime.AddNode<DelayTimeSpan>();
             var timespan = runtime.AddValueConstant(TimeSpan.FromMilliseconds(100));
@@ -150,7 +150,7 @@ namespace Spaghett.Core.Tests
             var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var rootValue = rootRuntime.AddNode<ValueConstant<int>>();
-            var rootRelaySetAndEval = rootRuntime.AddNode<ImpulseRelay>();
+            var rootRelaySetAndEval = rootRuntime.AddNode<ContinuationRelay>();
             var rootEval = rootRuntime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
 
             rootEval.OnTriggered += v => capturedRootValue = v;

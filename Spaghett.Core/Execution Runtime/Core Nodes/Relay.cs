@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Permissions;
 using System.Text;
 using System.Threading.Tasks;
 using Spaghett.Core;
@@ -32,9 +33,33 @@ namespace Spaghett.Runtimes.Execution.Nodes
         protected override T Compute(ExecutionContext context) => Input.ReadObject(context);
     }
 
-    [NodeOverload("Core.ImpulseRelay")]
-    public class ImpulseRelay : ActionFlowNode<ExecutionContext>
+    [NodeOverload("Core.ContinuationRelay")]
+    public class ContinuationRelay : ActionFlowNode<ExecutionContext>
     {
         protected override void Do(ExecutionContext context) {  }
+    }
+
+    [NodeOverload("Core.CallRelay")]
+    public class CallRelay : VoidNode<ExecutionContext>
+    {
+        public readonly Operation Trigger;
+        public Call OnTriggered;
+
+        void DoTrigger(ExecutionContext context)
+        {
+            OnTriggered.Execute(context);
+        }
+    }
+
+    [NodeOverload("Core.CallRelay")]
+    public class AsyncCallRelay : VoidNode<ExecutionContext>
+    {
+        public readonly AsyncOperation Trigger;
+        public AsyncCall OnTriggered;
+
+        async Task DoTrigger(ExecutionContext context)
+        {
+            await OnTriggered.ExecuteAsync(context);
+        }
     }
 }

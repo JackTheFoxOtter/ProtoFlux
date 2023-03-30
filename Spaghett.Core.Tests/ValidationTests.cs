@@ -37,8 +37,8 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var relay0 = runtime.AddNode<ImpulseRelay>();
-            var relay1 = runtime.AddNode<ImpulseRelay>();
+            var relay0 = runtime.AddNode<ContinuationRelay>();
+            var relay1 = runtime.AddNode<ContinuationRelay>();
             var export = runtime.AddCallExport();
             runtime.AddImpulseImport(relay0);
 
@@ -60,7 +60,7 @@ namespace Spaghett.Core.Tests
 
             var externalCall = runtime.AddNode<ExternalCall<ExecutionContext>>();
             var @if = runtime.AddNode<If>();
-            var relay = runtime.AddNode<ImpulseRelay>();
+            var relay = runtime.AddNode<ContinuationRelay>();
 
             externalCall.Target.Target = @if;
             @if.OnTrue.Target = relay;
@@ -75,9 +75,9 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var startRelay = runtime.AddNode<ImpulseRelay>();
+            var startRelay = runtime.AddNode<ContinuationRelay>();
             var testNode = runtime.AddNode<TestPossibleContiuationsFlow>();
-            var endRelay = runtime.AddNode<ImpulseRelay>();
+            var endRelay = runtime.AddNode<ContinuationRelay>();
 
             runtime.AddImpulseImport(startRelay);
 
@@ -112,7 +112,7 @@ namespace Spaghett.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var asyncFor = runtime.AddNode<AsyncFor>();
-            var relay = runtime.AddNode<ImpulseRelay>();
+            var relay = runtime.AddNode<ContinuationRelay>();
             runtime.AddAsyncImpulseImport(relay);
 
             relay.Next.Target = asyncFor;
@@ -130,11 +130,11 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var sync0 = runtime.AddNode<ImpulseRelay>();
-            var sync1 = runtime.AddNode<ImpulseRelay>();
+            var sync0 = runtime.AddNode<ContinuationRelay>();
+            var sync1 = runtime.AddNode<ContinuationRelay>();
             var async2 = runtime.AddNode<TestAsyncImpulseNode>();
             var async3 = runtime.AddNode<TestAsyncImpulseNode>();
-            var sync4 = runtime.AddNode<ImpulseRelay>();
+            var sync4 = runtime.AddNode<ContinuationRelay>();
 
             runtime.AddSyncImpulseImport(sync0);
             runtime.AddAsyncImpulseImport(sync1);
@@ -164,7 +164,7 @@ namespace Spaghett.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var @for = runtime.AddNode<For>();
-            var syncNode = runtime.AddNode<ImpulseRelay>();
+            var syncNode = runtime.AddNode<ContinuationRelay>();
             var asyncNode = runtime.AddNode<TestAsyncImpulseNode>();
             
             runtime.AddAsyncImpulseImport(@for);
