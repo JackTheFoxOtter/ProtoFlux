@@ -9,17 +9,17 @@ namespace Spaghett.Runtimes.Execution.Nodes
 {
     public class Sequence : ActionNode<ExecutionContext>
     {
-        public readonly CallList Impulses;
+        public readonly CallList Calls;
 
         protected override IOperation Run(ExecutionContext context)
         {
-            if (Impulses.Count == 0)
+            if (Calls.Count == 0)
                 return null;
 
-            for (int i = 0; i < Impulses.Count - 1; i++)
-                Impulses.GetImpulse(i).Execute(context);
+            for (int i = 0; i < Calls.Count - 1; i++)
+                Calls.GetImpulse(i).Execute(context);
 
-            return Impulses.GetImpulseTarget(Impulses.Count - 1);
+            return Calls.GetImpulseTarget(Calls.Count - 1);
         }
     }
 }

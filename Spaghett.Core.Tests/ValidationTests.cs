@@ -47,9 +47,46 @@ namespace Spaghett.Core.Tests
 
             Assert.IsNull(group.ValidateImpulseConnections());
 
+            runtime.Rebuild();
+
             relay1.Next.Target = relay0;
 
             Assert.IsNotNull(group.ValidateImpulseConnections());
+        }
+
+        [TestMethod]
+        public void ImpulseLoopWithCall()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var relay0 = runtime.AddNode<ContinuationRelay>();
+            var relay1 = runtime.AddNode<ContinuationRelay>();
+            var relay2 = runtime.AddNode<ContinuationRelay>();
+            var sequence = runtime.AddNode<Sequence>();
+            var export = runtime.AddCallExport();
+            runtime.AddImpulseImport(relay0);
+
+            relay0.Next.Target = sequence;
+
+            sequence.Calls.AddImpulse(relay1);
+            sequence.Calls.AddImpulse(relay2);
+
+            // This will make it loop back onto itself, but this is fine, because it's a call
+            sequence.Calls.AddImpulse(relay0);
+
+            relay1.Next.Target = export;
+            relay2.Next.Target = sequence;
+
+            Assert.IsNull(group.ValidateImpulseConnections(), "This setup is valid, even though there is a loop, because Sequence uses calls");
+
+            runtime.Rebuild();
+
+            relay1.Next.Target = relay0;
+
+            Assert.IsNull(group.ValidateImpulseConnections(), "This setup is valid, even though there is a loop, because Sequence uses calls");
+
+            runtime.Rebuild();
         }
 
         [TestMethod]

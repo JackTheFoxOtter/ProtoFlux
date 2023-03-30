@@ -458,10 +458,8 @@ namespace Spaghett.Core
 
                 ImpulseFlowError GenerateError(string reason) => new ImpulseFlowError(node, i, target, context, reason);
 
-                if(!context.continuationLoopOperations.Add(target))
-                    return GenerateError("Infinite continuation loop detected");
-
                 bool isAlreadyWalked = !context.allWalkedOperations.Add(target);
+                bool continuationTracked = true;
 
                 try
                 {
@@ -480,7 +478,15 @@ namespace Spaghett.Core
 
                     // If the impulse is not a continuation, we are now within an explicit call context, must clear the flag
                     if (type != ImpulseType.Continuation)
+                    {
                         nextContext.ClearContinuation();
+                        continuationTracked = false;
+                    }
+
+                    // This is checked specifically after clearing continuations, because if this is a call that would form a loop
+                    // We need to start the list fresh, because non-continuations break up the loops
+                    if (!nextContext.continuationLoopOperations.Add(target))
+                        return GenerateError("Infinite continuation loop detected");
 
                     if (nextContext.isAsync)
                     {
@@ -509,7 +515,8 @@ namespace Spaghett.Core
                     if (!isAlreadyWalked)
                         context.allWalkedOperations.Remove(target);
 
-                    context.continuationLoopOperations.Remove(target);
+                    if(continuationTracked)
+                        context.continuationLoopOperations.Remove(target);
                 }
             }
 
