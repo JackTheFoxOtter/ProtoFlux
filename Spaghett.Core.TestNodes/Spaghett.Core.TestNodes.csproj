@@ -84,6 +84,7 @@
     <Compile Include="TestStringLength.cs" />
     <Compile Include="TestToStringNode.cs" />
     <Compile Include="TestUpdatableNode.cs" />
+    <Compile Include="TestWriteOutputNode.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Spaghett.Core\Spaghett.Core.csproj">

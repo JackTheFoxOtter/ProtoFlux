@@ -1153,5 +1153,44 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual("First", result);
         }
+
+        [TestMethod]
+        public void ContextCleanup()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var write = runtime.AddNode<TestWriteOutputNode<string>>();
+            var value = runtime.AddNode<ObjectConstant<string>>();
+
+            value.Value = "Test";
+            write.Input.Source = value;
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(write.Output);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(null, context.Objects.Pop<string>(), "Initially the value should be null, because we have a clean context");
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Objects.Pop<string>(), "We have sent an impulse, which wrote the value, should not be null");
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(null, context.Objects.Pop<string>(), "We didn't pulse this time, context should be clean again with no lingering values");
+        }
     }
 }
