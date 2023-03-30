@@ -604,7 +604,7 @@ namespace Spaghett.Runtimes.Execution
 
         protected sealed override async Task<IOperation> RunAsync(C context)
         {
-            await Do(context).ConfigureAwait(false);
+            await Do(context);
             return Next.Target;
         }
 
@@ -618,7 +618,7 @@ namespace Spaghett.Runtimes.Execution
 
         protected sealed override async Task<IOperation> RunAsync(C context)
         {
-            if (await Do(context).ConfigureAwait(false))
+            if (await Do(context))
                 return Next.Target;
             else
                 return null;

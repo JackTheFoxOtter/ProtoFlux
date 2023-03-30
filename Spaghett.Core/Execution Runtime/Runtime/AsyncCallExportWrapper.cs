@@ -20,7 +20,7 @@ namespace Spaghett.Runtimes.Execution
             if (ShouldBeContinuation(context))
                 context.ImpulseExport = Index;
             else
-                await context.InvokeAsyncImpulseExport(Index).ConfigureAwait(false);
+                await context.InvokeAsyncImpulseExport(Index);
 
             // We cannot have any in-context continuations
             return null;

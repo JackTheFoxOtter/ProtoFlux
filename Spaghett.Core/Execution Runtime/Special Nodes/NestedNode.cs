@@ -304,7 +304,7 @@ namespace Spaghett.Runtimes.Execution
             EnterTargetFrame(context);
 
             if (Target.IsImpulseImportAsync(index))
-                await Target.ExecuteAsyncSequence(Target.GetImpulseImport(index), context).ConfigureAwait(false);
+                await Target.ExecuteAsyncSequence(Target.GetImpulseImport(index), context);
             else
                 Target.ExecuteSequence((ISyncOperation)Target.GetImpulseImport(index), context);
 
