@@ -41,9 +41,23 @@ namespace Spaghett.Core
         }
     }
 
+    public readonly struct ImpulseSource
+    {
+        public readonly INode node;
+        public readonly int impulseIndex;
+
+        public ImpulseSource(INode node, int impulseIndex)
+        {
+            this.node = node;
+            this.impulseIndex = impulseIndex;
+        }
+    }
+
     public abstract class ImpulseValidationError
     {
         public abstract string Description { get; }
+
+        public override string ToString() => Description;
     }
 
     public class InvalidImpulseTargetError : ImpulseValidationError
@@ -523,10 +537,10 @@ namespace Spaghett.Core
             return null;
         }
 
-        public static void GetCallingNodesUnreachableFromImports(this NodeRuntime runtime, HashSet<INode> nodes)
+        public static void GetOperationsUnreachableFromImports(this NodeRuntime runtime, Dictionary<IOperation, List<ImpulseSource>> operations)
         {
-            if (nodes.Count > 0)
-                throw new ArgumentException("Node hash set must be empty!");
+            if (operations.Count > 0)
+                throw new ArgumentException("Hash set must be empty!");
 
             // fill it will all the nodes that have calls first
             for (int i = 0; i < runtime.NodeCount; i++)
@@ -539,15 +553,20 @@ namespace Spaghett.Core
 
                 for (int n = 0; n < node.ImpulseCount; n++)
                 {
-                    if (node.GetImpulseType(n) != ImpulseType.Continuation)
-                        nodes.Add(node);
+                    var target = node.GetImpulseTarget(n);
+
+                    if (target != null && !(target is ImpulseExport))
+                    {
+                        if(!operations.TryGetValue(target, out var list))
+                        {
+                            list = new List<ImpulseSource>();
+                            operations.Add(target, list);
+                        }
+
+                        list.Add(new ImpulseSource(node, n));
+                    }
                 }
             }
-
-            var context = new NodeQueryContext()
-            {
-                WalkImpulseTargets = true,
-            };
 
             for (int i = 0; i < runtime.ImpulseImportsCount; i++)
             {
@@ -556,10 +575,79 @@ namespace Spaghett.Core
                 if (target == null)
                     continue;
 
-                nodes.Remove(target.OwnerNode);
+                // We must add a dummy key, otherwise the recursive removal will think that it's already been reached
+                if (!operations.ContainsKey(target))
+                    operations.Add(target, null);
 
-                foreach (var reachedNode in target.OwnerNode.EnumerateNodes(context))
-                    nodes.Remove(reachedNode);
+                RemoveReachableOperations(target, operations);
+            }
+
+            if(operations.Count > 0)
+            {
+                // Remove all operations that can be reached out from the remaining operations that are
+                // targetted from a non-continuation (e.g. a call)
+                var remainingOperations = operations.Keys.ToList();
+
+                foreach(var operation in remainingOperations)
+                {
+                    if (!operations.TryGetValue(operation, out var list))
+                        continue;
+
+                    foreach(var source in list)
+                    {
+                        if (source.node.GetImpulseType(source.impulseIndex) == ImpulseType.Continuation)
+                            continue;
+
+                        RemoveReachableOperations(operation, operations, operation);
+
+                        // No point in trying the other impulses, since they target the same operation
+                        break;
+                    }
+                }
+            }
+        }
+
+        static void RemoveReachableOperations(IOperation operation, Dictionary<IOperation, List<ImpulseSource>> operations, IOperation neverRemove = null)
+        {
+            // If it fails to remove, it means that we've already removed it before and we can stop the search
+            if ((neverRemove != operation) && !operations.Remove(operation))
+                return;
+
+            if (operations.Count == 0)
+                return;
+
+            var node = operation.OwnerNode;
+
+            if (node.FixedImpulseCount == 0 && node.DynamicImpulseCount == 0)
+                return;
+
+            var operationIndex = operation.FindLinearOperationIndex();
+
+            for(int i = 0; i < node.FixedImpulseCount; i++)
+            {
+                if (!node.CanOperationContinueTo(operationIndex, node.GetImpulseName(i)))
+                    continue;
+
+                var target = node.GetImpulseTarget(i);
+
+                if (target != null && target != neverRemove)
+                    RemoveReachableOperations(target, operations, neverRemove);
+            }
+
+            for(int i = 0; i < node.DynamicImpulseCount; i++)
+            {
+                if (!node.CanOperationContinueTo(operationIndex, node.GetImpulseListName(i)))
+                    continue;
+
+                var list = node.GetImpulseList(i);
+
+                for(int n = 0; n < list.Count; n++)
+                {
+                    var target = list.GetImpulseTarget(n);
+
+                    if (target != null && target != neverRemove)
+                        RemoveReachableOperations(target, operations, neverRemove);
+                }
             }
         }
 
@@ -634,28 +722,21 @@ namespace Spaghett.Core
             }
 
             // Validate remainder nodes that have calls, but are not reachable from imports
-            var callingNodes = new HashSet<INode>();
-            runtime.GetCallingNodesUnreachableFromImports(callingNodes);
+            var unreachableOperations = new Dictionary<IOperation, List<ImpulseSource>>();
+            runtime.GetOperationsUnreachableFromImports(unreachableOperations);
 
-            foreach (var node in callingNodes)
+            foreach (var node in unreachableOperations)
             {
-                for (int i = 0; i < node.ImpulseCount; i++)
+                foreach(var source in node.Value)
                 {
-                    var type = node.GetImpulseType(i);
-
-                    if (type == ImpulseType.Continuation)
-                        continue;
-
-                    var target = node.GetImpulseTarget(i);
-
-                    if (target == null)
-                        continue;
+                    var type = source.node.GetImpulseType(source.impulseIndex);
+                    var target = node.Key;
 
                     var isAsync = type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption;
 
                     var context = new ImpulseFlowContext();
 
-                    context.isContinuation = false;
+                    context.isContinuation = type == ImpulseType.Continuation;
                     context.isAsync = isAsync;
                     context.allWalkedOperations = new HashSet<IOperation>();
                     context.continuationLoopOperations = new HashSet<IOperation>();
