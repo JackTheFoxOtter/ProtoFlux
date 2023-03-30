@@ -734,6 +734,9 @@ namespace Spaghett.Core
             // At this point we're sure that it has only one type of operation - sync or async, we must check the impulses
             for(int i = 0; i < ImpulseCount; i++)
             {
+                if (GetImpulseType(i) != ImpulseType.Continuation)
+                    continue;
+
                 var target = GetImpulseTarget(i);
 
                 if (target == null)
