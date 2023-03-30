@@ -137,6 +137,11 @@ namespace Spaghett.Runtimes.Execution
             }    
         }
 
+        public void Clear(int position, int size)
+        {
+            Array.Clear(stack, stack.Length - Bottom + position, size);
+        }
+
         public void DeAllocate(int size)
         {
             Bottom -= size;

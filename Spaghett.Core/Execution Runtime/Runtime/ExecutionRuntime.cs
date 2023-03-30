@@ -806,16 +806,21 @@ namespace Spaghett.Runtimes.Execution
             if (_evaluationFlagsSize > 0)
                 ClearEvaluatedFlags(context);
 
-            if (_valueLocalsSize > 0)
-                ClearLocals(context);
+            if (_localValueStackSize > 0)
+                ClearValueLocals(context);
         }
 
         public void PinStackFrame(C context) => context.PinFrame();
         public bool ExitStackFrame(C context) => context.UnpinFrame();
 
-        internal void ClearLocals(C context)
+        internal void ClearValueLocals(C context)
         {
-            context.Values.Clear(0, _valueLocalsSize);
+            context.Values.Clear(0, _localValueStackSize);
+        }
+
+        internal void ClearObjectLocals(C context)
+        {
+            context.Objects.Clear(0, _localObjectStackSize);
         }
 
         internal void ClearEvaluatedFlags(C context)
@@ -836,7 +841,15 @@ namespace Spaghett.Runtimes.Execution
         public void EndStackFrame(C context)
         {
             if (context.CurrentRuntime == this)
+            {
+                // We clear object locals at the frame exit unlike values. This is because if we don't, then they might end up
+                // lingering there a while and pinning the objects in the memory, preventing GC from doing its job, while values
+                // are fine to be left until the space needs to be used again
+                if (_localObjectStackSize > 0)
+                    ClearObjectLocals(context);
+
                 context.DeallocateFrame();
+            }
             else
                 throw new InvalidOperationException("Runtime mismatch, cannot EndStackFrame for another runtime!");
         }
