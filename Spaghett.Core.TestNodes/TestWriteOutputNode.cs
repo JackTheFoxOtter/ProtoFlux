@@ -7,7 +7,20 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public class TestWriteOutputNode<T> : ActionNode<ExecutionContext>
+    public class TestWriteValueOutputNode<T> : ActionNode<ExecutionContext>
+        where T : unmanaged
+    {
+        public ValueInput<T> Input;
+        public readonly ValueOutput<T> Output;
+
+        protected override IOperation Run(ExecutionContext context)
+        {
+            Output.Write(Input.Evaluate(context), context);
+            return null;
+        }
+    }
+
+    public class TestWriteObjectOutputNode<T> : ActionNode<ExecutionContext>
     {
         public ObjectInput<T> Input;
         public readonly ObjectOutput<T> Output;

@@ -1155,12 +1155,51 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void ContextCleanup()
+        public void ValueLocalsCleanup()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var write = runtime.AddNode<TestWriteOutputNode<string>>();
+            var write = runtime.AddNode<TestWriteValueOutputNode<int>>();
+            var value = runtime.AddNode<ValueConstant<int>>();
+
+            value.Value = 42;
+            write.Input.Source = value;
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(write.Output);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(0, context.Values.Pop<int>(), "Initially the value should be null, because we have a clean context");
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Values.Pop<int>(), "We have sent an impulse, which wrote the value, should not be null");
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(0, context.Values.Pop<int>(), "We didn't pulse this time, context should be clean again with no lingering values");
+        }
+
+        [TestMethod]
+        public void ObjectLocalsCleanup()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var write = runtime.AddNode<TestWriteObjectOutputNode<string>>();
             var value = runtime.AddNode<ObjectConstant<string>>();
 
             value.Value = "Test";
