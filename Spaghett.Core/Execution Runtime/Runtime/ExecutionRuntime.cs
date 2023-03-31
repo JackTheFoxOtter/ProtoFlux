@@ -263,11 +263,11 @@ namespace Spaghett.Runtimes.Execution
                     }
                 }
 
-                for(int i = 0; i < node.FixedStoresCount; i++)
-                {
-                    bool valueOffsetAssigned = false;
-                    bool objectOffsetAssigned = false;
+                bool valueOffsetAssigned = false;
+                bool objectOffsetAssigned = false;
 
+                for (int i = 0; i < node.FixedStoresCount; i++)
+                {
                     switch(node.GetStoreDataClass(i))
                     {
                         case DataClass.Value:
