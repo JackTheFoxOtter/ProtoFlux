@@ -76,6 +76,9 @@ namespace Spaghett.Runtimes.Execution
 
         public int AllocationIndex => throw new NotImplementedException();
 
+        public int ValueStoreStartOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public int ObjectStoreStartOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public abstract void Evaluate(C context);
 
         public IOperation GetOperation(int index)

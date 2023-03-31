@@ -152,18 +152,10 @@ namespace Spaghett.Runtimes.Execution
             {
                 explicitNodeMap = new Dictionary<IExecutionNode, NodeStoreOffsets>();
 
-                int valuesOffset = 0;
-                int objectsOffset = 0;
-
                 foreach (var node in Runtime.Nodes)
                 {
                     if (node.FixedStoresCount > 0)
-                    {
-                        explicitNodeMap.Add(node, new NodeStoreOffsets(valuesOffset, objectsOffset));
-
-                        valuesOffset += node.FixedValueStoresSize;
-                        objectsOffset += node.FixedObjectStoresSize;
-                    }
+                        explicitNodeMap.Add(node, new NodeStoreOffsets(node.ValueStoreStartOffset, node.ObjectStoreStartOffset));
                 }
             }
 

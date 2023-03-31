@@ -265,15 +265,30 @@ namespace Spaghett.Runtimes.Execution
 
                 for(int i = 0; i < node.FixedStoresCount; i++)
                 {
+                    bool valueOffsetAssigned = false;
+                    bool objectOffsetAssigned = false;
+
                     switch(node.GetStoreDataClass(i))
                     {
                         case DataClass.Value:
+                            if(!valueOffsetAssigned)
+                            {
+                                node.ValueStoreStartOffset = _valueStoresSize;
+                                valueOffsetAssigned = true;
+                            }
+
                             var size = node.GetValueStoreSize(i);
                             node.SetStoreOffset(i, _valueStoresSize);
                             _valueStoresSize += size;
                             break;
 
                         case DataClass.Object:
+                            if (!objectOffsetAssigned)
+                            {
+                                node.ObjectStoreStartOffset = _objectStoresSize;
+                                objectOffsetAssigned = true;
+                            }
+
                             node.SetStoreOffset(i, _objectStoresSize);
                             _objectStoresSize++;
                             break;

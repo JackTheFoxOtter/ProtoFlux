@@ -35,6 +35,8 @@ namespace Spaghett.Runtimes.Execution
         public virtual int FixedValueStoresSize => ExecutionMetadata.FixedValueStoresSize;
         public virtual int FixedObjectStoresSize => ExecutionMetadata.FixedObjectStoresSize;
 
+        public int ValueStoreStartOffset { get; set; } = int.MinValue >> 1;
+        public int ObjectStoreStartOffset { get; set; } = int.MinValue >> 1;
 
         public virtual int GetValueInputSize(int index)
         {
