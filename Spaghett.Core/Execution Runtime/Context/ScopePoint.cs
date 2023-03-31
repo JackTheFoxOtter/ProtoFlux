@@ -29,6 +29,7 @@ namespace Spaghett.Runtimes.Execution
         public IExecutionRuntime Runtime => Key.runtime;
         public IExecutionNestedNode NestedNode => Key.nestedNode;
         public bool IsRoot => Parent == null;
+        public int Depth { get; private set; }
 
         public int NestedScopeCount => nestedScopes?.Count ?? 0;
 
@@ -58,6 +59,7 @@ namespace Spaghett.Runtimes.Execution
             this.Key = key;
             this.ValuesStoreOffset = valuesStoreOffset;
             this.ObjectsStoreOffset = objectsStoreOffset;
+            this.Depth = parent.Depth + 1;
         }
 
         public ScopePoint GetNestedScope(in ScopeKey key)
