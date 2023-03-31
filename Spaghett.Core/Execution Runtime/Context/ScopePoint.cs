@@ -154,7 +154,8 @@ namespace Spaghett.Runtimes.Execution
 
                 foreach (var node in Runtime.Nodes)
                 {
-                    if (node.FixedStoresCount > 0)
+                    // Ignore nodes that have both value & object store offsets set to negative, because they haven't been built yet
+                    if (node.FixedStoresCount > 0 && (node.ValueStoreStartOffset >= 0 || node.ObjectStoreStartOffset >= 0))
                         explicitNodeMap.Add(node, new NodeStoreOffsets(node.ValueStoreStartOffset, node.ObjectStoreStartOffset));
                 }
             }

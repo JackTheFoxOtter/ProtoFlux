@@ -263,19 +263,16 @@ namespace Spaghett.Runtimes.Execution
                     }
                 }
 
-                bool valueOffsetAssigned = false;
-                bool objectOffsetAssigned = false;
+                node.ValueStoreStartOffset = int.MinValue;
+                node.ObjectStoreStartOffset = int.MinValue;
 
                 for (int i = 0; i < node.FixedStoresCount; i++)
                 {
                     switch(node.GetStoreDataClass(i))
                     {
                         case DataClass.Value:
-                            if(!valueOffsetAssigned)
-                            {
+                            if(node.ValueStoreStartOffset < 0)
                                 node.ValueStoreStartOffset = _valueStoresSize;
-                                valueOffsetAssigned = true;
-                            }
 
                             var size = node.GetValueStoreSize(i);
                             node.SetStoreOffset(i, _valueStoresSize);
@@ -283,11 +280,8 @@ namespace Spaghett.Runtimes.Execution
                             break;
 
                         case DataClass.Object:
-                            if (!objectOffsetAssigned)
-                            {
+                            if (node.ObjectStoreStartOffset < 0)
                                 node.ObjectStoreStartOffset = _objectStoresSize;
-                                objectOffsetAssigned = true;
-                            }
 
                             node.SetStoreOffset(i, _objectStoresSize);
                             _objectStoresSize++;
@@ -1016,11 +1010,10 @@ namespace Spaghett.Runtimes.Execution
                     if(offset != null)
                     {
                         // copy the data
-                        var valueOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
-                        var objectOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
-
                         if (node.FixedValueStoresSize > 0)
                         {
+                            var valueOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
+
                             Array.Copy(values, valueOffset, context.SharedScope.ValuesStore,
                                 context.CurrentScope.ValuesStoreOffset + valuesOffset,
                                 node.FixedValueStoresSize);
@@ -1030,6 +1023,8 @@ namespace Spaghett.Runtimes.Execution
 
                         if(node.FixedObjectStoresSize > 0)
                         {
+                            var objectOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
+
                             Array.Copy(objects, objectOffset, context.SharedScope.ObjectsStore,
                                 context.CurrentScope.ObjectsStoreOffset + objectsOffset,
                                 node.FixedObjectStoresSize);
