@@ -433,8 +433,13 @@ namespace Spaghett.Core
             var node = targettedOperation.OwnerNode;
 
             // Check first, in case the targetting is directly from impulse import and do not validate the node further
-            if (targettedOperation is ContinuationExport && !context.isContinuation)
+            if (targettedOperation is ContinuationExport)
+            {
+                if (context.isContinuation)
+                    return null;
+
                 return new ImpulseFlowError(node, -1, targettedOperation, context, "Non-continuations cannot target continuation exports.");
+            }
 
             if (targettedOperation is CallExport)
                 return null;
