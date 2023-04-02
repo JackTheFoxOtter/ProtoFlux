@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
@@ -361,6 +362,13 @@ namespace Spaghett.Runtimes.Execution
                 }
             }
 
+            int maxImpulseCount = 0;
+
+            foreach (var node in Nodes)
+                maxImpulseCount = Math.Max(maxImpulseCount, node.ImpulseCount);
+
+            Span<bool> splitFlow = stackalloc bool[maxImpulseCount];
+
             // Go through all nodes and generate sequences for all conditional inputs
             int nodeIndex = 0;
 
@@ -393,10 +401,10 @@ namespace Spaghett.Runtimes.Execution
                 // Calls - those are always called dynamically
                 // Multiple Continuations - if node has multiple continuations, it will branch off
                 // Sync <---> Async transitions - if the flow transitions from one to the other, it needs to be split into separate sequences
+                for (int i = 0; i < node.ImpulseCount; i++)
+                    splitFlow[i] = false;
 
                 // Determine which impulses need the flow split
-                Span<bool> splitFlow = stackalloc bool[node.ImpulseCount];
-
                 for(int i = 0; i < node.ImpulseCount; i++)
                 { 
                     if(node.GetImpulseType(i) != ImpulseType.Continuation)
