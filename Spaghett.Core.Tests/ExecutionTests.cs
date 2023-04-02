@@ -595,5 +595,47 @@ namespace Spaghett.Core.Tests
 
             Assert.IsTrue(triggered);
         }
+
+        [TestMethod]
+        public void ValidationAndBuildStressTest()
+        {
+            var group = new NodeGroup("Test");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            for (int n = 0; n < 1000; n++)
+            {
+                ContinuationRelay relay = null;
+
+                for (int i = 0; i < 1000; i++)
+                {
+                    var newRelay = runtime.AddNode<ContinuationRelay>();
+
+                    if (relay == null)
+                        runtime.AddImpulseImport(newRelay);
+                    else
+                        relay.Next.Target = newRelay;
+
+                    relay = newRelay;
+                }
+
+                var export = runtime.AddContinuationExport();
+                relay.Next.Target = export;
+            }
+
+            for (int i = 0; i < 2; i++)
+            {
+                var s = System.Diagnostics.Stopwatch.StartNew();
+                var result = runtime.ValidateImpulseConnections();
+                s.Stop();
+                Console.WriteLine("Validation: " + s.Elapsed);
+
+                s.Restart();
+                runtime.Rebuild();
+                s.Stop();
+                Console.WriteLine("Build: " + s.Elapsed);
+
+                Console.WriteLine();
+            }
+        }
     }
 }
