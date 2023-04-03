@@ -286,6 +286,8 @@ namespace Weavers
 
                                     if (property != null)
                                     {
+                                        WriteWarning($"FOUND default property: {referenceName} for {type.Name}. Instruction: {il.Body.Instructions[i - 2].OpCode}");
+
                                         if (il.Body.Instructions[i - 2].OpCode == OpCodes.Initobj)
                                         {
                                             // this is initializing a default value, which are three instructions:
@@ -295,6 +297,11 @@ namespace Weavers
 
                                             RemoveInstructionAndUpdateJumps(il, (i--) - 1);
                                             RemoveInstructionAndUpdateJumps(il, (i--) - 1);
+                                            il.Body.Instructions[i - 1] = Instruction.Create(OpCodes.Call, property.GetMethod);
+                                        }
+                                        else if (il.Body.Instructions[i - 1].OpCode.ToString().ToLower().StartsWith("ldc"))
+                                        {
+                                            // this is simply loading default value on the stack as a primitive value
                                             il.Body.Instructions[i - 1] = Instruction.Create(OpCodes.Call, property.GetMethod);
                                         }
                                     }
