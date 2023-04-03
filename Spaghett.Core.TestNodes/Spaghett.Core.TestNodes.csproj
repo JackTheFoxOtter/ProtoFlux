@@ -73,6 +73,7 @@
     <Compile Include="TestGlobalListUpdateNode.cs" />
     <Compile Include="TestGlobalUpdateNode.cs" />
     <Compile Include="TestImpulseNode.cs" />
+    <Compile Include="TestMultiInputDefaultValue.cs" />
     <Compile Include="TestMultiInputNode.cs" />
     <Compile Include="TestMultiOutputNode.cs" />
     <Compile Include="TestMultiplyNode.cs" />

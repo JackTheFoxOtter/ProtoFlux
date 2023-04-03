@@ -12,7 +12,7 @@ namespace Spaghett.Core
         public Type TypeConstraint { get; internal set; }
         public DataClass? DataClassConstraint { get; internal set; }
 
-        public InputListMetadata(int index, FieldInfo field) : base(index, field)
+        public InputListMetadata(int index, FieldInfo field, object defaultValue) : base(index, field, defaultValue)
         {
             if(field.FieldType.IsGenericType)
             {

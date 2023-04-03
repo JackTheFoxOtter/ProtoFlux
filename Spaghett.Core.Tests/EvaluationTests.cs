@@ -474,6 +474,38 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void DefaultListValue()
+        {
+            const int EXPLICIT_VALUE = 10;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sum = runtime.AddNode<TestMultiInputDefaultValue>();
+            var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
+
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+
+            runtime.AddExport(sum);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<int>();
+
+            Assert.AreEqual(TestMultiInputDefaultValue.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+        }
+
+        [TestMethod]
         public void DefaultStructInherited()
         {
             TestStruct TEST_VALUE = new TestStruct(7, -3);

@@ -417,9 +417,9 @@ namespace Spaghett.Core
             if (index < metadata.FixedInputCount)
                 return metadata.FixedInputs[index].DefaultValue;
 
-            var list = GetDynamicInputList(ref index, out _);
+            var list = GetDynamicInputList(ref index, out var listMetadata);
 
-            return list.GetDefaultValue(index);
+            return listMetadata.DefaultValue ?? list.GetDefaultValue(index);
         }
 
         public virtual bool IsInputConditional(int index)
