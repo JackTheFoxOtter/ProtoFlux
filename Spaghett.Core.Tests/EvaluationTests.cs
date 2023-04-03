@@ -538,6 +538,70 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void ArgumentListDefaultProperty()
+        {
+            const int EXPLICIT_VALUE = 10;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sum = runtime.AddNode<TestArgumentListDefaultValueProperty>();
+            var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
+
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+
+            runtime.AddExport(sum);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<int>();
+
+            Assert.AreEqual(TestArgumentListDefaultValueProperty.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+        }
+
+        [TestMethod]
+        public void InputListDefaultProperty()
+        {
+            const int EXPLICIT_VALUE = 10;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sum = runtime.AddNode<TestInputListDefaultValueProperty>();
+            var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
+
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+
+            runtime.AddExport(sum);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<int>();
+
+            Assert.AreEqual(TestInputListDefaultValueProperty.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+        }
+
+        [TestMethod]
         public void DefaultStructInherited()
         {
             TestStruct TEST_VALUE = new TestStruct(7, -3);
