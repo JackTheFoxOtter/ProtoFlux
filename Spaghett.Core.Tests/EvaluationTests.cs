@@ -474,14 +474,14 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void DefaultListValue()
+        public void ArgumentListDefault()
         {
             const int EXPLICIT_VALUE = 10;
 
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var sum = runtime.AddNode<TestMultiInputDefaultValue>();
+            var sum = runtime.AddNode<TestArgumentListDefaultValue>();
             var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
 
             sum.Inputs.AddInput();
@@ -502,7 +502,39 @@ namespace Spaghett.Core.Tests
 
             var explicitResult = context.Values.Pop<int>();
 
-            Assert.AreEqual(TestMultiInputDefaultValue.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+            Assert.AreEqual(TestArgumentListDefaultValue.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+        }
+
+        [TestMethod]
+        public void InputListDefault()
+        {
+            const int EXPLICIT_VALUE = 10;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sum = runtime.AddNode<TestInputListDefaultValue>();
+            var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
+
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+
+            runtime.AddExport(sum);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<int>();
+
+            Assert.AreEqual(TestInputListDefaultValue.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
         }
 
         [TestMethod]
