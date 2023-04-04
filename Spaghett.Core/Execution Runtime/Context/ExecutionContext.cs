@@ -136,6 +136,7 @@ namespace Spaghett.Runtimes.Execution
             SharedScope = scope;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetStackLayout(short[] layout, short valueSize, short objectSize)
         {
             stackLayout.valueSize = valueSize;
@@ -143,9 +144,13 @@ namespace Spaghett.Runtimes.Execution
             stackLayout.layout = layout;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PushStackLayout() => stackLayouts.Push(stackLayout);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PopStackLayout() => stackLayout = stackLayouts.Pop();
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PopInputs()
         {
             if (stackLayout.valueSize > 0)
@@ -155,8 +160,12 @@ namespace Spaghett.Runtimes.Execution
                 Objects.Pop(stackLayout.objectSize);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T ReadValue<T>(int index) where T : unmanaged => ReadValueDirect<T>(stackLayout.layout[index]);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T ReadObject<T>(int index) => ReadObjectDirect<T>(stackLayout.layout[index]);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T ReadValue<T>(int index, int offset) where T : unmanaged
         {
             var stackOffset = (int)stackLayout.layout[index];
@@ -166,6 +175,8 @@ namespace Spaghett.Runtimes.Execution
 
             return ReadValueDirect<T>(stackOffset);
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T ReadObject<T>(int index, int offset)
         {
             var stackOffset = (int)stackLayout.layout[index];
@@ -176,16 +187,19 @@ namespace Spaghett.Runtimes.Execution
             return ReadObjectDirect<T>(stackOffset);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T ReadValueDirect<T>(int offset) where T : unmanaged
         {
             return Values.Read<T>(offset);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T ReadObjectDirect<T>(int offset)
         {
             return Objects.Read<T>(offset);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T ReadStoredValue<T>(int offset)
             where T : unmanaged
         {
@@ -194,6 +208,7 @@ namespace Spaghett.Runtimes.Execution
             return Unsafe.ReadUnaligned<T>(ref data);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteStoredValue<T>(int offset, T value)
         {
             ref var data = ref SharedScope.ValuesStore[CurrentValueStoreOffset + offset];
@@ -201,6 +216,7 @@ namespace Spaghett.Runtimes.Execution
             Unsafe.WriteUnaligned<T>(ref data, value);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ref T AccessStoredValue<T>(int offset)
         {
             ref var data = ref SharedScope.ValuesStore[CurrentValueStoreOffset + offset];
@@ -208,6 +224,7 @@ namespace Spaghett.Runtimes.Execution
             return ref Unsafe.As<byte, T>(ref data);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T ReadStoredObject<T>(int offset)
         {
             if (SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset] is T obj)
@@ -215,6 +232,8 @@ namespace Spaghett.Runtimes.Execution
 
             return default;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteStoredObject<T>(int offset, T value) => SharedScope.ObjectsStore[CurrentObjectStoreOffset + offset] = value;
 
         public void AllocateFrame(IExecutionRuntime runtime, IExecutionNestedNode nestedNode)
@@ -311,6 +330,7 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PinFrame()
         {
             ref var frame = ref _frames[_currentFrameIndex];
@@ -345,6 +365,7 @@ namespace Spaghett.Runtimes.Execution
             Objects.Bottom = frame.objectBottom;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool UnpinFrame()
         {
             ref var frame = ref _frames[_currentFrameIndex];
@@ -391,9 +412,12 @@ namespace Spaghett.Runtimes.Execution
             _asyncImpulseExportHandlers.Push(handler);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void PopImpulseExportHandler() => _impulseExportHandlers.Pop();
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void PopAsyncImpulseExportHandler() => _asyncImpulseExportHandlers.Pop();
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void InvokeImpulseExport(int index)
         {
             // TODO!!! Should this throw exception?
@@ -403,6 +427,7 @@ namespace Spaghett.Runtimes.Execution
             _impulseExportHandlers.Peek()(this, index);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal Task InvokeAsyncImpulseExport(int index)
         {
             if (_asyncImpulseExportHandlers.Count == 0)
@@ -513,11 +538,16 @@ namespace Spaghett.Runtimes.Execution
         public static T ReadObject<T>(this ObjectArgumentList<T> list, int index, ExecutionContext context) => throw Exception();
 
         // It's not recommended to actually use these directly, they're just there to make weaving easier
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T ReadValue<T>(this int index, ExecutionContext context) where T : unmanaged => context.ReadValue<T>(index);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T ReadObject<T>(this int index, ExecutionContext context) => context.ReadObject<T>(index);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T ReadValueDirect<T>(this int offset, ExecutionContext context) where T : unmanaged => context.ReadValueDirect<T>(offset);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T ReadObjectDirect<T>(this int offset, ExecutionContext context) => context.ReadObjectDirect<T>(offset);
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T ReadValue<T>(this IInputList list, int index, ExecutionContext context, int listOffset)
             where T : unmanaged
         {
@@ -527,6 +557,7 @@ namespace Spaghett.Runtimes.Execution
             return context.ReadValue<T>(listOffset + index);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T ReadObject<T>(this IInputList list, int index, ExecutionContext context, int listOffset)
         {
             if (index < 0 || index >= list.Count)
@@ -535,6 +566,7 @@ namespace Spaghett.Runtimes.Execution
             return context.ReadObject<T>(listOffset + index);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T ReadValue<T>(this ValueArgumentList<T> list, int index, ExecutionContext context, int listOffset)
             where T : unmanaged
         {
@@ -544,6 +576,7 @@ namespace Spaghett.Runtimes.Execution
             return context.ReadValue<T>(listOffset + index);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T ReadObject<T>(this ObjectArgumentList<T> list, int index, ExecutionContext context, int listOffset)
         {
             if (index < 0 || index >= list.Count)
@@ -553,6 +586,7 @@ namespace Spaghett.Runtimes.Execution
         }
 
         // Evaluation
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T Evaluate<T>(this ValueInput<T> input, ExecutionContext context, T defaultValue = default)
             where T : unmanaged
         {
@@ -562,6 +596,7 @@ namespace Spaghett.Runtimes.Execution
             return context.CurrentRuntime.EvaluateValue<T>(input.Source, context);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T Evaluate<T>(this ObjectInput<T> input, ExecutionContext context, T defaultValue = default)
         {
             if (input.Source == null)
@@ -570,6 +605,7 @@ namespace Spaghett.Runtimes.Execution
             return context.CurrentRuntime.EvaluateObject<T>(input.Source, context);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T Evaluate<T>(this ValueInputList<T> input, int index, ExecutionContext context, T defaultValue = default)
             where T : unmanaged
         {
@@ -581,6 +617,7 @@ namespace Spaghett.Runtimes.Execution
             return context.CurrentRuntime.EvaluateValue<T>(source, context);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T Evaluate<T>(this ObjectInputList<T> input, int index, ExecutionContext context, T defaultValue = default)
         {
             var source = input.GetInputSource(index);
@@ -592,17 +629,20 @@ namespace Spaghett.Runtimes.Execution
         }
 
         // Writing values
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Write<T>(this ValueOutput<T> output, T value, ExecutionContext context)
             where T : unmanaged
         {
             context.CurrentRuntime.SetValue(output, value, context);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Write<T>(this ObjectOutput<T> output, T value, ExecutionContext context)
         {
             context.CurrentRuntime.SetObject(output, value, context);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Execute(this IImpulse impulse, ExecutionContext context)
         {
             if(impulse is ICall call)
@@ -616,6 +656,7 @@ namespace Spaghett.Runtimes.Execution
                 throw new InvalidOperationException("Dynamic execution can only be invoked on Calls");
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Execute(this ICall call, ExecutionContext context)
         {
             if (call.Target == null)
@@ -624,6 +665,7 @@ namespace Spaghett.Runtimes.Execution
             context.CurrentRuntime.Execute(call.Target, context);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Execute(this Call call, ExecutionContext context)
         {
             if (call.Target == null)
@@ -632,6 +674,7 @@ namespace Spaghett.Runtimes.Execution
             context.CurrentRuntime.Execute(call.Target, context);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Task ExecuteAsync(this AsyncCall call, ExecutionContext context)
         {
             if (call.Target == null)

@@ -15,8 +15,10 @@ namespace Spaghett.Runtimes.Execution
 
         byte[] stack = new byte[10 * 1024];
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         int GetBottomPosition(int bottom, int offset) => Size - bottom + offset;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe void Push<T>(T value)
             where T : unmanaged
         {
@@ -32,6 +34,7 @@ namespace Spaghett.Runtimes.Execution
             Top = newTop;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         unsafe int GetPosition<T>(int offset)
             where T : unmanaged
         {
@@ -67,6 +70,7 @@ namespace Spaghett.Runtimes.Execution
             return Unsafe.ReadUnaligned<T>(ref data);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe T Read<T>(int offset)
             where T : unmanaged
         {
@@ -75,6 +79,7 @@ namespace Spaghett.Runtimes.Execution
             return Unsafe.ReadUnaligned<T>(ref data);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe void Write<T>(int offset, T value)
             where T : unmanaged
         {
@@ -83,6 +88,7 @@ namespace Spaghett.Runtimes.Execution
             Unsafe.WriteUnaligned<T>(ref data, value);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe ref T Access<T>(int offset)
             where T : unmanaged
         {
@@ -91,6 +97,7 @@ namespace Spaghett.Runtimes.Execution
             return ref Unsafe.As<byte, T>(ref data);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Pop(int size)
         {
             Top -= size;
