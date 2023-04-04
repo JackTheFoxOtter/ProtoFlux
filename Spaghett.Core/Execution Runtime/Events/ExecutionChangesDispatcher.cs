@@ -40,7 +40,7 @@ namespace Spaghett.Runtimes.Execution
             changedNodes.Clear();
         }
 
-        public void DispatchChangeToAllListeners(ExecutionRuntime<C> runtime, C context)
+        public int DispatchChangeToAllListeners(ExecutionRuntime<C> runtime, C context)
         {
             if (!context.TryEnterRuntimeOnce(runtime))
                 throw new InvalidOperationException("Target runtime has already been entered");
@@ -48,20 +48,27 @@ namespace Spaghett.Runtimes.Execution
             runtime.BeginStackFrame(context);
             context.PinFrame();
 
-            DispatchChangeToAllRecursively(runtime, context);
+            var count = DispatchChangeToAllRecursively(runtime, context);
 
             context.UnpinFrame();
             runtime.EndStackFrame(context);
 
             context.ExitRuntimeOnce(runtime);
+
+            return count;
         }
 
-        void DispatchChangeToAllRecursively(ExecutionRuntime<C> runtime, C context)
+        int DispatchChangeToAllRecursively(ExecutionRuntime<C> runtime, C context)
         {
+            int count = 0;
+
             foreach (var node in runtime.Nodes)
             {
                 if (node is IExecutionChangeListener<C> listener)
+                {
                     listener.Changed(context);
+                    count++;
+                }
             }
 
             foreach (var nestedNode in runtime.GetNestedNodes(true))
@@ -74,13 +81,15 @@ namespace Spaghett.Runtimes.Execution
                 nested.EnterTargetFrame(context);
                 context.PinFrame();
 
-                DispatchChangeToAllRecursively(nested.Target, context);
+                count += DispatchChangeToAllRecursively(nested.Target, context);
 
                 context.UnpinFrame();
                 nested.ExitTargetFrame(context);
 
                 context.ExitRuntimeOnce(nested.Target);
             }
+
+            return count;
         }
 
         public void DispatchChanges(ExecutionRuntime<C> runtime, C context)
