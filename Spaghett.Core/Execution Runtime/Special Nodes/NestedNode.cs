@@ -439,7 +439,7 @@ namespace Spaghett.Runtimes.Execution
             context.StepIntoFrame(previousFrame);
         }
 
-        protected override void Compute(C context)
+        protected override void ComputeOutputs(C context)
         {
             context.PushStackLayout();
 

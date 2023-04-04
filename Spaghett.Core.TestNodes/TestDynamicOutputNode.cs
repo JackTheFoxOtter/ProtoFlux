@@ -14,7 +14,7 @@ namespace Spaghett.Core.TestNodes
 
         public readonly OutputList OutputList;
 
-        protected override void Compute(ExecutionContext context)
+        protected override void ComputeOutputs(ExecutionContext context)
         {
             for (int i = 0; i < OutputList.Count; i++)
                 OutputList.GetValueOutput<float>(i).Write(OUTPUT_FACTOR * i, context);

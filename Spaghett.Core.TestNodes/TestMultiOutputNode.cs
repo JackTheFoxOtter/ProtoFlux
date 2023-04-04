@@ -18,7 +18,7 @@ namespace Spaghett.Core.TestNodes
         public readonly ValueOutput<float> A;
         public readonly ValueOutput<float> B;
 
-        protected override void Compute(ExecutionContext context)
+        protected override void ComputeOutputs(ExecutionContext context)
         {
             var input = N.ReadValue(context);
 

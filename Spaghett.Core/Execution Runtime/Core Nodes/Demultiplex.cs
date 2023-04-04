@@ -17,7 +17,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         public readonly ValueOutputList<T> ValueOutputs;
 
-        protected override void Compute(ExecutionContext context)
+        protected override void ComputeOutputs(ExecutionContext context)
         {
             var _value = Value.ReadValue(context);
             var _default = DefaultValue.ReadValue(context);
@@ -37,7 +37,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
 
         public readonly ObjectOutputList<T> ValueOutputs;
 
-        protected override void Compute(ExecutionContext context)
+        protected override void ComputeOutputs(ExecutionContext context)
         {
             var _value = Value.ReadObject(context);
             var _default = DefaultValue.ReadObject(context);

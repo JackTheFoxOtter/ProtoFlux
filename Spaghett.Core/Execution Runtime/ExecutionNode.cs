@@ -511,13 +511,13 @@ namespace Spaghett.Runtimes.Execution
     {
         public override bool CanBeEvaluated => true;
 
-        public sealed override void Evaluate(C context)
+        public override void Evaluate(C context)
         {
-            Compute(context);
+            ComputeOutputs(context);
             context.PopInputs();
         }
 
-        protected virtual void Compute(C context) => throw new NotImplementedException($"Method Compute() is not implemented on derived type {GetType()}");
+        protected virtual void ComputeOutputs(C context) => throw new NotImplementedException($"Method Compute() is not implemented on derived type {GetType()}");
     }
 
     public interface IExecutionOperationNode : ISyncOperation
