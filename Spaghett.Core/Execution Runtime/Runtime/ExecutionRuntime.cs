@@ -878,7 +878,7 @@ namespace Spaghett.Runtimes.Execution
 
         #region RUNNING EVENTS
 
-        public void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache = true, HashSet<NodeRuntime> walkedRuntimes = null)
+        public int DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache = true, HashSet<NodeRuntime> walkedRuntimes = null)
             where T : INode
         {
             if (walkedRuntimes == null)
@@ -890,8 +890,13 @@ namespace Spaghett.Runtimes.Execution
 
             context.PinFrame();
 
+            int count = 0;
+
             foreach (var node in GetNodesOfType<T>(cache))
+            {
                 action(node, context);
+                count++;
+            }
 
             // Run the same action on each nested node
             foreach (var nested in GetNestedNodes(cache))
@@ -899,12 +904,14 @@ namespace Spaghett.Runtimes.Execution
                 if (!walkedRuntimes.Add((NodeRuntime)nested.TargetRuntime))
                     continue;
 
-                ((NestedNode<C>)nested).DoOnEachNode(action, context, cache, walkedRuntimes);
+                count += ((NestedNode<C>)nested).DoOnEachNode(action, context, cache, walkedRuntimes);
 
                 walkedRuntimes.Remove((NodeRuntime)nested.TargetRuntime);
             }
 
             context.UnpinFrame();
+
+            return count;
         }
 
         public void MapGlobals(IGlobalValue[] globals, C context)

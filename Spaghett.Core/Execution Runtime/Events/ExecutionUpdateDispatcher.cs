@@ -65,19 +65,23 @@ namespace Spaghett.Runtimes.Execution
                 throw new InvalidOperationException($"Given node at given context path does not exist in the bucket");
         }
 
-        public void UpdateAllBuckets(ExecutionRuntime<C> runtime, C context)
+        public int UpdateAllBuckets(ExecutionRuntime<C> runtime, C context)
         {
             runtime.BeginStackFrame(context);
             context.PinFrame();
 
             var current = new NodeContextPath();
 
+            int count = 0;
+
             foreach(var bucket in updateBuckets)
-                UpdateBucket(bucket.Value, ref current, context);
+                count += UpdateBucket(bucket.Value, ref current, context);
 
             context.MoveToContext(current, new NodeContextPath());
             context.UnpinFrame();
             runtime.EndStackFrame(context);
+
+            return count;
         }
 
         public void UpdateBucket(int bucket, ExecutionRuntime<C> runtime, C context)
@@ -97,7 +101,7 @@ namespace Spaghett.Runtimes.Execution
             runtime.EndStackFrame(context);
         }
 
-        void UpdateBucket(SortedSet<UpdateNode> list, ref NodeContextPath current, C context)
+        int UpdateBucket(SortedSet<UpdateNode> list, ref NodeContextPath current, C context)
         {
             foreach (var node in list)
             {
@@ -106,6 +110,8 @@ namespace Spaghett.Runtimes.Execution
 
                 node.receiver.Update(context);
             }
+
+            return list.Count;
         }
     }
 }

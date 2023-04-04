@@ -406,14 +406,16 @@ namespace Spaghett.Runtimes.Execution
             return FinishOperations(typedContext);
         }
 
-        internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)
+        internal int DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)
             where T : INode
         {
             EnterTargetFrame(context);
 
-            Target.DoOnEachNode<T>(action, context, cache, walkedRuntimes);
+            var count = Target.DoOnEachNode<T>(action, context, cache, walkedRuntimes);
 
             ExitTargetFrame(context);
+
+            return count;
         }
 
         void OnImpulseExport(ExecutionContext context, int index)

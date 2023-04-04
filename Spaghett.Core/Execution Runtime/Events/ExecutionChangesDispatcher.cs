@@ -92,7 +92,7 @@ namespace Spaghett.Runtimes.Execution
             return count;
         }
 
-        public void DispatchChanges(ExecutionRuntime<C> runtime, C context)
+        public int DispatchChanges(ExecutionRuntime<C> runtime, C context)
         {
             (backBuffer, changedNodes) = (changedNodes, backBuffer);
 
@@ -129,6 +129,8 @@ namespace Spaghett.Runtimes.Execution
                 }
             }
 
+            var count = backBuffer.Count;
+
             backBuffer.Clear();
 
             // Exit back to root
@@ -136,6 +138,8 @@ namespace Spaghett.Runtimes.Execution
 
             context.UnpinFrame();
             runtime.EndStackFrame(context);
+
+            return count;
         }
     }
 }
