@@ -15,15 +15,15 @@ namespace Spaghett.Runtimes.Execution
 
         byte[] stack = new byte[10 * 1024];
 
-        int GetBottomPosition(int bottom, int offset) => stack.Length - bottom + offset;
+        int GetBottomPosition(int bottom, int offset) => Size - bottom + offset;
 
         public unsafe void Push<T>(T value)
             where T : unmanaged
         {
             var newTop = Top + sizeof(T);
 
-            if (newTop > stack.Length - Bottom)
-                throw new Exception($"Stack doesn't have enough capacity to hold value of type {typeof(T)}. Bottom: {Bottom}, Top: {Top}, Size: {stack.Length}");
+            if (newTop > Size - Bottom)
+                throw new Exception($"Stack doesn't have enough capacity to hold value of type {typeof(T)}. Bottom: {Bottom}, Top: {Top}, Size: {Size}");
 
             ref var data = ref stack[Top];
 
@@ -50,7 +50,7 @@ namespace Spaghett.Runtimes.Execution
                 // read from the bottom
                 var pos = GetBottomPosition(Bottom, offset);
 
-                if (pos < Top || pos + sizeof(T) > stack.Length)
+                if (pos < Top || pos + sizeof(T) > Size)
                     throw new ArgumentOutOfRangeException("Read location is out of range");
 
                 return pos;
@@ -111,7 +111,7 @@ namespace Spaghett.Runtimes.Execution
             // The Top after this is already adjusted
             Pop(size);
 
-            var pos = stack.Length - Bottom + offset;
+            var pos = Size - Bottom + offset;
 
             if (pos < Top)
                 throw new ArgumentOutOfRangeException(nameof(offset));
@@ -125,9 +125,9 @@ namespace Spaghett.Runtimes.Execution
                 throw new ArgumentOutOfRangeException(nameof(offset));
 
             var newTop = Top + size;
-            var pos = stack.Length - Bottom + offset;
+            var pos = Size - Bottom + offset;
 
-            if (newTop > stack.Length - Bottom)
+            if (newTop > Size - Bottom)
                 throw new Exception("Stack overflow");
 
             if (pos < newTop)
@@ -142,7 +142,7 @@ namespace Spaghett.Runtimes.Execution
         {
             Bottom += size;
 
-            if (Bottom > (stack.Length - Top))
+            if (Bottom > (Size - Top))
             {
                 Bottom -= size;
                 throw new InvalidOperationException("Stack overflow");
@@ -151,7 +151,7 @@ namespace Spaghett.Runtimes.Execution
 
         public void Clear(int position, int size)
         {
-            Array.Clear(stack, stack.Length - Bottom + position, size);
+            Array.Clear(stack, Size - Bottom + position, size);
         }
 
         public void DeAllocate(int size)
