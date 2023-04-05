@@ -42,10 +42,15 @@ namespace Spaghett.Runtimes.Execution
             public override int GetHashCode() => HashCode.Combine(path, receiver);
         }
 
+        public event Action FirstNodeRegistered;
+        public event Action BecameEmpty;
+
         SortedDictionary<int, SortedSet<UpdateNode>> updateBuckets = new SortedDictionary<int, SortedSet<UpdateNode>>();
 
         public void RegisterNode(NodeContextPath path, IExecutionUpdateReceiver<C> node, int bucket)
         {
+            var isEmpty = updateBuckets.Count == 0;
+
             if(!updateBuckets.TryGetValue(bucket, out var receivers))
             {
                 receivers = new SortedSet<UpdateNode>();
@@ -54,6 +59,10 @@ namespace Spaghett.Runtimes.Execution
 
             if (!receivers.Add(new UpdateNode(path, node)))
                 throw new InvalidOperationException($"Node has already been registered for updates in bucket {bucket} at path {path}: {node}.");
+
+            // We registered out first node
+            if (isEmpty)
+                FirstNodeRegistered?.Invoke();
         }
 
         public void UnregisterNode(NodeContextPath path, IExecutionUpdateReceiver<C> node, int bucket)
@@ -63,6 +72,14 @@ namespace Spaghett.Runtimes.Execution
 
             if (!receivers.Remove(new UpdateNode(path, node)))
                 throw new InvalidOperationException($"Given node at given context path does not exist in the bucket");
+
+            if (receivers.Count == 0)
+            {
+                updateBuckets.Remove(bucket);
+
+                if (updateBuckets.Count == 0)
+                    BecameEmpty?.Invoke();
+            }
         }
 
         public int UpdateAllBuckets(ExecutionRuntime<C> runtime, C context)
