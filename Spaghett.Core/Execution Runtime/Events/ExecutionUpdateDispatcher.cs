@@ -42,6 +42,8 @@ namespace Spaghett.Runtimes.Execution
             public override int GetHashCode() => HashCode.Combine(path, receiver);
         }
 
+        public bool IsEmpty => updateBuckets.Count == 0;
+
         public event Action FirstNodeRegistered;
         public event Action BecameEmpty;
 
@@ -49,7 +51,7 @@ namespace Spaghett.Runtimes.Execution
 
         public void RegisterNode(NodeContextPath path, IExecutionUpdateReceiver<C> node, int bucket)
         {
-            var isEmpty = updateBuckets.Count == 0;
+            var isEmpty = IsEmpty;
 
             if(!updateBuckets.TryGetValue(bucket, out var receivers))
             {
@@ -77,7 +79,7 @@ namespace Spaghett.Runtimes.Execution
             {
                 updateBuckets.Remove(bucket);
 
-                if (updateBuckets.Count == 0)
+                if (IsEmpty)
                     BecameEmpty?.Invoke();
             }
         }
