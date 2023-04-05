@@ -6,21 +6,23 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public struct ObjectArgument<T> : IInput<T>
+    public struct ObjectArgument<T> : IObjectInput<T>
     {
-        public IOutput<T> Source { get; set; }
+        public IObjectOutput<T> Source { get; set; }
 
         public Type InputType => typeof(T);
 
         IOutput IInput.Source => Source;
+        IOutput<T> IInput<T>.Source { get => Source; set => Source = (IObjectOutput<T>)value; }
     }
 
-    public struct ObjectInput<T> : IInput<T>
+    public struct ObjectInput<T> : IObjectInput<T>
     {
-        public IOutput<T> Source { get; set; }
+        public IObjectOutput<T> Source { get; set; }
 
         public Type InputType => typeof(T);
 
         IOutput IInput.Source => Source;
+        IOutput<T> IInput<T>.Source { get => Source; set => Source = (IObjectOutput<T>)value; }
     }
 }

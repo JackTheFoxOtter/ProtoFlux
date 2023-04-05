@@ -14,6 +14,10 @@ namespace Spaghett.Core
 
         public int TotalNodeCount => runtimes.Sum(r => r.NodeCount);
 
+        int _nodeAllocationCount;
+
+        internal int GetNodeAllocationIndex() => _nodeAllocationCount++;
+
         public NodeGroup(string name)
         {
             Name = name;

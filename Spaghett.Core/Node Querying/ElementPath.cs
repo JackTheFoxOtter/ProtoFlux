@@ -70,7 +70,7 @@ namespace Spaghett.Core
 
             // if both are nodes, we can compare them based on their index
             if(element is INode nodeA && other.element is INode nodeB)
-                return nodeA.Index.CompareTo(nodeB.Index);
+                return nodeA.IndexInGroup.CompareTo(nodeB.IndexInGroup);
 
             // We don't have a way to compare the individual elements, just consider them equal
             return 0;

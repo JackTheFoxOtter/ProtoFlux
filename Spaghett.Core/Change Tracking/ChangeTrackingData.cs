@@ -10,7 +10,7 @@ namespace Spaghett.Core
     {
         public readonly HashSet<NodeGroup> NestedGroups = new HashSet<NodeGroup>();
         public readonly List<ElementPath<INode>> ContinuousChanges = new List<ElementPath<INode>>();
-        public readonly Dictionary<ElementPath<IOutput>, HashSet<ElementPath<INode>>> ChangeListeners = new Dictionary<ElementPath<IOutput>, HashSet<ElementPath<INode>>>();
+        public readonly Dictionary<ElementPath<IOutput>, OrderedSet<ElementPath<INode>>> ChangeListeners = new Dictionary<ElementPath<IOutput>, OrderedSet<ElementPath<INode>>>();
         public readonly Dictionary<IOutput, ChangeSourceInfo> ExportsInfo = new Dictionary<IOutput, ChangeSourceInfo>();
 
         public void Sort()
@@ -22,7 +22,7 @@ namespace Spaghett.Core
         {
             if(!ChangeListeners.TryGetValue(output, out var list))
             {
-                list = new HashSet<ElementPath<INode>>();
+                list = new OrderedSet<ElementPath<INode>>();
                 ChangeListeners.Add(output, list);
             }
 

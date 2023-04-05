@@ -14,8 +14,10 @@ namespace Spaghett.Runtimes.Execution.Nodes
         public Continuation OnReset;
         public Continuation OnFail;
 
-        public readonly Spaghett.Core.Operation Set;
-        public readonly Spaghett.Core.Operation Reset;
+        [PossibleContinuations(nameof(OnSet), nameof(OnFail))]
+        public readonly Operation Set;
+        [PossibleContinuations(nameof(OnReset), nameof(OnFail))]
+        public readonly Operation Reset;
 
         public IOperation DoSet(C context)
         {

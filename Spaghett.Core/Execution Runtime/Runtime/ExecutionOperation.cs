@@ -48,7 +48,7 @@ namespace Spaghett.Runtimes.Execution
 
         public async Task<IOperation> RunAsync(C context)
         {
-            await handler(context).ConfigureAwait(false);
+            await handler(context);
             return null;
         }
     }

@@ -22,6 +22,8 @@ namespace Spaghett.Core
         public abstract void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> nodeReplcements = null);
         public abstract void TranslateReferences(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
 
+        public abstract void SortNodesByIndex();
+
         internal abstract int ForeachNode<T>(NodeEnumerationAction<T> action, NodeEnumerationContext context, bool cache) where T : INode;
 
         internal void Init(NodeGroup group)
@@ -29,10 +31,10 @@ namespace Spaghett.Core
             this.Group = group;
 
             importNode = new DataImportNode();
-            importNode.Initialize(this);
+            importNode.Initialize(this, group.GetNodeAllocationIndex());
 
             exportNode = new ImpulseExportNode();
-            exportNode.Initialize(this);
+            exportNode.Initialize(this, group.GetNodeAllocationIndex());
 
             dataImports = new OutputList(importNode);
         }
@@ -200,7 +202,7 @@ namespace Spaghett.Core
             if (node.Runtime != null)
                 throw new InvalidOperationException("Node already belongs to a runtime and cannot be added");
 
-            node.Initialize(this);
+            node.Initialize(this, Group.GetNodeAllocationIndex());
 
             nodes.Add(node);
         }
@@ -223,7 +225,7 @@ namespace Spaghett.Core
                 throw new ArgumentException($"Node of type {type} is not compatible with runtime {this}");
 
             var node = (N)Activator.CreateInstance(type);
-            node.Initialize(this);
+            node.Initialize(this, Group.GetNodeAllocationIndex());
 
             nodes.Add(node);
             return node;
@@ -246,6 +248,11 @@ namespace Spaghett.Core
                     node.Dispose();
 
             return nodes.RemoveAll(predicate);
+        }
+
+        public override void SortNodesByIndex()
+        {
+            nodes.Sort((a, b) => a.IndexInGroup.CompareTo(b.IndexInGroup));
         }
 
         public override Type GetCompatibleNodeType(Type type)

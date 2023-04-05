@@ -29,6 +29,7 @@ namespace Spaghett.Runtimes.Execution
         public IExecutionRuntime Runtime => Key.runtime;
         public IExecutionNestedNode NestedNode => Key.nestedNode;
         public bool IsRoot => Parent == null;
+        public int Depth { get; private set; }
 
         public int NestedScopeCount => nestedScopes?.Count ?? 0;
 
@@ -58,6 +59,7 @@ namespace Spaghett.Runtimes.Execution
             this.Key = key;
             this.ValuesStoreOffset = valuesStoreOffset;
             this.ObjectsStoreOffset = objectsStoreOffset;
+            this.Depth = parent.Depth + 1;
         }
 
         public ScopePoint GetNestedScope(in ScopeKey key)
@@ -150,18 +152,11 @@ namespace Spaghett.Runtimes.Execution
             {
                 explicitNodeMap = new Dictionary<IExecutionNode, NodeStoreOffsets>();
 
-                int valuesOffset = 0;
-                int objectsOffset = 0;
-
                 foreach (var node in Runtime.Nodes)
                 {
-                    if (node.FixedStoresCount > 0)
-                    {
-                        explicitNodeMap.Add(node, new NodeStoreOffsets(valuesOffset, objectsOffset));
-
-                        valuesOffset += node.FixedValueStoresSize;
-                        objectsOffset += node.FixedObjectStoresSize;
-                    }
+                    // Ignore nodes that have both value & object store offsets set to negative, because they haven't been built yet
+                    if (node.FixedStoresCount > 0 && (node.ValueStoreStartOffset >= 0 || node.ObjectStoreStartOffset >= 0))
+                        explicitNodeMap.Add(node, new NodeStoreOffsets(node.ValueStoreStartOffset, node.ObjectStoreStartOffset));
                 }
             }
 

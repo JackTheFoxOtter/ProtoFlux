@@ -12,11 +12,12 @@ namespace Spaghett.Core
         public int Index { get; internal set; }
         public string Name { get; internal set; }
         public FieldInfo Field { get; internal set; }
+        public object DefaultValue { get; internal set; }
         public bool IsConditional { get; internal set; }
         public bool IsListeningToChanges { get; internal set; }
         public CrossRuntimeInputAttribute CrossRuntime { get; internal set; }
 
-        public InputMetadataBase(int index, FieldInfo field)
+        public InputMetadataBase(int index, FieldInfo field, object defaultValue)
         {
             Index = index;
             Name = field.Name;
@@ -24,6 +25,7 @@ namespace Spaghett.Core
             IsConditional = !field.FieldType.Name.Contains("Argument");
             IsListeningToChanges = field.GetCustomAttribute<ChangeListenerAttribute>() != null;
             CrossRuntime = field.GetCustomAttribute<CrossRuntimeInputAttribute>(true);
+            DefaultValue = defaultValue;
         }
     }
 }

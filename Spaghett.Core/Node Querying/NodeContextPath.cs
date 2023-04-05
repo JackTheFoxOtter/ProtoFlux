@@ -104,7 +104,7 @@ namespace Spaghett.Core
                 var a = GetNode(i);
                 var b = other.GetNode(i);
 
-                var indexOrder = a.Index.CompareTo(b.Index);
+                var indexOrder = a.IndexInGroup.CompareTo(b.IndexInGroup);
 
                 if (indexOrder != 0)
                     return indexOrder;

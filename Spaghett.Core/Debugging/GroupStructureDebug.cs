@@ -144,7 +144,7 @@ namespace Spaghett.Core
             if (target == null)
                 return "(none)";
 
-            target.FindActionIndex(out var index, out var listIndex);
+            target.FindOperationIndex(out var index, out var listIndex);
 
             string actionInfo;
 

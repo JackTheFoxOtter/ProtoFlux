@@ -156,7 +156,16 @@ namespace Weavers
 
             processor.Emit(OpCodes.Ret);
 
+            var methods = new List<MethodDefinition>();
+
             foreach (var method in type.Methods)
+                methods.Add(method);
+
+            foreach (var nestedType in type.NestedTypes)
+                foreach (var method in nestedType.Methods)
+                    methods.Add(method);
+
+            foreach (var method in methods)
             {
                 if (!method.HasBody)
                     continue;
@@ -269,7 +278,7 @@ namespace Weavers
                                     var referenceName = data.field.Name + "Default";
 
                                     // check if there is default value property
-                                    var property = type.Properties.FirstOrDefault(p =>
+                                    var property = FindProperty(type, p =>
                                         p.Name == referenceName &&
                                         p.PropertyType.Name == expectedType.Name &&
                                         p.GetMethod != null &&
@@ -277,6 +286,8 @@ namespace Weavers
 
                                     if (property != null)
                                     {
+                                        WriteWarning($"FOUND default property: {referenceName} for {type.Name}. Instruction: {il.Body.Instructions[i - 2].OpCode}");
+
                                         if (il.Body.Instructions[i - 2].OpCode == OpCodes.Initobj)
                                         {
                                             // this is initializing a default value, which are three instructions:
@@ -288,6 +299,11 @@ namespace Weavers
                                             RemoveInstructionAndUpdateJumps(il, (i--) - 1);
                                             il.Body.Instructions[i - 1] = Instruction.Create(OpCodes.Call, property.GetMethod);
                                         }
+                                        else if (il.Body.Instructions[i - 1].OpCode.ToString().ToLower().StartsWith("ldc"))
+                                        {
+                                            // this is simply loading default value on the stack as a primitive value
+                                            il.Body.Instructions[i - 1] = Instruction.Create(OpCodes.Call, property.GetMethod);
+                                        }
                                     }
                                 }
                             }
@@ -295,6 +311,19 @@ namespace Weavers
                     }
                 }
             }
+        }
+
+        PropertyDefinition FindProperty(TypeDefinition type, Func<PropertyDefinition, bool> filter)
+        {
+            var property = type.Properties.FirstOrDefault(filter);
+
+            if (property != null)
+                return property;
+
+            if (type.BaseType != null)
+                return FindProperty(type.BaseType.Resolve(), filter);
+
+            return null;
         }
 
         Instruction CreateValueInstruction(CustomAttributeArgument arg)

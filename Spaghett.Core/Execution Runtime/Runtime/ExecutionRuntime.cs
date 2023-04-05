@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
@@ -103,7 +104,8 @@ namespace Spaghett.Runtimes.Execution
             // dynamic evaluation will mark the evaluation as dirty
             MarkEvaluationDirty(typedContext);
 
-            var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
+            if (!evaluationSequences.TryGetValue((IExecutionNode<C>)output.OwnerNode, out var sequence))
+                throw new InvalidOperationException("No evaluation sequence found for output: " + output + " on node: " + output.OwnerNode);
 
             try
             {
@@ -262,17 +264,26 @@ namespace Spaghett.Runtimes.Execution
                     }
                 }
 
-                for(int i = 0; i < node.FixedStoresCount; i++)
+                node.ValueStoreStartOffset = int.MinValue;
+                node.ObjectStoreStartOffset = int.MinValue;
+
+                for (int i = 0; i < node.FixedStoresCount; i++)
                 {
                     switch(node.GetStoreDataClass(i))
                     {
                         case DataClass.Value:
+                            if(node.ValueStoreStartOffset < 0)
+                                node.ValueStoreStartOffset = _valueStoresSize;
+
                             var size = node.GetValueStoreSize(i);
                             node.SetStoreOffset(i, _valueStoresSize);
                             _valueStoresSize += size;
                             break;
 
                         case DataClass.Object:
+                            if (node.ObjectStoreStartOffset < 0)
+                                node.ObjectStoreStartOffset = _objectStoresSize;
+
                             node.SetStoreOffset(i, _objectStoresSize);
                             _objectStoresSize++;
                             break;
@@ -351,12 +362,19 @@ namespace Spaghett.Runtimes.Execution
                 }
             }
 
+            int maxImpulseCount = 0;
+
+            foreach (var node in Nodes)
+                maxImpulseCount = Math.Max(maxImpulseCount, node.ImpulseCount);
+
+            Span<bool> splitFlow = stackalloc bool[maxImpulseCount];
+
             // Go through all nodes and generate sequences for all conditional inputs
             int nodeIndex = 0;
 
             foreach(var node in Nodes)
             {
-                node.Index = nodeIndex++;
+                node.IndexInGroup = nodeIndex++;
 
                 for (int i = 0; i < node.InputCount; i++)
                 {
@@ -383,40 +401,61 @@ namespace Spaghett.Runtimes.Execution
                 // Calls - those are always called dynamically
                 // Multiple Continuations - if node has multiple continuations, it will branch off
                 // Sync <---> Async transitions - if the flow transitions from one to the other, it needs to be split into separate sequences
-                var requiresFlowSplit = false;
+                for (int i = 0; i < node.ImpulseCount; i++)
+                    splitFlow[i] = false;
 
-                if (!node.HasSingleContinuation)
-                    requiresFlowSplit = true;
-                else if (node.HasSyncAsyncTransition)
-                    requiresFlowSplit = true;
-
+                // Determine which impulses need the flow split
                 for(int i = 0; i < node.ImpulseCount; i++)
-                    if(requiresFlowSplit || node.GetImpulseType(i) != ImpulseType.Continuation)
+                { 
+                    if(node.GetImpulseType(i) != ImpulseType.Continuation)
+                        splitFlow[i] = true;
+                }
+
+                for(int o = 0; o < node.OperationCount; o++)
+                {
+                    if (node.OperationHasSingleContinuation(o) && !node.OperationHasSyncAsyncTransition(o))
+                        continue;
+
+                    // Mark all the impulses that it can continue to for flow splitting
+                    for(int i = 0; i < node.ImpulseCount; i++)
                     {
-                        var target = node.GetImpulseTarget(i);
+                        if (splitFlow[i])
+                            continue;
 
-                        switch(target)
-                        {
-                            case ISyncOperation syncOperation:
-                                if(!syncOperationSequences.ContainsKey(syncOperation))
-                                    syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
-                                break;
-
-                            case IAsyncOperation asyncOperation:
-                                if (!asyncOperationSequences.ContainsKey(asyncOperation))
-                                    asyncOperationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
-                                break;
-
-                            case null:
-                                break;
-
-                            default:
-                                throw new NotImplementedException("Unsupported operation type: " + target.GetType());
-                        }
-
-                        if (target == null)
-                            continue;                            
+                        if (node.CanOperationContinueTo(o, node.GetImpulseName(i)))
+                            splitFlow[i] = true;
                     }
+                }
+
+                for (int i = 0; i < node.ImpulseCount; i++)
+                {
+                    if (!splitFlow[i])
+                        continue;
+
+                    var target = node.GetImpulseTarget(i);
+
+                    switch (target)
+                    {
+                        case ISyncOperation syncOperation:
+                            if (!syncOperationSequences.ContainsKey(syncOperation))
+                                syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
+                            break;
+
+                        case IAsyncOperation asyncOperation:
+                            if (!asyncOperationSequences.ContainsKey(asyncOperation))
+                                asyncOperationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
+                            break;
+
+                        case null:
+                            break;
+
+                        default:
+                            throw new NotImplementedException("Unsupported operation type: " + target.GetType());
+                    }
+
+                    if (target == null)
+                        continue;
+                }
 
                 // Generate explicit sequences for all inputs for impulse targets
                 if (node.OperationCount > 0)
@@ -784,16 +823,21 @@ namespace Spaghett.Runtimes.Execution
             if (_evaluationFlagsSize > 0)
                 ClearEvaluatedFlags(context);
 
-            if (_valueLocalsSize > 0)
-                ClearLocals(context);
+            if (_localValueStackSize > 0)
+                ClearValueLocals(context);
         }
 
         public void PinStackFrame(C context) => context.PinFrame();
         public bool ExitStackFrame(C context) => context.UnpinFrame();
 
-        internal void ClearLocals(C context)
+        internal void ClearValueLocals(C context)
         {
-            context.Values.Clear(0, _valueLocalsSize);
+            context.Values.Clear(0, _localValueStackSize);
+        }
+
+        internal void ClearObjectLocals(C context)
+        {
+            context.Objects.Clear(0, _localObjectStackSize);
         }
 
         internal void ClearEvaluatedFlags(C context)
@@ -814,7 +858,15 @@ namespace Spaghett.Runtimes.Execution
         public void EndStackFrame(C context)
         {
             if (context.CurrentRuntime == this)
+            {
+                // We clear object locals at the frame exit unlike values. This is because if we don't, then they might end up
+                // lingering there a while and pinning the objects in the memory, preventing GC from doing its job, while values
+                // are fine to be left until the space needs to be used again
+                if (_localObjectStackSize > 0)
+                    ClearObjectLocals(context);
+
                 context.DeallocateFrame();
+            }
             else
                 throw new InvalidOperationException("Runtime mismatch, cannot EndStackFrame for another runtime!");
         }
@@ -826,7 +878,7 @@ namespace Spaghett.Runtimes.Execution
 
         #region RUNNING EVENTS
 
-        public void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache = true, HashSet<NodeRuntime> walkedRuntimes = null)
+        public int DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache = true, HashSet<NodeRuntime> walkedRuntimes = null)
             where T : INode
         {
             if (walkedRuntimes == null)
@@ -838,8 +890,13 @@ namespace Spaghett.Runtimes.Execution
 
             context.PinFrame();
 
+            int count = 0;
+
             foreach (var node in GetNodesOfType<T>(cache))
+            {
                 action(node, context);
+                count++;
+            }
 
             // Run the same action on each nested node
             foreach (var nested in GetNestedNodes(cache))
@@ -847,12 +904,14 @@ namespace Spaghett.Runtimes.Execution
                 if (!walkedRuntimes.Add((NodeRuntime)nested.TargetRuntime))
                     continue;
 
-                ((NestedNode<C>)nested).DoOnEachNode(action, context, cache, walkedRuntimes);
+                count += ((NestedNode<C>)nested).DoOnEachNode(action, context, cache, walkedRuntimes);
 
                 walkedRuntimes.Remove((NodeRuntime)nested.TargetRuntime);
             }
 
             context.UnpinFrame();
+
+            return count;
         }
 
         public void MapGlobals(IGlobalValue[] globals, C context)
@@ -966,11 +1025,10 @@ namespace Spaghett.Runtimes.Execution
                     if(offset != null)
                     {
                         // copy the data
-                        var valueOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
-                        var objectOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
-
                         if (node.FixedValueStoresSize > 0)
                         {
+                            var valueOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
+
                             Array.Copy(values, valueOffset, context.SharedScope.ValuesStore,
                                 context.CurrentScope.ValuesStoreOffset + valuesOffset,
                                 node.FixedValueStoresSize);
@@ -980,6 +1038,8 @@ namespace Spaghett.Runtimes.Execution
 
                         if(node.FixedObjectStoresSize > 0)
                         {
+                            var objectOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
+
                             Array.Copy(objects, objectOffset, context.SharedScope.ObjectsStore,
                                 context.CurrentScope.ObjectsStoreOffset + objectsOffset,
                                 node.FixedObjectStoresSize);

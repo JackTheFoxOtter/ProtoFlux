@@ -35,6 +35,8 @@ namespace Spaghett.Runtimes.Execution
         public virtual int FixedValueStoresSize => ExecutionMetadata.FixedValueStoresSize;
         public virtual int FixedObjectStoresSize => ExecutionMetadata.FixedObjectStoresSize;
 
+        public int ValueStoreStartOffset { get; set; } = int.MinValue >> 1;
+        public int ObjectStoreStartOffset { get; set; } = int.MinValue >> 1;
 
         public virtual int GetValueInputSize(int index)
         {
@@ -509,13 +511,13 @@ namespace Spaghett.Runtimes.Execution
     {
         public override bool CanBeEvaluated => true;
 
-        public sealed override void Evaluate(C context)
+        public override void Evaluate(C context)
         {
-            Compute(context);
+            ComputeOutputs(context);
             context.PopInputs();
         }
 
-        protected virtual void Compute(C context) => throw new NotImplementedException($"Method Compute() is not implemented on derived type {GetType()}");
+        protected virtual void ComputeOutputs(C context) => throw new NotImplementedException($"Method Compute() is not implemented on derived type {GetType()}");
     }
 
     public interface IExecutionOperationNode : ISyncOperation
@@ -604,7 +606,7 @@ namespace Spaghett.Runtimes.Execution
 
         protected sealed override async Task<IOperation> RunAsync(C context)
         {
-            await Do(context).ConfigureAwait(false);
+            await Do(context);
             return Next.Target;
         }
 
@@ -618,7 +620,7 @@ namespace Spaghett.Runtimes.Execution
 
         protected sealed override async Task<IOperation> RunAsync(C context)
         {
-            if (await Do(context).ConfigureAwait(false))
+            if (await Do(context))
                 return Next.Target;
             else
                 return null;

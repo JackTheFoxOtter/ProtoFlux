@@ -25,7 +25,19 @@ namespace Spaghett.Runtimes.Execution
             }
 
             public bool Equals(UpdateNode other) => receiver == other.receiver && path.Equals(other.path);
-            public int CompareTo(UpdateNode other) => path.CompareTo(other.path);
+            public int CompareTo(UpdateNode other)
+            {
+                var order = path.CompareTo(other.path);
+
+                if (order != 0)
+                    return order;
+
+                // SortedSet will consider any items that have same order as the same item, even if the items
+                // do not actually equal. Therefore we must make sure that if the path is the same, the nodes
+                // are still deterministically sorted based on their allocation index in the group
+                // this index is unchanging
+                return receiver.AllocationIndex.CompareTo(other.receiver.AllocationIndex);
+            }
 
             public override int GetHashCode() => HashCode.Combine(path, receiver);
         }
@@ -40,7 +52,8 @@ namespace Spaghett.Runtimes.Execution
                 updateBuckets.Add(bucket, receivers);
             }
 
-            receivers.Add(new UpdateNode(path, node));
+            if (!receivers.Add(new UpdateNode(path, node)))
+                throw new InvalidOperationException($"Node has already been registered for updates in bucket {bucket} at path {path}: {node}.");
         }
 
         public void UnregisterNode(NodeContextPath path, IExecutionUpdateReceiver<C> node, int bucket)
@@ -52,19 +65,23 @@ namespace Spaghett.Runtimes.Execution
                 throw new InvalidOperationException($"Given node at given context path does not exist in the bucket");
         }
 
-        public void UpdateAllBuckets(ExecutionRuntime<C> runtime, C context)
+        public int UpdateAllBuckets(ExecutionRuntime<C> runtime, C context)
         {
             runtime.BeginStackFrame(context);
             context.PinFrame();
 
             var current = new NodeContextPath();
 
+            int count = 0;
+
             foreach(var bucket in updateBuckets)
-                UpdateBucket(bucket.Value, ref current, context);
+                count += UpdateBucket(bucket.Value, ref current, context);
 
             context.MoveToContext(current, new NodeContextPath());
             context.UnpinFrame();
             runtime.EndStackFrame(context);
+
+            return count;
         }
 
         public void UpdateBucket(int bucket, ExecutionRuntime<C> runtime, C context)
@@ -84,7 +101,7 @@ namespace Spaghett.Runtimes.Execution
             runtime.EndStackFrame(context);
         }
 
-        void UpdateBucket(SortedSet<UpdateNode> list, ref NodeContextPath current, C context)
+        int UpdateBucket(SortedSet<UpdateNode> list, ref NodeContextPath current, C context)
         {
             foreach (var node in list)
             {
@@ -93,6 +110,8 @@ namespace Spaghett.Runtimes.Execution
 
                 node.receiver.Update(context);
             }
+
+            return list.Count;
         }
     }
 }

@@ -16,7 +16,7 @@ namespace Spaghett.Core.TestNodes
         protected override async Task<bool> Do(ExecutionContext context)
         {
             if (OnTriggered != null)
-                await OnTriggered().ConfigureAwait(false);
+                await OnTriggered();
 
             return Continue;
         }

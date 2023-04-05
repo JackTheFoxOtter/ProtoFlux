@@ -11,18 +11,21 @@ namespace Spaghett.Runtimes.Execution
     {
         public int Top { get; private set; }
         public int Bottom { get; internal set; }
+        public int Size => stack.Length;
 
         byte[] stack = new byte[10 * 1024];
 
-        int GetBottomPosition(int bottom, int offset) => stack.Length - bottom + offset;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        int GetBottomPosition(int bottom, int offset) => Size - bottom + offset;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe void Push<T>(T value)
             where T : unmanaged
         {
             var newTop = Top + sizeof(T);
 
-            if (newTop > stack.Length - Bottom)
-                throw new Exception($"Stack doesn't have enough capacity to hold value of type {typeof(T)}. Bottom: {Bottom}, Top: {Top}, Size: {stack.Length}");
+            if (newTop > Size - Bottom)
+                throw new Exception($"Stack doesn't have enough capacity to hold value of type {typeof(T)}. Bottom: {Bottom}, Top: {Top}, Size: {Size}");
 
             ref var data = ref stack[Top];
 
@@ -31,6 +34,7 @@ namespace Spaghett.Runtimes.Execution
             Top = newTop;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         unsafe int GetPosition<T>(int offset)
             where T : unmanaged
         {
@@ -49,7 +53,7 @@ namespace Spaghett.Runtimes.Execution
                 // read from the bottom
                 var pos = GetBottomPosition(Bottom, offset);
 
-                if (pos < Top || pos + sizeof(T) > stack.Length)
+                if (pos < Top || pos + sizeof(T) > Size)
                     throw new ArgumentOutOfRangeException("Read location is out of range");
 
                 return pos;
@@ -66,6 +70,7 @@ namespace Spaghett.Runtimes.Execution
             return Unsafe.ReadUnaligned<T>(ref data);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe T Read<T>(int offset)
             where T : unmanaged
         {
@@ -74,6 +79,7 @@ namespace Spaghett.Runtimes.Execution
             return Unsafe.ReadUnaligned<T>(ref data);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe void Write<T>(int offset, T value)
             where T : unmanaged
         {
@@ -82,6 +88,7 @@ namespace Spaghett.Runtimes.Execution
             Unsafe.WriteUnaligned<T>(ref data, value);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe ref T Access<T>(int offset)
             where T : unmanaged
         {
@@ -90,6 +97,7 @@ namespace Spaghett.Runtimes.Execution
             return ref Unsafe.As<byte, T>(ref data);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Pop(int size)
         {
             Top -= size;
@@ -110,7 +118,7 @@ namespace Spaghett.Runtimes.Execution
             // The Top after this is already adjusted
             Pop(size);
 
-            var pos = stack.Length - Bottom + offset;
+            var pos = Size - Bottom + offset;
 
             if (pos < Top)
                 throw new ArgumentOutOfRangeException(nameof(offset));
@@ -124,9 +132,9 @@ namespace Spaghett.Runtimes.Execution
                 throw new ArgumentOutOfRangeException(nameof(offset));
 
             var newTop = Top + size;
-            var pos = stack.Length - Bottom + offset;
+            var pos = Size - Bottom + offset;
 
-            if (newTop > stack.Length - Bottom)
+            if (newTop > Size - Bottom)
                 throw new Exception("Stack overflow");
 
             if (pos < newTop)
@@ -141,7 +149,7 @@ namespace Spaghett.Runtimes.Execution
         {
             Bottom += size;
 
-            if (Bottom > (stack.Length - Top))
+            if (Bottom > (Size - Top))
             {
                 Bottom -= size;
                 throw new InvalidOperationException("Stack overflow");
@@ -150,7 +158,7 @@ namespace Spaghett.Runtimes.Execution
 
         public void Clear(int position, int size)
         {
-            Array.Clear(stack, stack.Length - Bottom + position, size);
+            Array.Clear(stack, Size - Bottom + position, size);
         }
 
         public void DeAllocate(int size)
@@ -171,5 +179,7 @@ namespace Spaghett.Runtimes.Execution
 
             Buffer.BlockCopy(stack, sourcePos, target.stack, targetPos, size);
         }
+
+        public Span<byte> GetRawStack() => stack;
     }
 }

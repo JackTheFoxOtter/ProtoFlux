@@ -14,6 +14,7 @@ namespace Spaghett.Core
         public FieldInfo Field { get; internal set; }
         public bool SupportsSync { get; internal set; }
         public bool SupportsAsync { get; internal set; }
+        public PossibleContinuationsAttribute PossibleContinuations { get; internal set; }
 
         public OperationListMetadata(int index, FieldInfo field, bool supportsSync, bool supportsAsync)
         {
@@ -22,6 +23,7 @@ namespace Spaghett.Core
             Field = field;
             SupportsSync = supportsSync;
             SupportsAsync = supportsAsync;
+            PossibleContinuations = field.GetCustomAttribute<PossibleContinuationsAttribute>();
         }
     }
 }

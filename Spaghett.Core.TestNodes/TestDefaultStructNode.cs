@@ -77,4 +77,23 @@ namespace Spaghett.Core.TestNodes
             return value * MULTIPLIER;
         }
     }
+
+    public abstract class TestDefaultStructBase : ValueFunctionNode<ExecutionContext, TestStruct>
+    {
+        public static TestStruct DEFAULT => new TestStruct(3, 4);
+        public static TestStruct ValueDefault => DEFAULT;
+    }
+
+    public class TestDefaultStructDerived : TestDefaultStructBase
+    {
+        public const int MULTIPLIER = 5;
+        public ValueInput<TestStruct> Value;
+
+        protected override TestStruct Compute(ExecutionContext context)
+        {
+            var value = Value.Evaluate(context);
+
+            return value * MULTIPLIER;
+        }
+    }
 }

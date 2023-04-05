@@ -9,7 +9,7 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
 {
-    public interface IExecutionUpdateReceiver<C>
+    public interface IExecutionUpdateReceiver<C> : INode
         where C : ExecutionContext
     {
         void Update(C context);

@@ -8,7 +8,7 @@ using Spaghett.Core;
 namespace Spaghett.Runtimes.Execution.Nodes
 {
     [NodeOverload("Core.IsNull")]
-    public class IsNull<T> : ObjectFunctionNode<ExecutionContext, bool>
+    public class IsNull<T> : ValueFunctionNode<ExecutionContext, bool>
         where T : class
     {
         public ObjectArgument<T> Instance;
@@ -17,7 +17,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     }
 
     [NodeOverload("Core.NotNull")]
-    public class NotNull<T> : ObjectFunctionNode<ExecutionContext, bool>
+    public class NotNull<T> : ValueFunctionNode<ExecutionContext, bool>
         where T : class
     {
         public ObjectArgument<T> Instance;

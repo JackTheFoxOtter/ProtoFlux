@@ -68,11 +68,16 @@ namespace Spaghett.Runtimes.Execution
 
         public bool HasSyncAsyncTransition => throw new NotImplementedException();
 
-        public int Index { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public int IndexInGroup { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         public int FixedGlobalRefCount => throw new NotImplementedException();
 
         public int ArgumentCount => throw new NotImplementedException();
+
+        public int AllocationIndex => throw new NotImplementedException();
+
+        public int ValueStoreStartOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public int ObjectStoreStartOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         public abstract void Evaluate(C context);
 
@@ -291,7 +296,7 @@ namespace Spaghett.Runtimes.Execution
             throw new NotImplementedException();
         }
 
-        public void Initialize(NodeRuntime runtime)
+        public void Initialize(NodeRuntime runtime, int allocationIndex)
         {
             throw new NotImplementedException();
         }
@@ -402,6 +407,26 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public void ListGlobalChanged<T>(int listIndex, int index, T newValue, C context)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool CanOperationContinueTo(int index, string impulseName)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool CanOperationListContinueTo(int index, string impulseName)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool OperationHasSingleContinuation(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool OperationHasSyncAsyncTransition(int index)
         {
             throw new NotImplementedException();
         }

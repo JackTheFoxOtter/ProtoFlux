@@ -7,7 +7,7 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution
 {
-    public interface IVariable<C,T> : INode
+    public interface IVariable<in C,T> : INode
         where C : ExecutionContext
     {
         T Read(C context);

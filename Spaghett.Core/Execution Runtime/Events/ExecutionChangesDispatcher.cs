@@ -14,7 +14,11 @@ namespace Spaghett.Runtimes.Execution
     {
         NodeGroup group;
 
+        public int CurrentChangedCount => changedNodes.Count;
+        public IEnumerable<ElementPath<INode>> CurrentChangedNodes => changedNodes;
+
         SortedSet<ElementPath<INode>> changedNodes = new SortedSet<ElementPath<INode>>();
+        SortedSet<ElementPath<INode>> backBuffer = new SortedSet<ElementPath<INode>>();
 
         public ExecutionChangesDispatcher(NodeGroup group)
         {
@@ -22,6 +26,9 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public void AllTrackedChanged() => group.AllChanged(changedNodes);
+
+        public void MarkChanged(INode node) => changedNodes.Add(new ElementPath<INode>(node));
+        public void MarkChanged(INode node, NodeContextPath path) => changedNodes.Add(new ElementPath<INode>(node, path));
 
         public void OutputChanged(ElementPath<IOutput> node)
         {
@@ -33,7 +40,7 @@ namespace Spaghett.Runtimes.Execution
             changedNodes.Clear();
         }
 
-        public void DispatchChangeToAllListeners(ExecutionRuntime<C> runtime, C context)
+        public int DispatchChangeToAllListeners(ExecutionRuntime<C> runtime, C context)
         {
             if (!context.TryEnterRuntimeOnce(runtime))
                 throw new InvalidOperationException("Target runtime has already been entered");
@@ -41,20 +48,27 @@ namespace Spaghett.Runtimes.Execution
             runtime.BeginStackFrame(context);
             context.PinFrame();
 
-            DispatchChangeToAllRecursively(runtime, context);
+            var count = DispatchChangeToAllRecursively(runtime, context);
 
             context.UnpinFrame();
             runtime.EndStackFrame(context);
 
             context.ExitRuntimeOnce(runtime);
+
+            return count;
         }
 
-        void DispatchChangeToAllRecursively(ExecutionRuntime<C> runtime, C context)
+        int DispatchChangeToAllRecursively(ExecutionRuntime<C> runtime, C context)
         {
+            int count = 0;
+
             foreach (var node in runtime.Nodes)
             {
                 if (node is IExecutionChangeListener<C> listener)
+                {
                     listener.Changed(context);
+                    count++;
+                }
             }
 
             foreach (var nestedNode in runtime.GetNestedNodes(true))
@@ -67,17 +81,21 @@ namespace Spaghett.Runtimes.Execution
                 nested.EnterTargetFrame(context);
                 context.PinFrame();
 
-                DispatchChangeToAllRecursively(nested.Target, context);
+                count += DispatchChangeToAllRecursively(nested.Target, context);
 
                 context.UnpinFrame();
                 nested.ExitTargetFrame(context);
 
                 context.ExitRuntimeOnce(nested.Target);
             }
+
+            return count;
         }
 
-        public void DispatchChanges(ExecutionRuntime<C> runtime, C context)
+        public int DispatchChanges(ExecutionRuntime<C> runtime, C context)
         {
+            (backBuffer, changedNodes) = (changedNodes, backBuffer);
+
             runtime.BeginStackFrame(context);
             context.PinFrame();
 
@@ -98,7 +116,7 @@ namespace Spaghett.Runtimes.Execution
             }
 
             // dispatch any changed nodes
-            foreach(var element in changedNodes)
+            foreach(var element in backBuffer)
             {
                 var node = element.element;
 
@@ -111,13 +129,17 @@ namespace Spaghett.Runtimes.Execution
                 }
             }
 
-            changedNodes.Clear();
+            var count = backBuffer.Count;
+
+            backBuffer.Clear();
 
             // Exit back to root
             context.MoveToContext(currentPath, new NodeContextPath());
 
             context.UnpinFrame();
             runtime.EndStackFrame(context);
+
+            return count;
         }
     }
 }

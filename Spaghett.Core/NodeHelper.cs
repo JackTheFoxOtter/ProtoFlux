@@ -51,13 +51,13 @@ namespace Spaghett.Core
             throw new NotImplementedException("Unsuported output type: " + output);
         }
 
-        public static void FindActionIndex(this IOperation action, out int index, out int listIndex)
+        public static void FindOperationIndex(this IOperation operation, out int index, out int listIndex)
         {
-            var node = action.OwnerNode;            
+            var node = operation.OwnerNode;            
 
             for(int i = 0; i < node.FixedOperationCount; i++)
             {
-                if(node.GetOperation(i) == action)
+                if(node.GetOperation(i) == operation)
                 {
                     index = i;
                     listIndex = -1;
@@ -66,19 +66,32 @@ namespace Spaghett.Core
             }
 
             // list
-            var listAction = (SyncOperationList.Operation)action;
+            var listOperation = (IListOperation)operation;
 
             for(int i = 0; i < node.DynamicOperationCount; i++)
             {
-                if(node.GetOperationList(i) == listAction.List)
+                if(node.GetOperationList(i) == listOperation.List)
                 {
-                    index = listAction.Index;
+                    index = listOperation.Index;
                     listIndex = i;
                     return;
                 }
             }
 
-            throw new NotImplementedException("Unsupported action type: " + action);
+            throw new NotImplementedException("Unsupported action type: " + operation);
+        }
+
+        public static int FindLinearOperationIndex(this IOperation operation)
+        {
+            operation.FindOperationIndex(out int index, out int listIndex);
+
+            if (listIndex < 0)
+                return index;
+
+            for (int i = 0; i < listIndex; i++)
+                index += operation.OwnerNode.GetOperationList(i).Count;
+
+            return index;
         }
 
         public static IOutput RemapOutput(this IOutput output, Dictionary<INode, INode> remappedNodes = null)
@@ -128,7 +141,7 @@ namespace Spaghett.Core
             if(remappedNodes != null && target.OwnerNode != null 
                 && remappedNodes.TryGetValue(target.OwnerNode, out var replacement))
             {
-                target.FindActionIndex(out var index, out var listIndex);
+                target.FindOperationIndex(out var index, out var listIndex);
 
                 var replacementMetadata = replacement.Metadata;
                 var ownerMetadata = target.OwnerNode.Metadata;

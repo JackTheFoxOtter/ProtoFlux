@@ -22,6 +22,9 @@ namespace Spaghett.Runtimes.Execution
         int FixedValueStoresSize { get; }
         int FixedObjectStoresSize { get; }
 
+        int ValueStoreStartOffset { get; set; }
+        int ObjectStoreStartOffset { get; set; }
+
         int GetValueInputSize(int index);
         int GetInputStackOffset(int index);
         short[] GetDefaultStackLayout();

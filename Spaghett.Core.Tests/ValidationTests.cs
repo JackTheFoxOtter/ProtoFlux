@@ -37,19 +37,108 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var relay0 = runtime.AddNode<ImpulseRelay>();
-            var relay1 = runtime.AddNode<ImpulseRelay>();
+            var relay0 = runtime.AddNode<ContinuationRelay>();
+            var relay1 = runtime.AddNode<ContinuationRelay>();
             var export = runtime.AddCallExport();
             runtime.AddImpulseImport(relay0);
 
             relay0.Next.Target = relay1;
             relay1.Next.Target = export;
 
-            Assert.IsNull(group.ValidateImpulseConnections());
+            Assert.AreEqual(null, group.ValidateImpulseConnections());
+
+            runtime.Rebuild();
 
             relay1.Next.Target = relay0;
 
             Assert.IsNotNull(group.ValidateImpulseConnections());
+        }
+
+        [TestMethod]
+        public void ImpulseLoopWithCall()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var relay0 = runtime.AddNode<ContinuationRelay>();
+            var relay1 = runtime.AddNode<ContinuationRelay>();
+            var relay2 = runtime.AddNode<ContinuationRelay>();
+            var sequence = runtime.AddNode<Sequence>();
+            var export = runtime.AddCallExport();
+            runtime.AddImpulseImport(relay0);
+
+            relay0.Next.Target = sequence;
+
+            sequence.Calls.AddImpulse(relay1);
+            sequence.Calls.AddImpulse(relay2);
+
+            // This will make it loop back onto itself, but this is fine, because it's a call
+            sequence.Calls.AddImpulse(relay0);
+
+            relay1.Next.Target = export;
+            relay2.Next.Target = sequence;
+
+            Assert.AreEqual(null, group.ValidateImpulseConnections(), "This setup is valid, even though there is a loop, because Sequence uses calls");
+
+            runtime.Rebuild();
+
+            relay1.Next.Target = relay0;
+
+            Assert.AreEqual(null, group.ValidateImpulseConnections(), "This setup is valid, even though there is a loop, because Sequence uses calls");
+
+            runtime.Rebuild();
+        }
+
+        [TestMethod]
+        public void ImpulseLoopWithIf()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var externalCall = runtime.AddNode<ExternalCall<ExecutionContext>>();
+            var @if = runtime.AddNode<If>();
+            var relay = runtime.AddNode<ContinuationRelay>();
+
+            externalCall.Target.Target = @if;
+            @if.OnTrue.Target = relay;
+            relay.Next.Target = @if;
+
+            Assert.IsNotNull(group.ValidateImpulseConnections());
+        }
+
+        [TestMethod]
+        public void PossibleContinuationsLoop()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var startRelay = runtime.AddNode<ContinuationRelay>();
+            var testNode = runtime.AddNode<TestPossibleContiuationsFlow>();
+            var endRelay = runtime.AddNode<ContinuationRelay>();
+
+            runtime.AddImpulseImport(startRelay);
+
+            startRelay.Next.Target = testNode.First;
+            testNode.OnFirst.Target = testNode.Second;
+            testNode.OnSecond.Target = endRelay;
+
+            Assert.AreEqual(null, group.ValidateImpulseConnections(), "The flow goes from first to second and then ends. This is ok.");
+
+            runtime.Rebuild();
+
+            endRelay.Next.Target = testNode.First;
+
+            Assert.IsNotNull(group.ValidateImpulseConnections(), "The second flow goes back into the first, which is infinite loop. Not ok.");
+
+            endRelay.Next.Target = null;
+
+            Assert.AreEqual(null, group.ValidateImpulseConnections(), "We rest it back to previous state, this is ok again.");
+
+            runtime.Rebuild();
+
+            testNode.OnSecond.Target = testNode.Second;
+
+            Assert.IsNotNull(group.ValidateImpulseConnections(), "The second flow back into itself. This is not ok");
         }
 
         [TestMethod]
@@ -60,7 +149,7 @@ namespace Spaghett.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var asyncFor = runtime.AddNode<AsyncFor>();
-            var relay = runtime.AddNode<ImpulseRelay>();
+            var relay = runtime.AddNode<ContinuationRelay>();
             runtime.AddAsyncImpulseImport(relay);
 
             relay.Next.Target = asyncFor;
@@ -78,11 +167,11 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var sync0 = runtime.AddNode<ImpulseRelay>();
-            var sync1 = runtime.AddNode<ImpulseRelay>();
+            var sync0 = runtime.AddNode<ContinuationRelay>();
+            var sync1 = runtime.AddNode<ContinuationRelay>();
             var async2 = runtime.AddNode<TestAsyncImpulseNode>();
             var async3 = runtime.AddNode<TestAsyncImpulseNode>();
-            var sync4 = runtime.AddNode<ImpulseRelay>();
+            var sync4 = runtime.AddNode<ContinuationRelay>();
 
             runtime.AddSyncImpulseImport(sync0);
             runtime.AddAsyncImpulseImport(sync1);
@@ -96,7 +185,7 @@ namespace Spaghett.Core.Tests
             Assert.IsTrue(sync1.ReachesAsyncOperation(), "Sync1 reaches async operation");
             Assert.IsFalse(sync0.ReachesAsyncOperation(), "Sync0 doesn't reach async operation");
 
-            Assert.IsNull(runtime.ValidateImpulseConnections(), "All flows are currently valid, sync doesn't flow into async");
+            Assert.AreEqual(null, runtime.ValidateImpulseConnections(), "All flows are currently valid, sync doesn't flow into async");
 
             Assert.IsFalse(sync0.CanImpulse(0, sync1), "Sync0 cannot impulse sync1, because it sync1 reaches async operation");
 
@@ -112,7 +201,7 @@ namespace Spaghett.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var @for = runtime.AddNode<For>();
-            var syncNode = runtime.AddNode<ImpulseRelay>();
+            var syncNode = runtime.AddNode<ContinuationRelay>();
             var asyncNode = runtime.AddNode<TestAsyncImpulseNode>();
             
             runtime.AddAsyncImpulseImport(@for);
@@ -123,7 +212,7 @@ namespace Spaghett.Core.Tests
             Assert.IsFalse(@for.CanImpulse(nameof(@for.LoopIteration), syncNode), "LoopIteration can't impulse - it's a sync call that will reach async");
             Assert.IsTrue(@for.CanImpulse(nameof(@for.LoopEnd), syncNode), "LoopEnd can impulse - it's a continuation");
 
-            Assert.IsNull(runtime.ValidateImpulseConnections(), "Nodes aren't plugged yet, connections should be valid");
+            Assert.AreEqual(null, runtime.ValidateImpulseConnections(), "Nodes aren't plugged yet, connections should be valid");
 
             @for.LoopIteration.Target = syncNode;
 
@@ -132,12 +221,27 @@ namespace Spaghett.Core.Tests
             @for.LoopIteration.Target = null;
             @for.LoopEnd.Target = syncNode;
 
-            Assert.IsNull(runtime.ValidateImpulseConnections(), "LoopEnd is continuation, can reach async");
+            Assert.AreEqual(null, runtime.ValidateImpulseConnections(), "LoopEnd is continuation, can reach async");
 
             @for.LoopIteration.Target = syncNode;
             syncNode.Next.Target = null;
 
-            Assert.IsNull(runtime.ValidateImpulseConnections(), "Sync node no longer reaches async, iteration can target it now");
+            Assert.AreEqual(null, runtime.ValidateImpulseConnections(), "Sync node no longer reaches async, iteration can target it now");
+        }
+
+        [TestMethod]
+        public void UnreachableContinuationLoop()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var delay = runtime.AddNode<DelaySecondsFloat>();
+            var @if = runtime.AddNode<If>();
+
+            delay.Next.Target = @if;
+            @if.OnTrue.Target = @if;
+
+            Assert.IsNotNull(runtime.ValidateImpulseConnections(), "Must not be null. This is a loose continuation loop, which should still end up invalidating.");
         }
     }
 }

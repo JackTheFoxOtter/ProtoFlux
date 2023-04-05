@@ -304,7 +304,7 @@ namespace Spaghett.Runtimes.Execution
             EnterTargetFrame(context);
 
             if (Target.IsImpulseImportAsync(index))
-                await Target.ExecuteAsyncSequence(Target.GetImpulseImport(index), context).ConfigureAwait(false);
+                await Target.ExecuteAsyncSequence(Target.GetImpulseImport(index), context);
             else
                 Target.ExecuteSequence((ISyncOperation)Target.GetImpulseImport(index), context);
 
@@ -406,14 +406,16 @@ namespace Spaghett.Runtimes.Execution
             return FinishOperations(typedContext);
         }
 
-        internal void DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)
+        internal int DoOnEachNode<T>(ExecutionNodeOperation<T, C> action, C context, bool cache, HashSet<NodeRuntime> walkedRuntimes)
             where T : INode
         {
             EnterTargetFrame(context);
 
-            Target.DoOnEachNode<T>(action, context, cache, walkedRuntimes);
+            var count = Target.DoOnEachNode<T>(action, context, cache, walkedRuntimes);
 
             ExitTargetFrame(context);
+
+            return count;
         }
 
         void OnImpulseExport(ExecutionContext context, int index)
@@ -437,7 +439,7 @@ namespace Spaghett.Runtimes.Execution
             context.StepIntoFrame(previousFrame);
         }
 
-        protected override void Compute(C context)
+        protected override void ComputeOutputs(C context)
         {
             context.PushStackLayout();
 

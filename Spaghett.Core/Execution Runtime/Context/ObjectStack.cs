@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -13,8 +14,10 @@ namespace Spaghett.Runtimes.Execution
 
         object[] stack = new object[1024 * 10];
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         int GetBottomPosition(int bottom, int offset) => stack.Length - bottom + offset;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         int GetPosition(int offset)
         {
             if (offset < 0)
@@ -39,6 +42,7 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Push<T>(T obj)
         {
             if (Top == stack.Length - 1 - Bottom)
@@ -47,6 +51,7 @@ namespace Spaghett.Runtimes.Execution
             stack[Top++] = obj;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Pop<T>()
         {
             if (Top == 0)
@@ -54,15 +59,32 @@ namespace Spaghett.Runtimes.Execution
 
             Top--;
 
-            var obj = (T)stack[Top];
+            T obj;
+
+            if (stack[Top] is T value)
+                obj = value;
+            else
+                obj = default;
+
             stack[Top] = null;
 
             return obj;
         }
 
-        public T Read<T>(int offset) => (T)stack[GetPosition(offset)];
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public T Read<T>(int offset)
+        {
+            if (stack[GetPosition(offset)] is T value)
+                return value;
+
+            return default;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write<T>(int offset, T obj) => stack[GetPosition(offset)] = obj;
 
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Pop(int size)
         {
             Top -= size;
@@ -77,6 +99,7 @@ namespace Spaghett.Runtimes.Execution
             Array.Clear(stack, Top, size);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Store(int size, int offset)
         {
             if (offset < 0)
@@ -94,6 +117,7 @@ namespace Spaghett.Runtimes.Execution
             Top -= size;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Load(int size, int offset)
         {
             if (offset < 0)
@@ -113,6 +137,7 @@ namespace Spaghett.Runtimes.Execution
             Top = newTop;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Allocate(int count)
         {
             Bottom += count;
@@ -124,6 +149,13 @@ namespace Spaghett.Runtimes.Execution
             }    
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Clear(int position, int size)
+        {
+            Array.Clear(stack, stack.Length - Bottom + position, size);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DeAllocate(int size)
         {
             Bottom -= size;

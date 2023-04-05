@@ -55,7 +55,7 @@ namespace Spaghett.Runtimes.Execution
                 if (Runtime.IsEvaluationDirty(context))
                     Runtime.ClearEvaluatedFlags(context);
 
-                next = await operation(context).ConfigureAwait(false);
+                next = await operation(context);
 
                 if (next == null)
                     return null;

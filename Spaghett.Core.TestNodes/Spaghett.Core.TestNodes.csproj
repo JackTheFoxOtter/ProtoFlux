@@ -46,6 +46,7 @@
     <Compile Include="InheritedStoreTestNode.cs" />
     <Compile Include="TestAddNode.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="TestAsyncDefaultValueNode.cs" />
     <Compile Include="TestAsyncImpulseNode.cs" />
     <Compile Include="TestAsyncResumptionNode.cs" />
     <Compile Include="TestCaptureContextNode.cs" />
@@ -72,16 +73,19 @@
     <Compile Include="TestGlobalListUpdateNode.cs" />
     <Compile Include="TestGlobalUpdateNode.cs" />
     <Compile Include="TestImpulseNode.cs" />
+    <Compile Include="TestMultiInputDefaultValue.cs" />
     <Compile Include="TestMultiInputNode.cs" />
     <Compile Include="TestMultiOutputNode.cs" />
     <Compile Include="TestMultiplyNode.cs" />
     <Compile Include="TestContinuationList.cs" />
+    <Compile Include="TestPossibleContiuationsFlow.cs" />
     <Compile Include="TestResumptionNode.cs" />
     <Compile Include="TestScopeEventNode.cs" />
     <Compile Include="TestStringConcatNode.cs" />
     <Compile Include="TestStringLength.cs" />
     <Compile Include="TestToStringNode.cs" />
     <Compile Include="TestUpdatableNode.cs" />
+    <Compile Include="TestWriteOutputNode.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Spaghett.Core\Spaghett.Core.csproj">

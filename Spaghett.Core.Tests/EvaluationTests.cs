@@ -474,6 +474,168 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void ArgumentListDefault()
+        {
+            const int EXPLICIT_VALUE = 10;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sum = runtime.AddNode<TestArgumentListDefaultValue>();
+            var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
+
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+
+            runtime.AddExport(sum);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<int>();
+
+            Assert.AreEqual(TestArgumentListDefaultValue.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+        }
+
+        [TestMethod]
+        public void InputListDefault()
+        {
+            const int EXPLICIT_VALUE = 10;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sum = runtime.AddNode<TestInputListDefaultValue>();
+            var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
+
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+
+            runtime.AddExport(sum);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<int>();
+
+            Assert.AreEqual(TestInputListDefaultValue.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+        }
+
+        [TestMethod]
+        public void ArgumentListDefaultProperty()
+        {
+            const int EXPLICIT_VALUE = 10;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sum = runtime.AddNode<TestArgumentListDefaultValueProperty>();
+            var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
+
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+
+            runtime.AddExport(sum);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<int>();
+
+            Assert.AreEqual(TestArgumentListDefaultValueProperty.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+        }
+
+        [TestMethod]
+        public void InputListDefaultProperty()
+        {
+            const int EXPLICIT_VALUE = 10;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var sum = runtime.AddNode<TestInputListDefaultValueProperty>();
+            var explicitValue = runtime.AddValueConstant<int>(EXPLICIT_VALUE);
+
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+            sum.Inputs.AddInput(explicitValue);
+            sum.Inputs.AddInput();
+
+            runtime.AddExport(sum);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<int>();
+
+            Assert.AreEqual(TestInputListDefaultValueProperty.DEFAULT * 3 + EXPLICIT_VALUE * 2, explicitResult);
+        }
+
+        [TestMethod]
+        public void DefaultStructInherited()
+        {
+            TestStruct TEST_VALUE = new TestStruct(7, -3);
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var explicitValue = runtime.AddNode<ValueConstant<TestStruct>>();
+            var explicitNode = runtime.AddNode<TestDefaultStructDerived>();
+            var implicitNode = runtime.AddNode<TestDefaultStructDerived>();
+
+            explicitValue.Value = TEST_VALUE;
+
+            explicitNode.Value.Source = explicitValue;
+
+            runtime.AddExport(implicitNode);
+            runtime.AddExport(explicitNode);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            var explicitResult = context.Values.Pop<TestStruct>();
+            var implicitResult = context.Values.Pop<TestStruct>();
+
+            Assert.AreEqual(TEST_VALUE * TestDefaultStructDerived.MULTIPLIER, explicitResult, "Explicit result (non-default)");
+            Assert.AreEqual(TestDefaultStructDerived.DEFAULT * TestDefaultStructDerived.MULTIPLIER, implicitResult, "Implicit result (using default)");
+        }
+
+        [TestMethod]
         public void DefaultStructConditional()
         {
             TestStruct TEST_VALUE = new TestStruct(7, -3);
@@ -505,6 +667,35 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(TEST_VALUE * TestDefaultConditionalStructNode.MULTIPLIER, explicitResult, "Explicit result (non-default)");
             Assert.AreEqual(TestDefaultConditionalStructNode.DEFAULT * TestDefaultConditionalStructNode.MULTIPLIER, implicitResult, "Implicit result (using default)");
+        }
+
+        [TestMethod]
+        public async Task DefaultValueInAsyncFlow()
+        {
+            // This test is Sharkmare's fault :3
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var asyncNode = runtime.AddNode<TestAsyncDefaultValueNode>();
+            var eval = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
+            runtime.AddAsyncImpulseImport(asyncNode);
+
+            eval.Value.Source = asyncNode.OutputValue;
+            asyncNode.Call.Target = eval;
+
+            int evaluatedValue = -1;
+
+            eval.OnTriggered += v => evaluatedValue = v;
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(TestAsyncDefaultValueNode.DEFAULT_VALUE * TestAsyncDefaultValueNode.MULTIPLIER, evaluatedValue);
         }
 
         void TestAddition(float a, float b,
@@ -1089,6 +1280,84 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual("First", result);
+        }
+
+        [TestMethod]
+        public void ValueLocalsCleanup()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var write = runtime.AddNode<TestWriteValueOutputNode<int>>();
+            var value = runtime.AddNode<ValueConstant<int>>();
+
+            value.Value = 42;
+            write.Input.Source = value;
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(write.Output);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(0, context.Values.Pop<int>(), "Initially the value should be null, because we have a clean context");
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Values.Pop<int>(), "We have sent an impulse, which wrote the value, should not be null");
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(0, context.Values.Pop<int>(), "We didn't pulse this time, context should be clean again with no lingering values");
+        }
+
+        [TestMethod]
+        public void ObjectLocalsCleanup()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var write = runtime.AddNode<TestWriteObjectOutputNode<string>>();
+            var value = runtime.AddNode<ObjectConstant<string>>();
+
+            value.Value = "Test";
+            write.Input.Source = value;
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(write.Output);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(null, context.Objects.Pop<string>(), "Initially the value should be null, because we have a clean context");
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Objects.Pop<string>(), "We have sent an impulse, which wrote the value, should not be null");
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(null, context.Objects.Pop<string>(), "We didn't pulse this time, context should be clean again with no lingering values");
         }
     }
 }

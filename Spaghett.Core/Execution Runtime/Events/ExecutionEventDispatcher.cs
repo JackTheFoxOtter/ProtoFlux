@@ -49,8 +49,13 @@ namespace Spaghett.Runtimes.Execution
 
             NodeContextPath currentPath = new NodeContextPath();
 
-            foreach(var e in orderedEvents)
+            int orderedEventCount = orderedEvents.Count;
+            int unorderedEventCount = unorderedEvents.Count;
+
+            for (int i = 0; i < orderedEventCount; i++)
             {
+                var e = orderedEvents[i];
+
                 context.MoveToContext(currentPath, e.path);
                 currentPath = e.path;
 
@@ -58,10 +63,12 @@ namespace Spaghett.Runtimes.Execution
             }
 
             // Unordered events can be sorted, which reduces the number of transitions between contexts
-            unorderedEvents.Sort();
+            unorderedEvents.Sort(0, unorderedEventCount, Comparer<Event>.Default);
 
-            foreach (var e in unorderedEvents)
+            for(int i = 0; i < unorderedEventCount; i++)
             {
+                var e = unorderedEvents[i];
+
                 context.MoveToContext(currentPath, e.path);
                 currentPath = e.path;
 
@@ -74,8 +81,8 @@ namespace Spaghett.Runtimes.Execution
             context.UnpinFrame();
             runtime.EndStackFrame(context);
 
-            orderedEvents.Clear();
-            unorderedEvents.Clear();
+            orderedEvents.RemoveRange(0, orderedEventCount);
+            unorderedEvents.RemoveRange(0, unorderedEventCount);
         }
 
         public void ClearEvents() => orderedEvents.Clear();

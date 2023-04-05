@@ -3,12 +3,36 @@ using Spaghett.Runtimes.Execution;
 using Spaghett.Runtimes.Execution.Nodes;
 using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Spaghett.Core.Tests
 {
     [TestClass]
     public class ExecutionContextTests
     {
+        // Fills the context with 1's. This ensures that capturing the context properly overwrites all the necessary data
+        // rather than leaving whatever is in and causing random issues
+        static void FillContext(ExecutionContext context)
+        {
+            for (int i = 0; i < context.Values.Size; i++)
+                context.Values.GetRawStack().Fill(0xFF);
+
+            var stackFrame = context.GetRawStackFrame();
+
+            stackFrame.Fill(new ExecutionContext.StackFrame()
+            {
+                valueBottom = int.MinValue,
+                objectBottom = int.MinValue,
+
+                pinCount = ushort.MaxValue,
+                sourceFrame = ushort.MaxValue,
+
+                valueStoreOffset = int.MinValue,
+                objectStoreOffset = int.MinValue
+            });
+        }
+
         [TestMethod]
         public void CaptureContext()
         {
@@ -48,6 +72,8 @@ namespace Spaghett.Core.Tests
             var mainContext = new ExecutionContext();
             var capturedContext = new ExecutionContext();
 
+            FillContext(capturedContext);
+
             capture.TargetContext = capturedContext;
 
             runtime.BeginStackFrame(mainContext);
@@ -72,7 +98,7 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var syncRelay = runtime.AddNode<ImpulseRelay>();
+            var syncRelay = runtime.AddNode<ContinuationRelay>();
             var resumption = runtime.AddNode<TestAsyncResumptionNode>();
             var delay = runtime.AddNode<DelayTimeSpan>();
             var timespan = runtime.AddValueConstant(TimeSpan.FromMilliseconds(100));
@@ -92,6 +118,8 @@ namespace Spaghett.Core.Tests
 
             var mainContext = new ExecutionContext();
             var capturedContext = new ExecutionContext();
+
+            FillContext(capturedContext);
 
             resumption.TargetContext = capturedContext;
 
@@ -122,7 +150,7 @@ namespace Spaghett.Core.Tests
             var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var rootValue = rootRuntime.AddNode<ValueConstant<int>>();
-            var rootRelaySetAndEval = rootRuntime.AddNode<ImpulseRelay>();
+            var rootRelaySetAndEval = rootRuntime.AddNode<ContinuationRelay>();
             var rootEval = rootRuntime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
 
             rootEval.OnTriggered += v => capturedRootValue = v;
@@ -187,6 +215,8 @@ namespace Spaghett.Core.Tests
 
             var mainContext = new ExecutionContext();
             var capturedContext = new ExecutionContext();
+
+            FillContext(capturedContext);
 
             rootValue.Value = 1;
             nestedValue.Value = 2;

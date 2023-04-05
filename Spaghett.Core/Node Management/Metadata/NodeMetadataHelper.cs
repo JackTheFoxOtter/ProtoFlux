@@ -36,22 +36,22 @@ namespace Spaghett.Core
                         break;
                     }
 
+                if (defaultValue == null)
+                {
+                    // check default value field
+                    var prop = type.EnumerateAllProperties(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+                        .FirstOrDefault(p => p.Name == field.Name + "Default");
+
+                    if (prop != null && prop.PropertyType == field.FieldType.GetGenericArguments()[0])
+                        defaultValue = prop.GetValue(null);
+                }
+
                 if (typeof(IInputList).IsAssignableFrom(field.FieldType))
-                    metadata.DynamicInputs.Add(new InputListMetadata(metadata.DynamicInputCount, field));
+                    metadata.DynamicInputs.Add(new InputListMetadata(metadata.DynamicInputCount, field, defaultValue));
                 else if (typeof(IOutputList).IsAssignableFrom(field.FieldType))
                     metadata.DynamicOutputs.Add(new OutputListMetadata(metadata.DynamicOutputCount, field));
                 else if (field.FieldType.IsGenericType)
                 {
-                    if (defaultValue == null)
-                    {
-                        // check default value field
-                        var prop = type.GetProperty(field.Name + "Default", BindingFlags.Static |
-                            BindingFlags.Public | BindingFlags.NonPublic);
-
-                        if (prop != null && prop.PropertyType == field.FieldType.GetGenericArguments()[0])
-                            defaultValue = prop.GetValue(null);
-                    }
-
                     var genericDefinition = field.FieldType.GetGenericTypeDefinition();
 
                     if (genericDefinition == typeof(ValueArgument<>) || genericDefinition == typeof(ValueInput<>))
@@ -109,9 +109,9 @@ namespace Spaghett.Core
                 }
 
                 if (i == typeof(ISyncOperation))
-                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, false));
+                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, false, type));
                 else if (i == typeof(IAsyncOperation))
-                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, true));
+                    metadata.FixedOperations.Add(new OperationMetadata(metadata.FixedOperationCount, true, type));
             }
 
             if(type.GetCustomAttribute<PassthroughNodeAttribute>() != null)

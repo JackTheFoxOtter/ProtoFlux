@@ -17,7 +17,7 @@ namespace Spaghett.Core
         public bool ContainsNestedGroup(NodeGroup group) => changeTrackingData.NestedGroups.Contains(group);
 
         public IReadOnlyList<ElementPath<INode>> ContinuousChanges => changeTrackingData.ContinuousChanges;
-        public Dictionary<ElementPath<IOutput>, HashSet<ElementPath<INode>>>.KeyCollection ActiveChangeSources => changeTrackingData.ChangeListeners.Keys;
+        public Dictionary<ElementPath<IOutput>, OrderedSet<ElementPath<INode>>>.KeyCollection ActiveChangeSources => changeTrackingData.ChangeListeners.Keys;
 
         public void OutputChanged(ElementPath<IOutput> output, HashSet<ElementPath<INode>> changedNodes)
         {

@@ -16,4 +16,15 @@ namespace Spaghett.Core
     {
         new IOutput<T> Source { get; set; }
     }
+
+    public interface IValueInput<T> : IInput<T>
+        where T : unmanaged
+    {
+        new IValueOutput<T> Source { get; set; }
+    }
+
+    public interface IObjectInput<T> : IInput<T>
+    {
+        new IObjectOutput<T> Source { get; set; }
+    }
 }

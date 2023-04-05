@@ -14,12 +14,15 @@ namespace Spaghett.Core
         public FieldInfo Field { get; internal set; }
         public bool IsSelf => Name == "*";
         public bool IsAsync { get; internal set; }
+        public PossibleContinuationsAttribute PossibleContinuations { get; internal set; }
 
-        public OperationMetadata(int index, bool isAsync)
+        public OperationMetadata(int index, bool isAsync, Type nodeClass)
         {
             Index = index;
             Name = "*";
             IsAsync = isAsync;
+
+            PossibleContinuations = nodeClass.GetCustomAttribute<PossibleContinuationsAttribute>();
         }
 
         public OperationMetadata(int index, FieldInfo field)
@@ -30,6 +33,8 @@ namespace Spaghett.Core
 
             if (field.FieldType == typeof(AsyncOperation))
                 IsAsync = true;
+
+            PossibleContinuations = field.GetCustomAttribute<PossibleContinuationsAttribute>();
         }
     }
 }
