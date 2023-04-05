@@ -15,7 +15,10 @@ namespace Spaghett.Runtimes.Execution
         NodeGroup group;
 
         public int CurrentChangedCount => changedNodes.Count;
+        public bool IsEmpty => CurrentChangedCount == 0;
         public IEnumerable<ElementPath<INode>> CurrentChangedNodes => changedNodes;
+
+        public event Action FirstChangeRegistered;
 
         SortedSet<ElementPath<INode>> changedNodes = new SortedSet<ElementPath<INode>>();
         SortedSet<ElementPath<INode>> backBuffer = new SortedSet<ElementPath<INode>>();
@@ -25,14 +28,38 @@ namespace Spaghett.Runtimes.Execution
             this.group = group;
         }
 
-        public void AllTrackedChanged() => group.AllChanged(changedNodes);
+        public void AllTrackedChanged()
+        {
+            if (IsEmpty)
+                FirstChangeRegistered?.Invoke();
 
-        public void MarkChanged(INode node) => changedNodes.Add(new ElementPath<INode>(node));
-        public void MarkChanged(INode node, NodeContextPath path) => changedNodes.Add(new ElementPath<INode>(node, path));
+            group.AllChanged(changedNodes);
+        }
+
+        public void MarkChanged(INode node)
+        {
+            if (IsEmpty)
+                FirstChangeRegistered?.Invoke();
+
+            changedNodes.Add(new ElementPath<INode>(node));
+        }
+
+        public void MarkChanged(INode node, NodeContextPath path)
+        {
+            if (IsEmpty)
+                FirstChangeRegistered?.Invoke();
+
+            changedNodes.Add(new ElementPath<INode>(node, path));
+        }
 
         public void OutputChanged(ElementPath<IOutput> node)
         {
+            var wasEmpty = IsEmpty;
+
             group.OutputChanged(node, changedNodes);
+
+            if (wasEmpty && !IsEmpty)
+                FirstChangeRegistered?.Invoke();
         }
 
         public void ClearChanges()

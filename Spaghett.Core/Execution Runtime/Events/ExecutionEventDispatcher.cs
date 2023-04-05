@@ -33,12 +33,20 @@ namespace Spaghett.Runtimes.Execution
         public int ScheduledEventCount => ScheduledOrderedEventCount + ScheduledUnorderedEventCount;
         public int ScheduledOrderedEventCount => orderedEvents.Count;
         public int ScheduledUnorderedEventCount => unorderedEvents.Count;
+        public bool IsEmpty => ScheduledEventCount == 0;
+
+        public event Action FirstEventRegistered;
 
         List<Event> orderedEvents = new List<Event>();
         List<Event> unorderedEvents = new List<Event>();
 
-        public void ScheduleEvent(NodeContextPath path, NodeEventHandler<C> handler, object eventData, bool ordered = true) =>
+        public void ScheduleEvent(NodeContextPath path, NodeEventHandler<C> handler, object eventData, bool ordered = true)
+        {
+            if (IsEmpty)
+                FirstEventRegistered?.Invoke();
+
             (ordered ? orderedEvents : unorderedEvents).Add(new Event(path, handler, eventData));
+        }
 
         public void ScheduleEvent(NodeContextPath path, Action<C> handler, bool ordered = true) => ScheduleEvent(path, (context, eventData) => handler(context), null, ordered);
 
@@ -85,6 +93,10 @@ namespace Spaghett.Runtimes.Execution
             unorderedEvents.RemoveRange(0, unorderedEventCount);
         }
 
-        public void ClearEvents() => orderedEvents.Clear();
+        public void ClearEvents()
+        {
+            orderedEvents.Clear();
+            unorderedEvents.Clear();
+        }
     }
 }
