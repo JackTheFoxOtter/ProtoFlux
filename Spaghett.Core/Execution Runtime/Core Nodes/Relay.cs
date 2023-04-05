@@ -40,26 +40,18 @@ namespace Spaghett.Runtimes.Execution.Nodes
     }
 
     [NodeOverload("Core.CallRelay")]
-    public class CallRelay : VoidNode<ExecutionContext>
+    public class CallRelay : ActionNode<ExecutionContext>
     {
-        public readonly Operation Trigger;
         public Call OnTriggered;
 
-        void DoTrigger(ExecutionContext context)
-        {
-            OnTriggered.Execute(context);
-        }
+        protected override IOperation Run(ExecutionContext context) => OnTriggered.Target;
     }
 
     [NodeOverload("Core.CallRelay")]
-    public class AsyncCallRelay : VoidNode<ExecutionContext>
+    public class AsyncCallRelay : AsyncActionNode<ExecutionContext>
     {
-        public readonly AsyncOperation Trigger;
         public AsyncCall OnTriggered;
 
-        async Task DoTrigger(ExecutionContext context)
-        {
-            await OnTriggered.ExecuteAsync(context);
-        }
+        protected override Task<IOperation> RunAsync(ExecutionContext context) => Task.FromResult(OnTriggered.Target);
     }
 }
