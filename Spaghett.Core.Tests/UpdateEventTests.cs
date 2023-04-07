@@ -1,0 +1,38 @@
+﻿using Spaghett.Core;
+using Spaghett.Runtimes.Execution;
+using Spaghett.Runtimes.Execution.Nodes;
+using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
+using Spaghett.Core.TestNodes;
+using System.Text;
+
+namespace Spaghett.Core.Tests
+{
+    [TestClass]
+    public class UpdateEventTests
+    {
+        [TestMethod]
+        public void SimpleUpdate()
+        {
+            bool updated = false;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
+
+            var node = runtime.AddNode<TestUpdateNode>();
+
+            node.OnUpdate += c => updated = true;
+
+            runtime.Rebuild();
+
+            var context = new ExtendedExecutionContext();
+
+            var scopeEvents = new ScopeAddRemoveDispatcher<ExtendedExecutionContext>();
+            scopeEvents.UpdateScopesAndSendRemoved(runtime, context);
+            scopeEvents.SendAddedEvents(runtime, context);
+
+            context.Updates.UpdateAllBuckets(runtime, context);
+
+            Assert.IsTrue(updated);
+        }
+    }
+}
