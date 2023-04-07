@@ -63,7 +63,7 @@ namespace Spaghett.Runtimes.Execution
         {
             foreach (var node in rootNodes)
             {
-                if(isRoot)
+                if (isRoot)
                 {
                     if (context.MarkNodeEvaluated(node, this, false))
                         continue;
@@ -105,17 +105,17 @@ namespace Spaghett.Runtimes.Execution
                 if (Runtime.IsLocalNode(node))
                     MarkLocal();
 
-                if(!BuildRecursive(node, context) && isRoot)
+                if (!BuildRecursive(node, context) && isRoot)
                 {
                     // must pop the values back onto the stack once it's done, since it'll be exported out
-                    for(int i = 0; i < outputs.Count; i++)
+                    for (int i = 0; i < outputs.Count; i++)
                     {
                         var output = outputs[i];
 
                         if (output.OwnerNode != node)
                             continue;
 
-                        switch(output.OutputDataClass)
+                        switch (output.OutputDataClass)
                         {
                             case DataClass.Value:
                                 evaluationSequence.Add(new EvaluationAction<C>(
@@ -166,7 +166,7 @@ namespace Spaghett.Runtimes.Execution
 
                 for (int i = argumentCount - 1; i >= fixedCount; i--)
                 {
-                    switch(node.GetInputTypeClass(i))
+                    switch (node.GetInputTypeClass(i))
                     {
                         case DataClass.Value:
                             valueOffset -= node.GetValueInputSize(i);
@@ -186,7 +186,7 @@ namespace Spaghett.Runtimes.Execution
                 // must adjust the offset of the fixed parts
                 for (int i = 0; i < fixedCount; i++)
                 {
-                    switch(node.GetInputTypeClass(i))
+                    switch (node.GetInputTypeClass(i))
                     {
                         case DataClass.Value:
                             dynamicStackLayout[i] += (short)valueOffset;
@@ -240,7 +240,7 @@ namespace Spaghett.Runtimes.Execution
 
                 if (source != null)
                 {
-                    if(source.OwnerNode is DataImportNode || !BuildRecursive((IExecutionNode<C>)source.OwnerNode, context))
+                    if (source.OwnerNode is DataImportNode || !BuildRecursive((IExecutionNode<C>)source.OwnerNode, context))
                     {
                         // modify the stack layout
                         if (!stackLayoutModified)
@@ -268,7 +268,7 @@ namespace Spaghett.Runtimes.Execution
 
                         // Must offset all the values that come after, since this one won't be used
                         for (int n = i - 1; n >= 0; n--)
-                            if(stackLayout[n] < 0 && node.GetInputTypeClass(n) == dataClass)
+                            if (stackLayout[n] < 0 && node.GetInputTypeClass(n) == dataClass)
                                 stackLayout[n] += (short)stackOffset;
 
                         stackLayout[i] = (short)Runtime.GetLocalValueMapping(source);
@@ -324,7 +324,7 @@ namespace Spaghett.Runtimes.Execution
             {
                 var mapping = Runtime.GetStaticNodeMapping(node);
 
-                if(mapping.isImplicit)
+                if (mapping.isImplicit)
                     evaluationSequence.Add(new EvaluationAction<C>(new PopToLocal<C>(mapping), null, 0, 0));
             }
 
@@ -387,6 +387,34 @@ namespace Spaghett.Runtimes.Execution
                 context.SetStackLayout(action.stackLayout, action.valueSize, action.objectSize);
                 action.node.Evaluate(context);
             }
+        }
+
+        public string ToDebugString(string prefix = "")
+        {
+            var str = new StringBuilder();
+
+            int index = 0;
+
+            foreach (var action in evaluationSequence)
+            {
+                string nodeText = action.node.ToString();
+
+                if (action.node is PopToLocal<C> popToLocal)
+                    nodeText = $"PopToLocal ({popToLocal.Mapping})";
+
+                if (action.node is LoadValueFromLocal<C> loadValueFromLocal)
+                    nodeText = $"LoadValueFromLocal (Offset: {loadValueFromLocal.Offset}, Size: {loadValueFromLocal.Size})";
+
+                if (action.node is LoadObjectFromLocal<C> loadObjectFromLocal)
+                    nodeText = $"LoadObjectFromLocal (Offset: {loadObjectFromLocal.Offset}, Size: {loadObjectFromLocal.Size})";
+
+                str.AppendLine($"{prefix}[{index++}] - {nodeText} (ValueSize: {action.valueSize}, ObjectSize: {action.objectSize}, Layout: {(string.Join(";", action.stackLayout ?? new short[0]))})");
+
+                if (action.node is EvaluateSequence<C> nestedEval)
+                    str.Append(nestedEval.Sequence.ToDebugString(prefix + "---"));
+            }
+
+            return str.ToString();
         }
     }
 }

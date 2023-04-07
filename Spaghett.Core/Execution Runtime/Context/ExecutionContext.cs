@@ -144,6 +144,8 @@ namespace Spaghett.Runtimes.Execution
             stackLayout.layout = layout;
         }
 
+        public string StackLayoutDebug() => $"ValueSize: {stackLayout.valueSize}, ObjectSize: {stackLayout.objectSize}, Layout: [{string.Join("; ", stackLayout.layout ?? new short[0])}]";
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PushStackLayout() => stackLayouts.Push(stackLayout);
 

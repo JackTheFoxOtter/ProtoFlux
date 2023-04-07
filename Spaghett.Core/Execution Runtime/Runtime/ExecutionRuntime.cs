@@ -25,6 +25,8 @@ namespace Spaghett.Runtimes.Execution
         int TotalObjectStackSize { get; }
 
         IEnumerable<IExecutionNode> Nodes { get; }
+
+        string GetEvaluationSequenceDebug(IOutput output);
     }
 
     public class ExecutionRuntime<C> : NodeRuntime<IExecutionNode<C>>, IExecutionRuntime
@@ -875,6 +877,12 @@ namespace Spaghett.Runtimes.Execution
         {
             context.InvokeImpulseExport(index);
         }
+
+        #region DEBUG
+
+        public string GetEvaluationSequenceDebug(IOutput output) => evaluationSequences[(IExecutionNode<C>)output.OwnerNode].ToDebugString();
+
+        #endregion
 
         #region RUNNING EVENTS
 

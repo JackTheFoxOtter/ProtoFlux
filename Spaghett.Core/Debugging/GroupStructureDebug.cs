@@ -25,7 +25,7 @@ namespace Spaghett.Core
         {
             Indent(str, indent);
 
-            str.AppendLine($"{runtime.GetType()} ({runtime.NodeCount} nodes)");
+            str.AppendLine($"{runtime.GetType().GetNiceTypeName()} ({runtime.NodeCount} nodes)");
 
             for (int i = 0; i < runtime.NodeCount; i++)
                 PrintNode(str, runtime.GetNodeGeneric(i), indent + 1);
@@ -35,7 +35,7 @@ namespace Spaghett.Core
         {
             Indent(str, indent);
 
-            str.AppendLine($"{node.GetType().Name}");
+            str.AppendLine($"[{node.IndexInGroup}] {node.GetType().GetNiceTypeName()}");
 
             if (node.FixedInputCount > 0)
             {
@@ -136,7 +136,7 @@ namespace Spaghett.Core
             else
                 outputInfo = $"{source.OwnerNode.GetOutputName(index)}";
 
-            return $"{outputInfo} on {source.OwnerNode.GetType().Name} (Type: {source.OutputType} - {source.OutputDataClass})";
+            return $"{outputInfo} on [{source.OwnerNode.IndexInGroup}] {source.OwnerNode.GetType().GetNiceTypeName()} (Type: {source.OutputType} - {source.OutputDataClass})";
         }
 
         string PrintImpulseTarget(IOperation target)
@@ -153,7 +153,7 @@ namespace Spaghett.Core
             else
                 actionInfo = $"{target.OwnerNode.GetOperation(index)}";
 
-            return $"{actionInfo} on {target.OwnerNode.GetType().Name}";
+            return $"{actionInfo} on [{target.OwnerNode.IndexInGroup}] {target.OwnerNode.GetType().GetNiceTypeName()}";
         }
 
         void Indent(StringBuilder str, int indent)

@@ -9,6 +9,32 @@ namespace Spaghett.Core
 {
     public static class ReflectionHelper
     {
+        public static string GetNiceTypeName(this Type type, string open = "<", string close = ">")
+        {
+            if (type.GetGenericArguments().Length == 0)
+                return type.Name;
+
+            var genericArguments = type.GetGenericArguments();
+            var typeDefeninition = type.Name;
+
+            string unmangledName = typeDefeninition;
+
+            if (unmangledName.Contains("?"))
+                return unmangledName;
+
+            // TODO!!! Handle this better
+            if (type.IsNested)
+                unmangledName = type.DeclaringType.Name + "+" + unmangledName;
+
+            var tickIndex = unmangledName.IndexOf("`");
+
+            if (tickIndex >= 0)
+                unmangledName = unmangledName.Substring(0, tickIndex);
+
+            return unmangledName + open +
+                string.Join(",", genericArguments.Select(t => t.GetNiceTypeName(open, close)).ToArray()) + close;
+        }
+
         public static MethodInfo FindMethodInHierarchy(this Type type, string name, BindingFlags flags)
         {
             var method = type.GetMethod(name, flags);
