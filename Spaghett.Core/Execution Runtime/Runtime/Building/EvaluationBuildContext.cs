@@ -12,5 +12,6 @@ namespace Spaghett.Runtimes.Execution
         HashSet<IExecutionNode<C>> evaluatedNodes = new HashSet<IExecutionNode<C>>();
 
         public bool MarkEvaluated(IExecutionNode<C> node) => !evaluatedNodes.Add(node);
+        public void ClearEvaluated() => evaluatedNodes.Clear();
     }
 }

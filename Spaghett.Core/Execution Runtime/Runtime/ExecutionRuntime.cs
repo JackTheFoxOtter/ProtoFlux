@@ -503,7 +503,10 @@ namespace Spaghett.Runtimes.Execution
             _exportsEvaluationSequence.Build(buildContext);
 
             foreach (var sequence in evaluationSequences)
+            {
+                buildContext.ClearEvaluated();
                 sequence.Value.Build(buildContext);
+            }
 
             foreach (var sequence in syncOperationSequences)
                 sequence.Value.Build();
