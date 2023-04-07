@@ -567,7 +567,7 @@ namespace Spaghett.Runtimes.Execution
             if (evaluationSequences.TryGetValue(node, out var sequence))
                 return sequence;
 
-            sequence = new EvaluationSequence<C>(this, node);
+            sequence = new EvaluationSequence<C>(this, node, evaluationSequences.Count);
             evaluationSequences.Add(node, sequence);
 
             return sequence;

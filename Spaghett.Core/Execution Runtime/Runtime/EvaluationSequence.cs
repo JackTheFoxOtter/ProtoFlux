@@ -17,6 +17,7 @@ namespace Spaghett.Runtimes.Execution
         IExecutionNode<C> firstNode;
         List<IOutput> outputs;
 
+        public int Index { get; private set; }
         public bool IsLocal { get; private set; }
 
         List<EvaluationAction<C>> evaluationSequence = new List<EvaluationAction<C>>();
@@ -24,6 +25,7 @@ namespace Spaghett.Runtimes.Execution
         public EvaluationSequence(ExecutionRuntime<C> runtime, List<IOutput> outputs)
         {
             this.Runtime = runtime;
+            this.Index = -1;
 
             this.outputs = outputs;
 
@@ -42,9 +44,10 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        public EvaluationSequence(ExecutionRuntime<C> runtime, IExecutionNode<C> node)
+        public EvaluationSequence(ExecutionRuntime<C> runtime, IExecutionNode<C> node, int index)
         {
             this.Runtime = runtime;
+            this.Index = index;
 
             rootNodes.Add(node);
             firstNode = node;
@@ -397,24 +400,33 @@ namespace Spaghett.Runtimes.Execution
 
             foreach (var action in evaluationSequence)
             {
-                string nodeText = action.node.ToString();
-
-                if (action.node is PopToLocal<C> popToLocal)
-                    nodeText = $"PopToLocal ({popToLocal.Mapping})";
-
-                if (action.node is LoadValueFromLocal<C> loadValueFromLocal)
-                    nodeText = $"LoadValueFromLocal (Offset: {loadValueFromLocal.Offset}, Size: {loadValueFromLocal.Size})";
-
-                if (action.node is LoadObjectFromLocal<C> loadObjectFromLocal)
-                    nodeText = $"LoadObjectFromLocal (Offset: {loadObjectFromLocal.Offset}, Size: {loadObjectFromLocal.Size})";
-
-                str.AppendLine($"{prefix}[{index++}] - {nodeText} (ValueSize: {action.valueSize}, ObjectSize: {action.objectSize}, Layout: {(string.Join(";", action.stackLayout ?? new short[0]))})");
-
                 if (action.node is EvaluateSequence<C> nestedEval)
+                {
+                    str.AppendLine($"{prefix}[{index++}] - {nestedEval.Sequence.ToString()} (ValueSize: {action.valueSize}, ObjectSize: {action.objectSize}, Layout: {(string.Join(";", action.stackLayout ?? new short[0]))})");
                     str.Append(nestedEval.Sequence.ToDebugString(prefix + "---"));
+                }
+                else
+                {
+                    string nodeText;
+
+                    if (action.node is PopToLocal<C> popToLocal)
+                        nodeText = $"PopToLocal ({popToLocal.Mapping})";
+                    else if (action.node is LoadValueFromLocal<C> loadValueFromLocal)
+                        nodeText = $"LoadValueFromLocal (Offset: {loadValueFromLocal.Offset}, Size: {loadValueFromLocal.Size})";
+                    else if (action.node is LoadObjectFromLocal<C> loadObjectFromLocal)
+                        nodeText = $"LoadObjectFromLocal (Offset: {loadObjectFromLocal.Offset}, Size: {loadObjectFromLocal.Size})";
+                    else if (action.node is EvaluateSequence<C> evalSequence)
+                        nodeText = evalSequence.ToString();
+                    else
+                        nodeText = action.node.ToString();
+
+                    str.AppendLine($"{prefix}[{index++}] - {nodeText} (ValueSize: {action.valueSize}, ObjectSize: {action.objectSize}, Layout: {(string.Join(";", action.stackLayout ?? new short[0]))})");
+                }
             }
 
             return str.ToString();
         }
+
+        public override string ToString() => $"{GetType().GetNiceTypeName()} (Index: {Index}) - Steps: {evaluationSequence.Count}, IsLocal: {IsLocal}, IsRoot: {isRoot}";
     }
 }
