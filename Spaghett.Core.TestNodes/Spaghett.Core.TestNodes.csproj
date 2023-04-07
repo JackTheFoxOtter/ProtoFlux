@@ -46,6 +46,7 @@
     <Compile Include="InheritedStoreTestNode.cs" />
     <Compile Include="TestAddNode.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="TestAndNode.cs" />
     <Compile Include="TestAsyncDefaultValueNode.cs" />
     <Compile Include="TestAsyncImpulseNode.cs" />
     <Compile Include="TestAsyncResumptionNode.cs" />
@@ -85,6 +86,7 @@
     <Compile Include="TestStringLength.cs" />
     <Compile Include="TestToStringNode.cs" />
     <Compile Include="TestUpdatableNode.cs" />
+    <Compile Include="TestValueLatch.cs" />
     <Compile Include="TestWriteOutputNode.cs" />
   </ItemGroup>
   <ItemGroup>

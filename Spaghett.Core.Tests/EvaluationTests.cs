@@ -1359,5 +1359,102 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(null, context.Objects.Pop<string>(), "We didn't pulse this time, context should be clean again with no lingering values");
         }
+
+        [TestMethod]
+        public void MultiOutputMultiRead()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
+
+            var n0_multiOutput = runtime.AddNode<TestMultiOutputNode>();                               
+            var n1_mul0 = runtime.AddNode<TestMultiplyNode>();                                         
+            var n2_eval0 = runtime.AddNode<ExternalValueDisplay<ExtendedExecutionContext, float>>();   
+            var n3_mul1 = runtime.AddNode<TestMultiplyNode>();                                         
+            var n4_eval1 = runtime.AddNode<ExternalValueDisplay<ExtendedExecutionContext, bool>>();    
+            var n5_latch0 = runtime.AddNode<TestValueLatch<float>>();                                  
+            var n6_eval2 = runtime.AddNode<ExternalValueDisplay<ExtendedExecutionContext, float>>();   
+            var n7_input0 = runtime.AddNode<ExternalValueInput<ExtendedExecutionContext, float>>();                                   
+            var n8_input1 = runtime.AddNode<ExternalValueInput<ExtendedExecutionContext, float>>();                                   
+            var n9_latch1 = runtime.AddNode<TestValueLatch<float>>();                                       
+            var n10_input2 = runtime.AddNode<ExternalValueInput<ExtendedExecutionContext, float>>();                                   
+            var n11_input3 = runtime.AddNode<ExternalValueInput<ExtendedExecutionContext, float>>();                                   
+            var n12_eq0 = runtime.AddNode<ValueEquals<float>>();                                        
+            var n13_eq1 = runtime.AddNode<ValueEquals<float>>();                                        
+            var n14_input4 = runtime.AddNode<ExternalValueInput<ExtendedExecutionContext, float>>();                                 
+            var n15_relay0 = runtime.AddNode<ValueRelay<float>>();                                      
+            var n16_relay1 = runtime.AddNode<ValueRelay<float>>();                                      
+            var n17_relay2 = runtime.AddNode<ValueRelay<float>>();                                      
+            var n18_relay3 = runtime.AddNode<ValueRelay<float>>();                                      
+            var n19_and = runtime.AddNode<TestAndNode>();                                               
+
+            // 0
+            n0_multiOutput.N.Source = n8_input1;
+
+            // 1
+            n1_mul0.A.Source = n11_input3;
+            n1_mul0.B.Source = n9_latch1;
+
+            // 2
+            n2_eval0.Input.Source = n3_mul1;
+
+            // 3
+            n3_mul1.A.Source = n5_latch0;
+            n3_mul1.B.Source = n10_input2;
+
+            // 4
+            n4_eval1.Input.Source = n19_and;
+
+            // 5
+            n5_latch0.Value.Source = n15_relay0;  // MultiOutput.B
+            n5_latch0.Dummy.Source = n7_input0;
+
+            // 6
+            n6_eval2.Input.Source = n1_mul0;
+
+            // 9
+            n9_latch1.Value.Source = n17_relay2; // MultiOutput.B
+            n9_latch1.Dummy.Source = n7_input0;
+
+            // 12
+            n12_eq0.A.Source = n9_latch1;   // MultiOutput.A
+            n12_eq0.B.Source = n16_relay1;  // MultiOutput.A
+
+            // 13
+            n13_eq1.A.Source = n18_relay3;  // MultiOutput.B
+            n13_eq1.B.Source = n5_latch0;   // MultiOutput.B
+
+            // 15
+            n15_relay0.Input.Source = n0_multiOutput.B;
+
+            // 16
+            n16_relay1.Input.Source = n17_relay2; // MultiOutput.A
+
+            // 17
+            n17_relay2.Input.Source = n0_multiOutput.A;
+
+            // 18
+            n18_relay3.Input.Source = n15_relay0; // MultiOutput.B
+
+            // 19
+            n19_and.A.Source = n12_eq0;
+            n19_and.B.Source = n13_eq1;
+
+            n8_input1.SetValue(2);
+
+            runtime.Rebuild();
+
+            var context = new ExtendedExecutionContext();
+
+            // Store the values in the latches
+            runtime.BeginStackFrame(context);
+            runtime.DoOnEachNode<TestValueLatch<float>>((n,c) => n.Store(c), context);
+            runtime.EndStackFrame(context);
+
+            runtime.BeginStackFrame(context);
+            var result = runtime.EvaluateValue<bool>(n4_eval1.Input.Source, context);
+            runtime.EndStackFrame(context);
+
+            Assert.IsTrue(result);
+        }
     }
 }
