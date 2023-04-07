@@ -27,7 +27,7 @@ namespace Spaghett.Runtimes.Execution.Nodes.Casts
     {
         public ObjectArgument<I> Input;
 
-        public override bool IsPassthrough => base.IsPassthrough;
+        public override bool IsPassthrough => true;
 
         protected override O Compute(ExecutionContext context) => Input.ReadObject(context) as O;
 
