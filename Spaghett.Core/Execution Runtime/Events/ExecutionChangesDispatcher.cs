@@ -72,6 +72,8 @@ namespace Spaghett.Runtimes.Execution
             if (!context.TryEnterRuntimeOnce(runtime))
                 throw new InvalidOperationException("Target runtime has already been entered");
 
+            (backBuffer, changedNodes) = (changedNodes, backBuffer);
+
             runtime.BeginStackFrame(context);
             context.PinFrame();
 
@@ -81,6 +83,9 @@ namespace Spaghett.Runtimes.Execution
             runtime.EndStackFrame(context);
 
             context.ExitRuntimeOnce(runtime);
+
+            // Since we informed literally all nodes of the change, clear them all
+            backBuffer.Clear();
 
             return count;
         }
