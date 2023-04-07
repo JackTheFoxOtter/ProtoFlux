@@ -1363,6 +1363,8 @@ namespace Spaghett.Core.Tests
         [TestMethod]
         public void MultiOutputMultiRead()
         {
+            // This particular test case is the PILK MACHINE'S FAULT
+
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
 
