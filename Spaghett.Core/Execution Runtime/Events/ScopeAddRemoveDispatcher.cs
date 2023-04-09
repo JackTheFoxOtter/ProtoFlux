@@ -29,7 +29,10 @@ namespace Spaghett.Runtimes.Execution
             }
         }
 
-        public void UpdateScopesAndSendRemoved(ExecutionRuntime<C> runtime, C context)
+        public void UpdateScopesAndSendRemoved(ExecutionRuntime<C> runtime, C context) =>
+            UpdateScopesAndSendRemoved(runtime, context, true);
+
+        void UpdateScopesAndSendRemoved(ExecutionRuntime<C> runtime, C context, bool scanForNewNodes)
         {
             if (!context.TryEnterRuntimeOnce(runtime))
                 throw new InvalidOperationException("Target runtime can be entered only once, but it has already been entered in this context");
@@ -43,7 +46,8 @@ namespace Spaghett.Runtimes.Execution
                     node.Value.Exists = false;
 
             // Process the scopes recursively
-            ProcessScope(runtime, context);
+            if(scanForNewNodes)
+                ProcessScope(runtime, context);
 
             var currentPath = new NodeContextPath();
 
@@ -93,7 +97,7 @@ namespace Spaghett.Runtimes.Execution
                 foreach (var path in pathsToRemove)
                     registeredNodes.Remove(path);
 
-            // move back to roor runtime
+            // move back to root runtime
             context.MoveToContext(currentPath, new NodeContextPath());
 
             context.UnpinFrame();
@@ -101,6 +105,9 @@ namespace Spaghett.Runtimes.Execution
 
             context.ExitRuntimeOnce(runtime);
         }
+
+        public void SendAllRemovedEvents(ExecutionRuntime<C> runtime, C context) =>
+            UpdateScopesAndSendRemoved(runtime, context, false);
 
         public void SendAddedEvents(ExecutionRuntime<C> runtime, C context)
         {
