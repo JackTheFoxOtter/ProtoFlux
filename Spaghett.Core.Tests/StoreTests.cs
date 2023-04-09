@@ -194,8 +194,8 @@ namespace Spaghett.Core.Tests
             runtime.RunEvaluation(context);
             runtime.EndStackFrame(context);
 
-            Assert.AreEqual(1, context.Objects.Pop<string>(), "Local - Iteration Reset");
-            Assert.AreEqual(1, context.Objects.Pop<string>(), "Store - Iteration Reset");
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Local - Iteration Reset");
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Store - Iteration Reset");
 
             // Re-order the nodes
             for (int i = 0; i < runtime.NodeCount; i++)
