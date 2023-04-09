@@ -131,8 +131,16 @@ namespace Spaghett.Runtimes.Execution
 
         public void ComputeTotalStoreSizes(out int valueStoreSize, out int objectStoreSize)
         {
-            valueStoreSize = Runtime.ValueStoreSize;
-            objectStoreSize = Runtime.ObjectStoreSize;
+            if (!IsRoot)
+            {
+                valueStoreSize = Runtime.ValueStoreSize;
+                objectStoreSize = Runtime.ObjectStoreSize;
+            }
+            else
+            {
+                valueStoreSize = 0;
+                objectStoreSize = 0;
+            }
 
             if (nestedScopes != null)
                 return;
