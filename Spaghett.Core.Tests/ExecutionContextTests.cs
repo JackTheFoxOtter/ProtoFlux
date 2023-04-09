@@ -34,7 +34,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void CaptureContext()
+        public void CaptureContextValues()
         {
             int evaluatedValue = 0;
 
@@ -86,6 +86,61 @@ namespace Spaghett.Core.Tests
             runtime.ExecuteImpulseImport(1, capturedContext);
 
             Assert.AreEqual(const0.Value, evaluatedValue, "Should get the first value, because the context was captured before the second value was written");
+        }
+
+        [TestMethod]
+        public void CaptureContextObjects()
+        {
+            string evaluatedObject = null;
+
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var const0 = runtime.AddNode<ObjectConstant<string>>();
+            var const1 = runtime.AddNode<ObjectConstant<string>>();
+            var local = runtime.AddNode<LocalObject<string>>();
+            var write0 = runtime.AddNode<DirectObjectWrite<string>>();
+            var write1 = runtime.AddNode<DirectObjectWrite<string>>();
+            var capture = runtime.AddNode<TestCaptureContextNode>();
+            var eval = runtime.AddNode<TestEvaluateObjectOnImpulseNode<string>>();
+
+            const0.Value = "First";
+            const1.Value = "Second";
+
+            write0.Variable.Target = local;
+            write0.Value.Source = const0;
+
+            write1.Variable.Target = local;
+            write1.Value.Source = const1;
+
+            eval.Value.Source = local;
+            eval.OnTriggered += v => evaluatedObject = v;
+
+            runtime.AddImpulseImport(write0);
+            write0.OnWritten.Target = capture;
+            capture.Next.Target = write1;
+
+            runtime.AddImpulseImport(eval);
+
+            runtime.Rebuild();
+
+            var mainContext = new ExecutionContext();
+            var capturedContext = new ExecutionContext();
+
+            FillContext(capturedContext);
+
+            capture.TargetContext = capturedContext;
+
+            runtime.BeginStackFrame(mainContext);
+            runtime.ExecuteImpulseImport(0, mainContext);
+            runtime.ExecuteImpulseImport(1, mainContext);
+            runtime.EndStackFrame(mainContext);
+
+            Assert.AreEqual(const1.Value, evaluatedObject, "Should get the second object, which was the last one written, after the context was captured");
+
+            runtime.ExecuteImpulseImport(1, capturedContext);
+
+            Assert.AreEqual(const0.Value, evaluatedObject, "Should get the first object, because the context was captured before the second value was written");
         }
 
         [TestMethod]
