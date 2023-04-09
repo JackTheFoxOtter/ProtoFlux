@@ -43,6 +43,8 @@ namespace Spaghett.Runtimes.Execution
         }
 
         public bool IsEmpty => updateBuckets.Count == 0;
+        public int UpdateBucketCount => updateBuckets.Count;
+        public int TotalUpdateNodes => updateBuckets.Sum(b => b.Value.Count);
 
         public event Action FirstNodeRegistered;
         public event Action BecameEmpty;
