@@ -12,7 +12,7 @@ namespace Spaghett.Core.Tests
     public class StoreTests
     {
         [TestMethod]
-        public void BasicStoreTest()
+        public void ValueStoreAndCapture()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -102,6 +102,97 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(1, context.Values.Pop<int>(), "Local - Restored Scope - Iteration 4");
             Assert.AreEqual(4, context.Values.Pop<int>(), "Store - Restored Scope - Iteration 4");
+        }
+
+        public void ObjectStoreAndCapture()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var store = runtime.AddNode<StoredObject<string>>();
+            var local = runtime.AddNode<LocalObject<string>>();
+            var storeWrite = runtime.AddNode<DirectObjectWrite<string>>();
+            var localWrite = runtime.AddNode<DirectObjectWrite<string>>();
+            var input = runtime.AddObjectConstant<string>("Test");
+
+            var concatStore = runtime.AddNode<TestStringConcatNode>();
+            var concatLocal = runtime.AddNode<TestStringConcatNode>();
+
+            runtime.AddImpulseImport(storeWrite);
+
+            storeWrite.Variable.Target = store;
+            localWrite.Variable.Target = local;
+
+            concatStore.A.Source = input;
+            concatStore.B.Source = store;
+            storeWrite.Value.Source = concatStore;
+
+            concatLocal.A.Source = input;
+            concatLocal.B.Source = local;
+            localWrite.Value.Source = concatLocal;
+
+            storeWrite.OnWritten.Target = localWrite;
+
+            runtime.AddExport(store);
+            runtime.AddExport(local);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Local - Iteration 1");
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Store - Iteration 1");
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Local - Iteration 2");
+            Assert.AreEqual("TestTest", context.Objects.Pop<string>(), "Store - Iteration 2");
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Local - Iteration 3");
+            Assert.AreEqual("TestTestTest", context.Objects.Pop<string>(), "Store - Iteration 3");
+
+            var values = new byte[context.SharedScope.ValuesStore.Length];
+            var objects = new object[context.SharedScope.ObjectsStore.Length];
+
+            var captured = context.SharedScope.CaptureScopeAndSwap(ref values, ref objects);
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(1, context.Objects.Pop<string>(), "Local - Iteration Reset");
+            Assert.AreEqual(1, context.Objects.Pop<string>(), "Store - Iteration Reset");
+
+            // Re-order the nodes
+            for (int i = 0; i < runtime.NodeCount; i++)
+                runtime.GetNode(i).IndexInGroup = runtime.NodeCount - i - 1;
+
+            runtime.SortNodesByIndex();
+            runtime.Rebuild();
+
+            runtime.RestoreSharedScope(captured, context, values, objects);
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Local - Restored Scope - Iteration 4");
+            Assert.AreEqual("TestTestTestTest", context.Objects.Pop<string>(), "Store - Restored Scope - Iteration 4");
         }
 
         [TestMethod]
