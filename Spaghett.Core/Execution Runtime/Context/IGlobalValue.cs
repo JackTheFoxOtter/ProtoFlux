@@ -15,6 +15,7 @@ namespace Spaghett.Runtimes.Execution
     {
         bool IsWriteable { get; }
         Type ValueType { get; }
+        object BoxedValue { get; }
     }
 
     public interface IGlobalValue<T> : IGlobalValue
