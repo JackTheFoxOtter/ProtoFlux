@@ -26,7 +26,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     [NodeOverload("Core.Store")]
     public class StoredObject<T> : ObjectFunctionNode<ExecutionContext, T>, IVariable<ExecutionContext, T>
     {
-        StoredObject<T> _data;
+        ObjectStore<T> _data;
 
         protected override T Compute(ExecutionContext context) => _data.Read(context);
 
