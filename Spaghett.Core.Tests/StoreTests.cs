@@ -17,6 +17,9 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
+            var dummyLocal0 = runtime.AddNode<LocalValue<int>>();
+            var dummyStore0 = runtime.AddNode<StoredValue<int>>();
+
             var store = runtime.AddNode<StoredValue<int>>();
             var local = runtime.AddNode<LocalValue<int>>();
             var storeWrite = runtime.AddNode<DirectValueWrite<int>>();
@@ -24,6 +27,11 @@ namespace Spaghett.Core.Tests
             var addStore = runtime.AddNode<TestAddNodeInt>();
             var addLocal = runtime.AddNode<TestAddNodeInt>();
             var one = runtime.AddNode<ValueConstant<int>>();
+
+            var dummyLocal1 = runtime.AddNode<LocalValue<int>>();
+            var dummyStore1 = runtime.AddNode<StoredValue<int>>();
+            var dummyLocal2 = runtime.AddNode<LocalValue<int>>();
+            var dummyStore2 = runtime.AddNode<StoredValue<int>>();
 
             runtime.AddImpulseImport(storeWrite);
 
@@ -109,11 +117,19 @@ namespace Spaghett.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
+            var dummyLocal0 = runtime.AddNode<LocalObject<string>>();
+            var dummyStore0 = runtime.AddNode<StoredObject<string>>();
+
             var store = runtime.AddNode<StoredObject<string>>();
             var local = runtime.AddNode<LocalObject<string>>();
             var storeWrite = runtime.AddNode<DirectObjectWrite<string>>();
             var localWrite = runtime.AddNode<DirectObjectWrite<string>>();
             var input = runtime.AddObjectConstant<string>("Test");
+
+            var dummyLocal1 = runtime.AddNode<LocalObject<string>>();
+            var dummyStore1 = runtime.AddNode<StoredObject<string>>();
+            var dummyLocal2 = runtime.AddNode<LocalObject<string>>();
+            var dummyStore2 = runtime.AddNode<StoredObject<string>>();
 
             var concatStore = runtime.AddNode<TestStringConcatNode>();
             var concatLocal = runtime.AddNode<TestStringConcatNode>();

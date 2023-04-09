@@ -142,7 +142,7 @@ namespace Spaghett.Runtimes.Execution
                 objectStoreSize = 0;
             }
 
-            if (nestedScopes != null)
+            if (nestedScopes == null)
                 return;
 
             foreach(var point in nestedScopes)
