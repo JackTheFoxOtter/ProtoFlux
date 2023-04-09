@@ -1026,9 +1026,6 @@ namespace Spaghett.Runtimes.Execution
 
             if (ValueStoreSize > 0 || ObjectStoreSize > 0)
             {
-                int valuesOffset = 0;
-                int objectsOffset = 0;
-
                 foreach (var node in Nodes)
                 {
                     // we can ignore nodes if they have no stores
@@ -1044,26 +1041,22 @@ namespace Spaghett.Runtimes.Execution
                         // copy the data
                         if (node.FixedValueStoresSize > 0)
                         {
-                            var valueOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
+                            var capturedOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
 
-                            Array.Copy(values, valueOffset, context.SharedScope.ValuesStore,
-                                context.CurrentScope.ValuesStoreOffset + valuesOffset,
+                            Array.Copy(values, capturedOffset, context.SharedScope.ValuesStore,
+                                context.CurrentScope.ValuesStoreOffset + node.ValueStoreStartOffset,
                                 node.FixedValueStoresSize);
-
-                            valuesOffset += node.FixedValueStoresSize;
 
                             restored = true;
                         }
 
                         if(node.FixedObjectStoresSize > 0)
                         {
-                            var objectOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
+                            var capturedOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
 
-                            Array.Copy(objects, objectOffset, context.SharedScope.ObjectsStore,
-                                context.CurrentScope.ObjectsStoreOffset + objectsOffset,
+                            Array.Copy(objects, capturedOffset, context.SharedScope.ObjectsStore,
+                                context.CurrentScope.ObjectsStoreOffset + node.ObjectStoreStartOffset,
                                 node.FixedObjectStoresSize);
-
-                            objectsOffset += node.FixedObjectStoresSize;
 
                             restored = true;
                         }
