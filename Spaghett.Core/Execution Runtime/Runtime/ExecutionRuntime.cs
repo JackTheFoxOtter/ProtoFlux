@@ -692,7 +692,7 @@ namespace Spaghett.Runtimes.Execution
             }
             catch(KeyNotFoundException ex)
             {
-                throw new Exception($"Sequence is not built for next operation: {next}");
+                throw new Exception($"Sequence is not built for next operation: {next}\nOn Group: {Group}\nStarting operation: {operation}");
             }
 
             context.UnpinFrame();
