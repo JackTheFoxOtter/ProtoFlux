@@ -13,7 +13,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public readonly GlobalRef<T> Global;
 
-        protected override T Compute(ExecutionContext context) => context.CurrentScope.ReadGlobal<T>(Global);
+        protected override T Compute(ExecutionContext context) => Global.Read(context);
 
         void OnGlobalChanged(T value, ExecutionContext context)
         {
@@ -26,7 +26,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
     {
         public readonly GlobalRef<T> Global;
 
-        protected override T Compute(ExecutionContext context) => context.CurrentScope.ReadGlobal<T>(Global);
+        protected override T Compute(ExecutionContext context) => Global.Read(context);
 
         void OnGlobalChanged(T value, ExecutionContext context)
         {

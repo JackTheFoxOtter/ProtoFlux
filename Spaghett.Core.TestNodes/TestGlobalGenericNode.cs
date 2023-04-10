@@ -12,7 +12,7 @@ namespace Spaghett.Core.TestNodes
     {
         public readonly GlobalRef<IList<T>> Source;
 
-        protected override T Compute(ExecutionContext context) => context.CurrentScope.ReadGlobal(Source)?.FirstOrDefault() ?? default;
+        protected override T Compute(ExecutionContext context) => Source.Read(context)?.FirstOrDefault() ?? default;
 
         void OnSourceChanged(IList<T> source, ExecutionContext context)
         {
