@@ -18,5 +18,14 @@ namespace Spaghett.Core
         {
             _overloads.Add(type);
         }
+
+        public override string ToString()
+        {
+            if (Count == 0)
+                return "No overloads";
+            else
+                return $"{Count} overloads: " + string.Join(", ", _overloads);
+        }
     }
+
 }
