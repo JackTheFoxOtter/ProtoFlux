@@ -65,24 +65,31 @@ namespace Spaghett.Core
                 if (cancel.IsCancellationRequested)
                     break;
 
-                foreach (var type in assembly.GetTypes())
+                try
                 {
-                    if (cancel.IsCancellationRequested)
-                        break;
-
-                    if (type.IsAbstract || type.IsValueType)
-                        continue;
-
-                    foreach (var overload in type.GetCustomAttributes<NodeOverloadAttribute>())
+                    foreach (var type in assembly.GetTypes())
                     {
-                        if (!_overloads.TryGetValue(overload.OverloadName, out var collection))
-                        {
-                            collection = new NodeOverloadCollection();
-                            _overloads.Add(overload.OverloadName, collection);
-                        }
+                        if (cancel.IsCancellationRequested)
+                            break;
 
-                        collection.Add(type);
+                        if (type.IsAbstract || type.IsValueType)
+                            continue;
+
+                        foreach (var overload in type.GetCustomAttributes<NodeOverloadAttribute>())
+                        {
+                            if (!_overloads.TryGetValue(overload.OverloadName, out var collection))
+                            {
+                                collection = new NodeOverloadCollection();
+                                _overloads.Add(overload.OverloadName, collection);
+                            }
+
+                            collection.Add(type);
+                        }
                     }
+                }
+                catch(ReflectionTypeLoadException)
+                {
+
                 }
             }
 
