@@ -70,20 +70,20 @@ namespace Spaghett.Core.Tests
             var overloadedRelay = overload.GetSwappedNode(relay);
             Assert.AreEqual(typeof(ValueRelay<float>), overloadedRelay.GetType());
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputListInt).overload;
+            overload = runtime.ConnectInput(overloadedRelay, nameof(relay.Input), inputListInt).overload;
             Assert.AreNotEqual(null, overload);
-            overloadedRelay = overload.GetSwappedNode(relay);
+            overloadedRelay = overload.GetSwappedNode(overloadedRelay);
             Assert.AreEqual(typeof(ObjectRelay<List<int>>), overloadedRelay.GetType());
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputInt).overload;
+            overload = runtime.ConnectInput(overloadedRelay, nameof(relay.Input), inputInt).overload;
             Assert.AreNotEqual(null, overload);
-            overloadedRelay = overload.GetSwappedNode(relay);
+            overloadedRelay = overload.GetSwappedNode(overloadedRelay);
             Assert.AreEqual(typeof(ValueRelay<int>), overloadedRelay.GetType());
 
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputString).overload;
+            overload = runtime.ConnectInput(overloadedRelay, nameof(relay.Input), inputString).overload;
             Assert.AreNotEqual(null, overload);
-            overloadedRelay = overload.GetSwappedNode(relay);
+            overloadedRelay = overload.GetSwappedNode(overloadedRelay);
             Assert.AreEqual(typeof(ObjectRelay<string>), overloadedRelay.GetType());
         }
 
@@ -177,6 +177,52 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(inputByte.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void ExplicitGenericOverloadMix()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputInt = runtime.AddNode<ValueConstant<int>>();
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputBool = runtime.AddNode<ValueConstant<bool>>();
+            var mix = runtime.AddNode<TestOverloadGeneric<byte>>();
+            runtime.AddExport(mix);
+
+            mix.Condition.Source = inputBool;
+
+            inputInt.Value = 42;
+            inputFloat.Value = 0.42f;
+
+            var overload = runtime.ConnectInput(mix, nameof(mix.OnFalse), inputInt);
+
+            Assert.IsTrue(overload.connected);
+
+            var newMix = overload.overload.GetSwappedNode(mix);
+
+            overload = runtime.ConnectInput(newMix, nameof(mix.OnTrue), inputFloat);
+
+            Assert.IsTrue(overload.connected);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputInt.Value, context.Values.Pop<float>());
+
+            inputBool.Value = true;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputFloat.Value, context.Values.Pop<float>());
         }
 
         [TestMethod]
