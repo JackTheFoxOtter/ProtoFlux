@@ -7,6 +7,7 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution.Nodes.Casts
 {
+    [NodeOverload("Core.ValueCast")]
     public abstract class ValueCast<I,O> : ValueFunctionNode<ExecutionContext, O>, ICast
         where I : unmanaged
         where O : unmanaged

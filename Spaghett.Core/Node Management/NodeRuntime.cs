@@ -340,6 +340,9 @@ namespace Spaghett.Core
                 else
                     result = ConnectInput(node, inputName, source, false);
 
+                if (!result.connected)
+                    return result;
+
                 return result.Combine(ConnectionResult.Overload(overloadContext));
             }
             else if (TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType))

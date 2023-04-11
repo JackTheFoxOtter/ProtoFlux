@@ -5,6 +5,7 @@ using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
 using NuGet.Frameworks;
 using System.IO.Pipes;
+using Spaghett.Runtimes.Execution.Nodes.Casts;
 
 namespace Spaghett.Core.Tests
 {
@@ -176,6 +177,27 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(inputByte.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void GenericOverloadWithInvalidInput()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputByte = runtime.AddNode<ValueConstant<byte>>();
+            var inputString = runtime.AddNode<ObjectConstant<string>>();
+            var box = runtime.AddNode<Box<byte>>();
+
+            runtime.AddExport(box);
+
+            var overload = runtime.ConnectInput(box, nameof(box.Input), inputByte);
+
+            Assert.IsTrue(overload.connected);
+
+            overload = runtime.ConnectInput(box, nameof(box.Input), inputString);
+
+            Assert.IsFalse(overload.connected);
         }
 
         [TestMethod]
