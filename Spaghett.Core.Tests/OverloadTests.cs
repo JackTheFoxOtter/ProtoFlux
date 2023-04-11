@@ -319,7 +319,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(float), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<float>), context.GetOverloadedType(node));
 
 
@@ -328,7 +328,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(ushort), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<int>), context.GetOverloadedType(node));
 
 
@@ -337,7 +337,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(sbyte), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<short>), context.GetOverloadedType(node));
 
 
@@ -346,7 +346,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<int>), context.GetOverloadedType(node));
 
 
@@ -355,7 +355,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(ulong), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<float>), context.GetOverloadedType(node));
 
 
@@ -364,7 +364,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(bool), runtime);
 
-            Assert.IsFalse(context.TryOverload(node, connections));
+            Assert.IsFalse(context.TryOverload(node, connections).IsSuccess);
 
 
             context = new NodeOverloadContext(group, runtime);
@@ -372,7 +372,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(bool), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(string), runtime);
 
-            Assert.IsFalse(context.TryOverload(node, connections));
+            Assert.IsFalse(context.TryOverload(node, connections).IsSuccess);
         }
 
         [TestMethod]

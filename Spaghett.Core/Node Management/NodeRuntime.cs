@@ -334,11 +334,15 @@ namespace Spaghett.Core
 
                 var overloadContext = new NodeOverloadContext(Group, this);
 
-                if (overloadContext.TryOverload(node, connections))
+                var overloadResult = overloadContext.TryOverload(node, connections);
+
+                if (overloadResult.IsSuccess)
                 {
                     overloadContext.SwapNodes();
                     node = overloadContext.GetSwappedNode(node);
                 }
+                else
+                    return ConnectionResult.Failed($"Failed to overload: {overloadResult.failReason}");
 
                 // Connect using name, since indexes could be different for the overload
                 ConnectionResult result;
@@ -395,11 +399,15 @@ namespace Spaghett.Core
 
                 var overloadContext = new NodeOverloadContext(Group, this);
 
-                if (overloadContext.TryOverload(node, connections))
+                var overloadResult = overloadContext.TryOverload(node, connections);
+
+                if (overloadResult.IsSuccess)
                 {
                     overloadContext.SwapNodes();
                     node = overloadContext.GetSwappedNode(node);
                 }
+                else
+                    return ConnectionResult.Failed("Failed to overload: " + overloadResult.failReason);
 
                 var result = SetReference(node, referenceData.Name, target, false);
 

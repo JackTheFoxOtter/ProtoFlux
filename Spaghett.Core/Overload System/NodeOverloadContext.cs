@@ -6,6 +6,21 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
+    public readonly struct OverloadResult
+    {
+        public bool IsSuccess => failReason == null;
+
+        public readonly string failReason;
+
+        OverloadResult(string errorReason)
+        {
+            this.failReason = errorReason;
+        }
+
+        public static OverloadResult Success => new OverloadResult(null);
+        public static OverloadResult Fail(string reason) => new OverloadResult(reason);
+    }
+
     public class NodeOverloadContext
     {
         public NodeGroup Group { get; private set; }
@@ -28,17 +43,17 @@ namespace Spaghett.Core
             this.Runtime = runtime;
         }
 
-        public bool TryOverload(INode node, NodeConnections connections)
+        public OverloadResult TryOverload(INode node, NodeConnections connections)
         {
             var context = new OverloadSearchContext(connections, Runtime);
             var overload = NodeOverloadHelper.FindOverload(node.Overload, context);
 
             if (overload == null)
-                return false;
+                return OverloadResult.Fail("No overload found");
 
             // Overload is the same as current type, no need to swap
             if (overload == node.GetType())
-                return true;
+                return OverloadResult.Success;
 
             // Overload found! Register it and then figure out which nodes are affected by this recursively
             overloads[node] = overload;
@@ -57,12 +72,14 @@ namespace Spaghett.Core
                     continue;
                 }
 
-                if (!TryOverload(referencingNode, modifiedConnections))
-                    return false;
+                var overloadResult = TryOverload(referencingNode, modifiedConnections);
+
+                if (!overloadResult.IsSuccess)
+                    return OverloadResult.Fail($"Failed to overload referencing node: {referencingNode}. Inner reason: " + overloadResult.failReason);
             }
 
             // managed to overload all nested stuff successfully
-            return true;
+            return OverloadResult.Success;
         }
 
         public void SwapNodes()
