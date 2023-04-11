@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
-    public interface ICast
+    public interface ICast : INode
     {
         bool IsImplicit { get; }
         Type InputType { get; }
