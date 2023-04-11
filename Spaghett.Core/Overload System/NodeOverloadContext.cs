@@ -18,6 +18,7 @@ namespace Spaghett.Core
         NodeQueryAcceleration query;
 
         public IEnumerable<KeyValuePair<INode, Type>> Overloads => overloads;
+        public IEnumerable<KeyValuePair<INode, INode>> SwappedNodes => swappedNodes;
 
         public INode GetSwappedNode(INode sourceNode) => swappedNodes[sourceNode];
 
