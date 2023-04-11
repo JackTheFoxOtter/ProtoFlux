@@ -42,7 +42,7 @@ namespace Spaghett.Core
                     var prop = type.EnumerateAllProperties(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
                         .FirstOrDefault(p => p.Name == field.Name + "Default");
 
-                    if (prop != null && prop.PropertyType == field.FieldType.GetGenericArguments()[0])
+                    if (prop != null && !prop.PropertyType.ContainsGenericParameters && prop.PropertyType == field.FieldType.GetGenericArguments()[0])
                         defaultValue = prop.GetValue(null);
                 }
 
