@@ -289,6 +289,9 @@ namespace Spaghett.Core
 
         public ConnectionResult ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true)
         {
+            if (node.Runtime != this)
+                throw new InvalidOperationException($"Node {node} does not belong to runtime: {this}");
+
             var metadata = node.Metadata;
 
             Type inputType;
