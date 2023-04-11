@@ -43,9 +43,9 @@ namespace Spaghett.Core
             this.Runtime = runtime;
         }
 
-        public OverloadResult TryOverload(INode node, NodeConnections connections)
+        public OverloadResult TryOverload(INode node, NodeConnections connections, bool allowMergingGroups = false)
         {
-            var context = new OverloadSearchContext(connections, Runtime);
+            var context = new OverloadSearchContext(connections, Runtime, allowMergingGroups);
             var overload = NodeOverloadHelper.FindOverload(node.Overload, context);
 
             if (overload == null)
@@ -72,7 +72,10 @@ namespace Spaghett.Core
                     continue;
                 }
 
-                var overloadResult = TryOverload(referencingNode, modifiedConnections);
+                // Do not allow merging groups on any referencing nodes - this would mean that somehow the group has
+                // nodes that belong to different groups, which is an error. When merging groups, only the initial node
+                // that is being connected to can belong to a different group - the new connection will bridge the new nodes
+                var overloadResult = TryOverload(referencingNode, modifiedConnections, false);
 
                 if (!overloadResult.IsSuccess)
                     return OverloadResult.Fail($"Failed to overload referencing node: {referencingNode}. Inner reason: " + overloadResult.failReason);

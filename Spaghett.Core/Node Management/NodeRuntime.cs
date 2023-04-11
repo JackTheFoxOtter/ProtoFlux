@@ -178,6 +178,9 @@ namespace Spaghett.Core
                 return inputCrossRuntime.IsValidTargetRuntime(targetRuntime);
         }
 
+        public static bool AreSameRuntimeTypes(NodeRuntime ownerRuntime, IOutput source) => AreSameRuntimeTypes(ownerRuntime, source?.OwnerNode?.Runtime);
+        public static bool AreSameRuntimeTypes(NodeRuntime ownerRuntime, NodeRuntime targetRuntime) => ownerRuntime.GetType() == targetRuntime?.GetType();
+
         public override string ToString() => $"{GetType()} on {Group}";
     }
 
@@ -263,31 +266,31 @@ namespace Spaghett.Core
             return null;
         }
 
-        public ConnectionResult ConnectInput(INode node, string inputName, IOutput source, bool overload = true)
+        public ConnectionResult ConnectInput(INode node, string inputName, IOutput source, bool overload = true, bool allowMergingGroups = false)
         {
             var metadata = node.Metadata;
             var inputData = metadata.GetInputByName(inputName);
 
-            return ConnectInput(node, new ElementRef(inputData.Index), source, overload);
+            return ConnectInput(node, new ElementRef(inputData.Index), source, overload, allowMergingGroups);
         }
 
-        public ConnectionResult ConnectListInput(INode node, string listName, int inputIndex, IOutput source, bool overload = true)
+        public ConnectionResult ConnectListInput(INode node, string listName, int inputIndex, IOutput source, bool overload = true, bool allowMergingGroups = false)
         {
             var metadata = node.Metadata;
             var listData = metadata.GetInputListByName(listName);
 
-            return ConnectInput(node, new ElementRef(listData.Index, inputIndex), source, overload);
+            return ConnectInput(node, new ElementRef(listData.Index, inputIndex), source, overload, allowMergingGroups);
         }
 
-        public ConnectionResult ConnectListInput(INode node, string listName, IOutput source, bool overload = true)
+        public ConnectionResult ConnectListInput(INode node, string listName, IOutput source, bool overload = true, bool allowMergingGroups = false)
         {
             var metadata = node.Metadata;
             var listData = metadata.GetInputListByName(listName);
 
-            return ConnectInput(node, new ElementRef(listData.Index, -1), source, overload);
+            return ConnectInput(node, new ElementRef(listData.Index, -1), source, overload, allowMergingGroups);
         }
 
-        public ConnectionResult ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true)
+        public ConnectionResult ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true, bool allowMergingGroups = false)
         {
             if (node.Runtime != this)
                 throw new InvalidOperationException($"Node {node} does not belong to runtime: {this}");
@@ -322,6 +325,11 @@ namespace Spaghett.Core
                     node.SetInputSource(input, source);
                     return ConnectionResult.Success;
                 }
+                else if(allowMergingGroups && AreSameRuntimeTypes(this, source))
+                {
+                    node.SetInputSource(input, source);
+                    return ConnectionResult.Success;
+                }
                 else
                     return ConnectionResult.Failed($"Target is in a different runtime that cannot be cross targetted.");
             }
@@ -334,7 +342,7 @@ namespace Spaghett.Core
 
                 var overloadContext = new NodeOverloadContext(Group, this);
 
-                var overloadResult = overloadContext.TryOverload(node, connections);
+                var overloadResult = overloadContext.TryOverload(node, connections, allowMergingGroups);
 
                 if (overloadResult.IsSuccess)
                 {
@@ -348,9 +356,9 @@ namespace Spaghett.Core
                 ConnectionResult result;
 
                 if (input.IsDynamic)
-                    result = ConnectListInput(node, inputName, input.index, source, false);
+                    result = ConnectListInput(node, inputName, input.index, source, false, allowMergingGroups);
                 else
-                    result = ConnectInput(node, inputName, source, false);
+                    result = ConnectInput(node, inputName, source, false, allowMergingGroups);
 
                 if (!result.connected)
                     return result;
@@ -384,7 +392,7 @@ namespace Spaghett.Core
             return SetReference(node, referenceData.Index, target, overload);
         }
 
-        public ConnectionResult SetReference(INode node, int referenceIndex, INode target, bool overload = true)
+        public ConnectionResult SetReference(INode node, int referenceIndex, INode target, bool overload = true, bool allowMergingGroups = false)
         {
             var metadata = node.Metadata;
             var referenceData = metadata.FixedReferences[referenceIndex];
@@ -399,7 +407,7 @@ namespace Spaghett.Core
 
                 var overloadContext = new NodeOverloadContext(Group, this);
 
-                var overloadResult = overloadContext.TryOverload(node, connections);
+                var overloadResult = overloadContext.TryOverload(node, connections, allowMergingGroups);
 
                 if (overloadResult.IsSuccess)
                 {
