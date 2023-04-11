@@ -14,6 +14,11 @@ namespace Spaghett.Core
         public readonly bool connected;
 
         /// <summary>
+        /// Reason (if any) on why the connection has failed
+        /// </summary>
+        public readonly string failReason;
+
+        /// <summary>
         /// If a new cast node was inserted, it'll be referenced here
         /// </summary>
         public readonly ICast cast;
@@ -24,12 +29,13 @@ namespace Spaghett.Core
         /// </summary>
         public readonly NodeOverloadContext overload;
 
-        public ConnectionResult(bool connected)
+        public ConnectionResult(bool connected, string failReason = null)
         {
             this.connected = connected;
 
             cast = null;
             overload = null;
+            this.failReason = failReason;
         }
 
         public ConnectionResult(ICast cast)
@@ -38,6 +44,7 @@ namespace Spaghett.Core
 
             connected = true;
             overload = null;
+            failReason = null;
         }
 
         public ConnectionResult(NodeOverloadContext overload, ICast cast = null)
@@ -46,6 +53,8 @@ namespace Spaghett.Core
             this.cast = cast;
 
             connected = true;
+
+            failReason = null;
         }
 
         public ConnectionResult Combine(ConnectionResult other)
@@ -66,11 +75,11 @@ namespace Spaghett.Core
             return new ConnectionResult(overload ?? other.overload, cast ?? other.cast);
         }
 
-        public static ConnectionResult Failed => default;
+        public static ConnectionResult Failed(string reason) => new ConnectionResult(false, reason);
         public static ConnectionResult Success => new ConnectionResult(true);
         public static ConnectionResult Cast(ICast cast) => new ConnectionResult(cast);
         public static ConnectionResult Overload(NodeOverloadContext overload) => new ConnectionResult(overload);
 
-        public override string ToString() => $"Connected: {connected}. Cast: {cast}. Overload: {overload}";
+        public override string ToString() => $"Connected: {connected}. Cast: {cast}. Overload: {overload}. FailReason: {failReason}";
     }
 }

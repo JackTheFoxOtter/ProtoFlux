@@ -315,10 +315,15 @@ namespace Spaghett.Core
                 inputCrossRuntime = data.CrossRuntime;
             }
 
-            if (source.OutputType == inputType && CanTargetRuntime(this, inputCrossRuntime, source))
+            if (source.OutputType == inputType)
             {
-                node.SetInputSource(input, source);
-                return ConnectionResult.Success;
+                if (CanTargetRuntime(this, inputCrossRuntime, source))
+                {
+                    node.SetInputSource(input, source);
+                    return ConnectionResult.Success;
+                }
+                else
+                    return ConnectionResult.Failed($"Target is in a different runtime that cannot be cross targetted.");
             }
 
             if (overload)
@@ -364,7 +369,7 @@ namespace Spaghett.Core
                 }
             }
 
-            return ConnectionResult.Failed;
+            return ConnectionResult.Failed($"Failed to find overload. Overload search enabled: {overload}");
         }
 
         public ConnectionResult SetReference(INode node, string referenceName, INode target, bool overload = true)
@@ -401,7 +406,7 @@ namespace Spaghett.Core
                 return result.Combine(ConnectionResult.Overload(overloadContext));
             }
 
-            return ConnectionResult.Failed;
+            return ConnectionResult.Failed($"Failed overload. Overload enabled: {overload}");
         }
 
         public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null)
