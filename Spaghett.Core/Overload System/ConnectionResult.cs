@@ -51,7 +51,8 @@ namespace Spaghett.Core
         public ConnectionResult Combine(ConnectionResult other)
         {
             if (connected != other.connected)
-                throw new InvalidOperationException("Cannot combine connection result where one failed and other didnt'");
+                throw new InvalidOperationException("Cannot combine connection result where one failed and other didn't.\n" +
+                    $"First Result: {this}\nSecond Result: {this}");
 
             if (overload != null && other.overload != null && overload != other.overload)
                 throw new InvalidOperationException("Cannot combine two connection results with different overload contexts");
@@ -69,5 +70,7 @@ namespace Spaghett.Core
         public static ConnectionResult Success => new ConnectionResult(true);
         public static ConnectionResult Cast(ICast cast) => new ConnectionResult(cast);
         public static ConnectionResult Overload(NodeOverloadContext overload) => new ConnectionResult(overload);
+
+        public override string ToString() => $"Connected: {connected}. Cast: {cast}. Overload: {overload}";
     }
 }
