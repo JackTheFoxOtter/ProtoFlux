@@ -4,6 +4,7 @@ using Spaghett.Runtimes.Execution.Nodes;
 using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
 using NuGet.Frameworks;
+using System.IO.Pipes;
 
 namespace Spaghett.Core.Tests
 {
@@ -86,7 +87,7 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
-        public void GenericOverloadTest()
+        public void GenericOverload()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -131,6 +132,50 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(inputFloat.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void GenericOverloadWithMultipleInputs()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputByte = runtime.AddNode<ValueConstant<byte>>();
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputBool = runtime.AddNode<ValueConstant<bool>>();
+            var genericConditional = runtime.AddNode<ValueConditional<byte>>();
+            runtime.AddExport(genericConditional);
+
+            genericConditional.Condition.Source = inputBool;
+
+            inputByte.Value = 42;
+            inputFloat.Value = 0.42f;
+
+            var overload = runtime.ConnectInput(genericConditional, nameof(genericConditional.OnTrue), inputByte);
+
+            Assert.IsTrue(overload.connected);
+
+            overload = runtime.ConnectInput(genericConditional, nameof(genericConditional.OnFalse), inputFloat);
+
+            Assert.IsTrue(overload.connected);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputFloat.Value, context.Values.Pop<float>());
+
+            inputBool.Value = true;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputByte.Value, context.Values.Pop<float>());
         }
 
         [TestMethod]
