@@ -27,6 +27,8 @@ namespace Spaghett.Runtimes.Execution
         public ushort CurrentFrameIndex => _currentFrameIndex;
         public bool CurrentFrameIsTop => _currentFrameIndex == (_allocatedFrames - 1);
 
+        public bool AbortExecution { get; set; }
+
         public IExecutionRuntime CurrentRuntime
         {
             get

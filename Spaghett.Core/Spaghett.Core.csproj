@@ -179,6 +179,7 @@
     <Compile Include="Execution Runtime\Events\IExecutionUpdateReceiver.cs" />
     <Compile Include="Execution Runtime\Events\IScopeEventListener.cs" />
     <Compile Include="Execution Runtime\Events\ScopeAddRemoveDispatcher.cs" />
+    <Compile Include="Execution Runtime\Exceptions\ExecutionAbortedException.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefListExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\StoreExecutionMetadata.cs" />

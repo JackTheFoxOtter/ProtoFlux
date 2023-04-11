@@ -679,6 +679,9 @@ namespace Spaghett.Runtimes.Execution
             {
                 do
                 {
+                    if (context.AbortExecution)
+                        throw new ExecutionAbortedException(this, operation, next, false);
+
                     var newNext = syncOperationSequences[next].Execute(context);
 
                     if (newNext is null)
@@ -708,6 +711,9 @@ namespace Spaghett.Runtimes.Execution
             {
                 do
                 {
+                    if (context.AbortExecution)
+                        throw new ExecutionAbortedException(this, operation, next, false);
+
                     if (next is ISyncOperation syncOperation)
                         next = syncOperationSequences[syncOperation].Execute(context);
                     else if (next is IAsyncOperation asyncOperation)
