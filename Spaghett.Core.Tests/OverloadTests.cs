@@ -36,6 +36,7 @@ namespace Spaghett.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreNotEqual(null, result.overload);
+            Assert.IsNotNull(result.cast);
 
             var addFloat = result.overload.GetSwappedNode(addInt);
 
