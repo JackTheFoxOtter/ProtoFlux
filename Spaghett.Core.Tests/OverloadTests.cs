@@ -412,6 +412,9 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(typeof(ValueMultiplex<float>), overload.GetSwappedNode(multiplex).GetType());
             Assert.AreEqual(typeof(ValueDemultiplex<float>), overload.GetSwappedNode(demultiplex).GetType());
 
+            var newMultiplex = overload.GetSwappedNode(multiplex);
+            var newDemultiplex = overload.GetSwappedNode(demultiplex);
+
             runtime.Rebuild();
 
             var context = new ExecutionContext();
@@ -422,6 +425,24 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(0f, context.Values.Pop<float>());
             Assert.AreEqual(input.Value, context.Values.Pop<float>());
+
+            var objectInput = runtime.AddNode<ObjectConstant<string>>();
+            objectInput.Value = "Test";
+
+            overload = runtime.ConnectInput(newDemultiplex, nameof(demultiplex.Value), objectInput).overload;
+
+            Assert.AreNotEqual(null, overload);
+            Assert.AreEqual(typeof(ObjectMultiplex<string>), overload.GetSwappedNode(newMultiplex).GetType());
+            Assert.AreEqual(typeof(ObjectDemultiplex<string>), overload.GetSwappedNode(newDemultiplex).GetType());
+
+            runtime.Rebuild();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(null, context.Objects.Pop<string>());
+            Assert.AreEqual(objectInput.Value, context.Objects.Pop<string>());
         }
 
         [TestMethod]
