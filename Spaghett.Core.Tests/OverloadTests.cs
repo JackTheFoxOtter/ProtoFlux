@@ -398,6 +398,7 @@ namespace Spaghett.Core.Tests
             multiplex.Inputs.AddInput(output0);
             multiplex.Inputs.AddInput(output1);
             multiplex.Inputs.AddInput(output2);
+            multiplex.Inputs.AddInput();
             multiplex.Inputs.AddInput(output3);
 
             runtime.AddExport(multiplex.Output);
@@ -414,6 +415,9 @@ namespace Spaghett.Core.Tests
 
             var newMultiplex = overload.GetSwappedNode(multiplex);
             var newDemultiplex = overload.GetSwappedNode(demultiplex);
+
+            Assert.AreEqual(4, newDemultiplex.OutputCount, "Number of outputs needs to be the same");
+            Assert.AreEqual(5 + 1, newMultiplex.InputCount, "Multiplex has 5 value inputs (one dummy one) + the index");
 
             runtime.Rebuild();
 
