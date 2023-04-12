@@ -292,6 +292,9 @@ namespace Spaghett.Core
 
         public ConnectionResult ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true, bool allowMergingGroups = false)
         {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+
             if (node.Runtime != this)
                 throw new InvalidOperationException($"Node {node} does not belong to runtime: {this}");
 
@@ -469,7 +472,10 @@ namespace Spaghett.Core
 
                     inputSource = inputSource.RemapOutput(remappedNodes).SkipImplicitCasts();
 
-                    ConnectInput(target, new ElementRef(targetListData.Index, -1), inputSource, false);
+                    if (inputSource != null)
+                        ConnectInput(target, new ElementRef(targetListData.Index, -1), inputSource, false);
+                    else
+                        target.GetInputList(targetListData.Index).AddInput(null);
                 }
             }
         }
