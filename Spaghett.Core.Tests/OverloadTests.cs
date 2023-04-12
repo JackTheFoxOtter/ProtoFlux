@@ -36,7 +36,7 @@ namespace Spaghett.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreNotEqual(null, result.overload);
-            Assert.IsNotNull(result.cast);
+            Assert.AreEqual(1, result.casts?.Count);
 
             var addFloat = result.overload.GetSwappedNode(addInt);
 
@@ -74,7 +74,7 @@ namespace Spaghett.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreNotEqual(null, result.overload);
-            Assert.IsNull(result.cast);
+            Assert.AreEqual(0, result.casts?.Count ?? 0);
 
             var swappedAdd = result.overload.GetSwappedNode(addInt);
 
@@ -82,7 +82,7 @@ namespace Spaghett.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreEqual(null, result.overload);
-            Assert.IsNotNull(result.cast);
+            Assert.AreEqual(1, result.casts?.Count ?? 0);
 
             runtime.Rebuild();
 

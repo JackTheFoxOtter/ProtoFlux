@@ -30,12 +30,14 @@ namespace Spaghett.Core
         Dictionary<INode, INode> swappedNodes = new Dictionary<INode, INode>();
         HashSet<INode> affectedEvaluatingNodes = new HashSet<INode>();
         HashSet<INode> affectedImpulsingNodes = new HashSet<INode>();
+        List<ICast> insertedCasts = new List<ICast>();
         NodeQueryAcceleration query;
 
         public bool OverloadedAnyNodes => overloads.Count > 0;
 
         public IEnumerable<KeyValuePair<INode, Type>> Overloads => overloads;
         public IEnumerable<KeyValuePair<INode, INode>> SwappedNodes => swappedNodes;
+        public List<ICast> InsertedCasts => insertedCasts;
 
         public INode GetSwappedNode(INode sourceNode) => swappedNodes[sourceNode];
 
@@ -103,7 +105,7 @@ namespace Spaghett.Core
             // Remap all the inputs and outputs
             foreach (var pair in swappedNodes)
             {
-                Runtime.TranslateInputs(pair.Value, pair.Key, swappedNodes);
+                Runtime.TranslateInputs(pair.Value, pair.Key, swappedNodes, insertedCasts);
                 Runtime.TranslateImpulses(pair.Value, pair.Key, swappedNodes);
                 Runtime.TranslateReferences(pair.Value, pair.Key, swappedNodes);
 

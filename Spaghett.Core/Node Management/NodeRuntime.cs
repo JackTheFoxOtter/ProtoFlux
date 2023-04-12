@@ -18,7 +18,7 @@ namespace Spaghett.Core
         public abstract bool RemoveNode(INode node);
         public abstract int RemoveNodes(Predicate<INode> predicate);
         public abstract INode GetNodeGeneric(int index);
-        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
+        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null, List<ICast> insertedCasts = null);
         public abstract void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> nodeReplcements = null);
         public abstract void TranslateReferences(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
 
@@ -428,13 +428,16 @@ namespace Spaghett.Core
 
                 var result = SetReference(node, referenceData.Name, target, false);
 
-                return result.Combine(ConnectionResult.Overload(overloadContext));
+                if (overloadContext.OverloadedAnyNodes)
+                    result = result.Combine(ConnectionResult.Overload(overloadContext));
+
+                return result;
             }
 
             return ConnectionResult.Failed($"Failed overload. Overload enabled: {overload}");
         }
 
-        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null)
+        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null, List<ICast> insertedCasts = null)
         {
             var sourceMetadata = source.Metadata;
             var targetMetadata = target.Metadata;
@@ -454,7 +457,10 @@ namespace Spaghett.Core
 
                 inputSource = inputSource.RemapOutput(remappedNodes).SkipImplicitCasts();
 
-                ConnectInput(target, new ElementRef(targetInput.Index), inputSource, false);
+                var result = ConnectInput(target, new ElementRef(targetInput.Index), inputSource, false);
+
+                if (result.casts != null)
+                    insertedCasts?.AddRange(result.casts);
             }
 
             for (int i = 0; i < sourceMetadata.DynamicInputCount; i++)
@@ -479,7 +485,12 @@ namespace Spaghett.Core
                     inputSource = inputSource.RemapOutput(remappedNodes).SkipImplicitCasts();
 
                     if (inputSource != null)
-                        ConnectInput(target, new ElementRef(targetListData.Index, -1), inputSource, false);
+                    {
+                        var result = ConnectInput(target, new ElementRef(targetListData.Index, -1), inputSource, false);
+
+                        if (result.casts != null)
+                            insertedCasts?.AddRange(result.casts);
+                    }
                     else
                         target.GetInputList(targetListData.Index).AddInput(null);
                 }

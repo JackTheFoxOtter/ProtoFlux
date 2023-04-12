@@ -19,9 +19,9 @@ namespace Spaghett.Core
         public readonly string failReason;
 
         /// <summary>
-        /// If a new cast node was inserted, it'll be referenced here
+        /// If a new cast nodes were inserted, they'll be referenced here
         /// </summary>
-        public readonly ICast cast;
+        public readonly List<ICast> casts;
 
         /// <summary>
         /// If the node was overloaded for the connection, this will hold the information about the
@@ -33,24 +33,50 @@ namespace Spaghett.Core
         {
             this.connected = connected;
 
-            cast = null;
+            casts = null;
             overload = null;
             this.failReason = failReason;
         }
 
         public ConnectionResult(ICast cast)
         {
-            this.cast = cast;
+            if (cast != null)
+                this.casts = new List<ICast>() { cast };
+            else
+                this.casts = null;
 
             connected = true;
             overload = null;
             failReason = null;
         }
 
+        public ConnectionResult(List<ICast> casts)
+        {
+            this.casts = casts;
+
+            connected = true;
+            overload = null;
+            failReason = null;
+        }
+
+        public ConnectionResult(NodeOverloadContext overload, List<ICast> casts)
+        {
+            this.overload = overload;
+            this.casts = casts;
+
+            connected = true;
+
+            failReason = null;
+        }
+
         public ConnectionResult(NodeOverloadContext overload, ICast cast = null)
         {
             this.overload = overload;
-            this.cast = cast;
+
+            if (cast != null)
+                this.casts = new List<ICast>() { cast };
+            else
+                this.casts = null;
 
             connected = true;
 
@@ -66,20 +92,28 @@ namespace Spaghett.Core
             if (overload != null && other.overload != null && overload != other.overload)
                 throw new InvalidOperationException("Cannot combine two connection results with different overload contexts");
 
-            if (cast != null && other.cast != null)
-                throw new InvalidOperationException("Cannot combine two connection results where both have resulted in a cast node");
+            List<ICast> newCasts;
+
+            if (casts != null && other.casts != null)
+            {
+                newCasts = new List<ICast>(casts);
+                newCasts.AddRange(other.casts);
+            }
+            else
+                newCasts = casts ?? other.casts;
 
             if (!connected)
                 return this;
 
-            return new ConnectionResult(overload ?? other.overload, cast ?? other.cast);
+            return new ConnectionResult(overload ?? other.overload, newCasts);
         }
 
         public static ConnectionResult Failed(string reason) => new ConnectionResult(false, reason);
         public static ConnectionResult Success => new ConnectionResult(true);
         public static ConnectionResult Cast(ICast cast) => new ConnectionResult(cast);
-        public static ConnectionResult Overload(NodeOverloadContext overload) => new ConnectionResult(overload);
+        public static ConnectionResult Casts(List<ICast> casts) => new ConnectionResult(casts);
+        public static ConnectionResult Overload(NodeOverloadContext overload) => new ConnectionResult(overload, overload.InsertedCasts);
 
-        public override string ToString() => $"Connected: {connected}. Cast: {cast}. Overload: {overload}. FailReason: {failReason}";
+        public override string ToString() => $"Connected: {connected}. Casts: {casts?.Count ?? 0}. Overload: {overload}. FailReason: {failReason}";
     }
 }
