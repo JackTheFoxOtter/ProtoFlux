@@ -54,6 +54,47 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void SimpleCast()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputInt = runtime.AddNode<ValueConstant<int>>();
+            var addInt = runtime.AddNode<TestAddNodeInt>();
+
+            runtime.AddExport(addInt);
+
+            inputFloat.Value = 0.42f;
+            inputInt.Value = 42;
+
+            // Connect float first to force the overload swap
+            var result = runtime.ConnectInput(addInt, nameof(addInt.B), inputFloat);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreNotEqual(null, result.overload);
+            Assert.IsNull(result.cast);
+
+            var swappedAdd = result.overload.GetSwappedNode(addInt);
+
+            result = runtime.ConnectInput(swappedAdd, nameof(addInt.A), inputInt);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreEqual(null, result.overload);
+            Assert.IsNotNull(result.cast);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputFloat.Value + inputInt.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
         public void ValueObjectOverloads()
         {
             var group = new NodeGroup("Group");
