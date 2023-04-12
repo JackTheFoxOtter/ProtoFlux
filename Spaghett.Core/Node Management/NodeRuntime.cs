@@ -349,8 +349,11 @@ namespace Spaghett.Core
 
                 if (overloadResult.IsSuccess)
                 {
-                    overloadContext.SwapNodes();
-                    node = overloadContext.GetSwappedNode(node);
+                    if (overloadContext.OverloadedAnyNodes)
+                    {
+                        overloadContext.SwapNodes();
+                        node = overloadContext.GetSwappedNode(node);
+                    }
                 }
                 else
                     return ConnectionResult.Failed($"Failed to overload: {overloadResult.failReason}");
@@ -366,7 +369,10 @@ namespace Spaghett.Core
                 if (!result.connected)
                     return result;
 
-                return result.Combine(ConnectionResult.Overload(overloadContext));
+                if (overloadContext.OverloadedAnyNodes)
+                    result = result.Combine(ConnectionResult.Overload(overloadContext));
+
+                return result;
             }
             else if (TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType))
             {

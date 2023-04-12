@@ -32,6 +32,8 @@ namespace Spaghett.Core
         HashSet<INode> affectedImpulsingNodes = new HashSet<INode>();
         NodeQueryAcceleration query;
 
+        public bool OverloadedAnyNodes => overloads.Count > 0;
+
         public IEnumerable<KeyValuePair<INode, Type>> Overloads => overloads;
         public IEnumerable<KeyValuePair<INode, INode>> SwappedNodes => swappedNodes;
 
