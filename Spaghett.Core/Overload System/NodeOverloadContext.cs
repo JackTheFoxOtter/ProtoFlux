@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.SqlServer.Server;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -37,6 +38,8 @@ namespace Spaghett.Core
 
         public IEnumerable<KeyValuePair<INode, Type>> Overloads => overloads;
         public IEnumerable<KeyValuePair<INode, INode>> SwappedNodes => swappedNodes;
+        public IEnumerable<INode> AffectedEvaluatingNodes => affectedEvaluatingNodes;
+        public IEnumerable<INode> AffectedImpulsingNodes => affectedImpulsingNodes;
         public List<InsertedCast> InsertedCasts => insertedCasts;
 
         public INode GetSwappedNode(INode sourceNode) => swappedNodes[sourceNode];
