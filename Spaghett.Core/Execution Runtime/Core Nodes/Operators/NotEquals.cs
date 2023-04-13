@@ -7,7 +7,7 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution.Nodes
 {
-    [NodeOverload("Core.Equals")]
+    [NodeOverload("Core.NotEquals")]
     public class ValueNotEquals<T> : ValueFunctionNode<ExecutionContext, bool>
         where T : unmanaged
     {
@@ -17,7 +17,7 @@ namespace Spaghett.Runtimes.Execution.Nodes
         protected override bool Compute(ExecutionContext context) => !EqualityComparer<T>.Default.Equals(A.ReadValue(context), B.ReadValue(context));
     }
 
-    [NodeOverload("Core.Equals")]
+    [NodeOverload("Core.NotEquals")]
     public class ObjectNotEquals<T> : ValueFunctionNode<ExecutionContext, bool>
     {
         public ObjectArgument<T> A;
