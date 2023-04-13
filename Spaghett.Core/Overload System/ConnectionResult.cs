@@ -6,6 +6,31 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
+    public readonly struct InsertedCast
+    {
+        /// <summary>
+        /// Instance of the cast node that was inserted
+        /// </summary>
+        public readonly ICast cast;
+
+        /// <summary>
+        /// Which node it was inserted for
+        /// </summary>
+        public readonly INode node;
+
+        /// <summary>
+        /// Which input of the node it was inserted for
+        /// </summary>
+        public readonly ElementRef input;
+
+        public InsertedCast(ICast cast, INode node, ElementRef input)
+        {
+            this.cast = cast;
+            this.node = node;
+            this.input = input;
+        }
+    }
+
     public readonly struct ConnectionResult
     {
         /// <summary>
@@ -21,7 +46,7 @@ namespace Spaghett.Core
         /// <summary>
         /// If a new cast nodes were inserted, they'll be referenced here
         /// </summary>
-        public readonly List<ICast> casts;
+        public readonly List<InsertedCast> casts;
 
         /// <summary>
         /// If the node was overloaded for the connection, this will hold the information about the
@@ -38,10 +63,10 @@ namespace Spaghett.Core
             this.failReason = failReason;
         }
 
-        public ConnectionResult(ICast cast)
+        public ConnectionResult(InsertedCast cast)
         {
-            if (cast != null)
-                this.casts = new List<ICast>() { cast };
+            if (cast.cast != null)
+                this.casts = new List<InsertedCast>() { cast };
             else
                 this.casts = null;
 
@@ -50,7 +75,7 @@ namespace Spaghett.Core
             failReason = null;
         }
 
-        public ConnectionResult(List<ICast> casts)
+        public ConnectionResult(List<InsertedCast> casts)
         {
             this.casts = casts;
 
@@ -59,7 +84,7 @@ namespace Spaghett.Core
             failReason = null;
         }
 
-        public ConnectionResult(NodeOverloadContext overload, List<ICast> casts)
+        public ConnectionResult(NodeOverloadContext overload, List<InsertedCast> casts)
         {
             this.overload = overload;
             this.casts = casts;
@@ -69,12 +94,12 @@ namespace Spaghett.Core
             failReason = null;
         }
 
-        public ConnectionResult(NodeOverloadContext overload, ICast cast = null)
+        public ConnectionResult(NodeOverloadContext overload, InsertedCast cast = default)
         {
             this.overload = overload;
 
-            if (cast != null)
-                this.casts = new List<ICast>() { cast };
+            if (cast.cast != null)
+                this.casts = new List<InsertedCast>() { cast };
             else
                 this.casts = null;
 
@@ -92,11 +117,11 @@ namespace Spaghett.Core
             if (overload != null && other.overload != null && overload != other.overload)
                 throw new InvalidOperationException("Cannot combine two connection results with different overload contexts");
 
-            List<ICast> newCasts;
+            List<InsertedCast> newCasts;
 
             if (casts != null && other.casts != null)
             {
-                newCasts = new List<ICast>(casts);
+                newCasts = new List<InsertedCast>(casts);
                 newCasts.AddRange(other.casts);
             }
             else
@@ -110,8 +135,8 @@ namespace Spaghett.Core
 
         public static ConnectionResult Failed(string reason) => new ConnectionResult(false, reason);
         public static ConnectionResult Success => new ConnectionResult(true);
-        public static ConnectionResult Cast(ICast cast) => new ConnectionResult(cast);
-        public static ConnectionResult Casts(List<ICast> casts) => new ConnectionResult(casts);
+        public static ConnectionResult Cast(InsertedCast cast) => new ConnectionResult(cast);
+        public static ConnectionResult Casts(List<InsertedCast> casts) => new ConnectionResult(casts);
         public static ConnectionResult Overload(NodeOverloadContext overload) => new ConnectionResult(overload, overload.InsertedCasts);
 
         public override string ToString() => $"Connected: {connected}. Casts: {casts?.Count ?? 0}. Overload: {overload}. FailReason: {failReason}";

@@ -18,7 +18,7 @@ namespace Spaghett.Core
         public abstract bool RemoveNode(INode node);
         public abstract int RemoveNodes(Predicate<INode> predicate);
         public abstract INode GetNodeGeneric(int index);
-        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null, List<ICast> insertedCasts = null);
+        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null, List<InsertedCast> insertedCasts = null);
         public abstract void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> nodeReplcements = null);
         public abstract void TranslateReferences(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
 
@@ -386,7 +386,7 @@ namespace Spaghett.Core
                     node.SetInputSource(input, (IOutput)castNode);
                     castNode.SetInputSource(0, source);
 
-                    return ConnectionResult.Cast((ICast)castNode);
+                    return ConnectionResult.Cast(new InsertedCast((ICast)castNode, node, input));
                 }
             }
 
@@ -437,7 +437,7 @@ namespace Spaghett.Core
             return ConnectionResult.Failed($"Failed overload. Overload enabled: {overload}");
         }
 
-        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null, List<ICast> insertedCasts = null)
+        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null, List<InsertedCast> insertedCasts = null)
         {
             var sourceMetadata = source.Metadata;
             var targetMetadata = target.Metadata;
