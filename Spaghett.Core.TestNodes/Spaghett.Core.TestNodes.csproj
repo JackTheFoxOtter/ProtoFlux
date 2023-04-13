@@ -70,6 +70,7 @@
     <Compile Include="TestEventDispatchNode.cs" />
     <Compile Include="TestExecutionOperationNode.cs" />
     <Compile Include="TestGenericExplicitOverloadMix.cs" />
+    <Compile Include="TestGenericTypeValidation.cs" />
     <Compile Include="TestGlobalGenericNode.cs" />
     <Compile Include="TestGlobalInheritance.cs" />
     <Compile Include="TestGlobalListUpdateNode.cs" />

@@ -221,7 +221,15 @@ namespace Spaghett.Core
             if (!type.IsGenericTypeDefinition)
                 type = type.GetGenericTypeDefinition();
 
-            return type.MakeGenericType(parameters);
+            var genericType = type.MakeGenericType(parameters);
+
+            var validationMethod = genericType.GetProperty("IsValidGenericType", 
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.FlattenHierarchy);
+
+            if (validationMethod != null && validationMethod.GetValue(null) is false)
+                return null;
+
+            return genericType;
         }
     }
 }

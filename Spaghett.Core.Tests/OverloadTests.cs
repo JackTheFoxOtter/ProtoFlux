@@ -178,6 +178,30 @@ namespace Spaghett.Core.Tests
         }
 
         [TestMethod]
+        public void GenericValidation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputBool = runtime.AddNode<ValueConstant<bool>>();
+            var node = runtime.AddNode<TestGenericTypeValidation<int>>();
+
+            runtime.AddExport(node);
+
+            var result = runtime.ConnectInput(node, nameof(node.Input), inputFloat);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreNotEqual(null, result.overload);
+
+            var newNode = result.overload.GetSwappedNode(node);
+
+            result = runtime.ConnectInput(newNode, nameof(node.Input), inputBool);
+
+            Assert.IsFalse(result.connected, "This node specifically forbids boolean as generic argument, should fail.");
+        }
+
+        [TestMethod]
         public void GenericOverloadWithMultipleInputs()
         {
             var group = new NodeGroup("Group");
