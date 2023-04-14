@@ -98,6 +98,9 @@ namespace Spaghett.Core.Tests
             for (int i = 0; i < runtime.NodeCount; i++)
                 runtime.GetNode(i).IndexInGroup = runtime.NodeCount - i - 1;
 
+            var dummyLocal3 = runtime.AddNode<LocalValue<int>>();
+            var dummyStore3 = runtime.AddNode<StoredValue<int>>();
+
             runtime.SortNodesByIndex();
             runtime.Rebuild();
 
@@ -112,6 +115,7 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(4, context.Values.Pop<int>(), "Store - Restored Scope - Iteration 4");
         }
 
+        [TestMethod]
         public void ObjectStoreAndCapture()
         {
             var group = new NodeGroup("Group");
@@ -190,12 +194,15 @@ namespace Spaghett.Core.Tests
             runtime.RunEvaluation(context);
             runtime.EndStackFrame(context);
 
-            Assert.AreEqual(1, context.Objects.Pop<string>(), "Local - Iteration Reset");
-            Assert.AreEqual(1, context.Objects.Pop<string>(), "Store - Iteration Reset");
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Local - Iteration Reset");
+            Assert.AreEqual("Test", context.Objects.Pop<string>(), "Store - Iteration Reset");
 
             // Re-order the nodes
             for (int i = 0; i < runtime.NodeCount; i++)
                 runtime.GetNode(i).IndexInGroup = runtime.NodeCount - i - 1;
+
+            var dummyLocal3 = runtime.AddNode<LocalObject<string>>();
+            var dummyStore3 = runtime.AddNode<StoredObject<string>>();
 
             runtime.SortNodesByIndex();
             runtime.Rebuild();

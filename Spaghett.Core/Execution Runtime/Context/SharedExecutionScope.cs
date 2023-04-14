@@ -92,6 +92,9 @@ namespace Spaghett.Runtimes.Execution
 
             RootScope = new ScopePoint();
 
+            _allocatedValueStoreSize = 0;
+            _allocatedObjectStoreSize = 0;
+
             return currentRoot;
         }
 

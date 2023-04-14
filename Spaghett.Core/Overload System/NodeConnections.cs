@@ -105,7 +105,12 @@ namespace Spaghett.Core
                 for (int j = 0; j < list.Count; j++)
                 {
                     var source = list.GetInputSource(j);
-                    typeList.Add(new InputType(source.GetActualConnectedType(), source.OwnerNode.Runtime));
+                    var elementType = source.GetActualConnectedType();
+
+                    if (elementType == null)
+                        typeList.Add(default);
+                    else
+                        typeList.Add(new InputType(elementType, source.OwnerNode.Runtime));
                 }
 
                 connections.listInputs.Add(node.GetInputListName(i), typeList);

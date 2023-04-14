@@ -13,13 +13,15 @@ namespace Spaghett.Core
 
         public NodeConnections Connections { get; private set; }
         public NodeRuntime Runtime { get; private set; }
+        public bool AllowMergingGroups { get; private set; }
 
         Dictionary<Type, Type> genericParameters = null;
 
-        public OverloadSearchContext(NodeConnections connections, NodeRuntime runtime)
+        public OverloadSearchContext(NodeConnections connections, NodeRuntime runtime, bool allowMergingGroups)
         {
             Connections = connections;
             Runtime = runtime;
+            AllowMergingGroups = allowMergingGroups;
         }
 
         public Type GetCompatibleNodeType(Type type) => Runtime.GetCompatibleNodeType(type);
@@ -31,7 +33,13 @@ namespace Spaghett.Core
 
         public bool CanTargetRuntime(InputMetadataBase input, NodeRuntime targetRuntime)
         {
-            return NodeRuntime.CanTargetRuntime(Runtime, input.CrossRuntime, targetRuntime);
+            if (NodeRuntime.CanTargetRuntime(Runtime, input.CrossRuntime, targetRuntime))
+                return true;
+
+            if (AllowMergingGroups && NodeRuntime.AreSameRuntimeTypes(Runtime, targetRuntime))
+                return true;
+
+            return false;
         }
 
         public bool CanAccomodate(Type source, Type target)
@@ -213,7 +221,15 @@ namespace Spaghett.Core
             if (!type.IsGenericTypeDefinition)
                 type = type.GetGenericTypeDefinition();
 
-            return type.MakeGenericType(parameters);
+            var genericType = type.MakeGenericType(parameters);
+
+            var validationMethod = genericType.GetProperty("IsValidGenericType", 
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.FlattenHierarchy);
+
+            if (validationMethod != null && validationMethod.GetValue(null) is false)
+                return null;
+
+            return genericType;
         }
     }
 }

@@ -679,6 +679,9 @@ namespace Spaghett.Runtimes.Execution
             {
                 do
                 {
+                    if (context.AbortExecution)
+                        throw new ExecutionAbortedException(this, operation, next, false);
+
                     var newNext = syncOperationSequences[next].Execute(context);
 
                     if (newNext is null)
@@ -692,7 +695,7 @@ namespace Spaghett.Runtimes.Execution
             }
             catch(KeyNotFoundException ex)
             {
-                throw new Exception($"Sequence is not built for next operation: {next}");
+                throw new Exception($"Sequence is not built for next operation: {next}\nOn Group: {Group}\nStarting operation: {operation}");
             }
 
             context.UnpinFrame();
@@ -708,6 +711,9 @@ namespace Spaghett.Runtimes.Execution
             {
                 do
                 {
+                    if (context.AbortExecution)
+                        throw new ExecutionAbortedException(this, operation, next, false);
+
                     if (next is ISyncOperation syncOperation)
                         next = syncOperationSequences[syncOperation].Execute(context);
                     else if (next is IAsyncOperation asyncOperation)
@@ -1004,27 +1010,28 @@ namespace Spaghett.Runtimes.Execution
                 ((NestedNode<C>)nestedNode).MapGlobals(globals, context);
         }
 
-        public void RestoreSharedScope(ScopePoint rootScope, C context, byte[] values, object[] objects)
+        public int RestoreSharedScope(ScopePoint rootScope, C context, byte[] values, object[] objects)
         {
             var nested = rootScope.GetNestedScope(new ScopeKey(this));
 
             if (nested == null)
-                return;
+                return 0;
 
             BeginStackFrame(context);
 
-            RestoreSharedScopeInternal(nested, context, values, objects);
+            var count = RestoreSharedScopeInternal(nested, context, values, objects);
 
             EndStackFrame(context);
+
+            return count;
         }
 
-        void RestoreSharedScopeInternal(ScopePoint point, C context, byte[] values, object[] objects)
+        int RestoreSharedScopeInternal(ScopePoint point, C context, byte[] values, object[] objects)
         {
+            int restoredCount = 0;
+
             if (ValueStoreSize > 0 || ObjectStoreSize > 0)
             {
-                int valuesOffset = 0;
-                int objectsOffset = 0;
-
                 foreach (var node in Nodes)
                 {
                     // we can ignore nodes if they have no stores
@@ -1035,28 +1042,33 @@ namespace Spaghett.Runtimes.Execution
 
                     if(offset != null)
                     {
+                        bool restored = false;
+
                         // copy the data
                         if (node.FixedValueStoresSize > 0)
                         {
-                            var valueOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
+                            var capturedOffset = point.ValuesStoreOffset + offset.Value.valuesOffset;
 
-                            Array.Copy(values, valueOffset, context.SharedScope.ValuesStore,
-                                context.CurrentScope.ValuesStoreOffset + valuesOffset,
+                            Array.Copy(values, capturedOffset, context.SharedScope.ValuesStore,
+                                context.CurrentScope.ValuesStoreOffset + node.ValueStoreStartOffset,
                                 node.FixedValueStoresSize);
 
-                            valuesOffset += node.FixedValueStoresSize;
+                            restored = true;
                         }
 
                         if(node.FixedObjectStoresSize > 0)
                         {
-                            var objectOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
+                            var capturedOffset = point.ObjectsStoreOffset + offset.Value.objectsOffset;
 
-                            Array.Copy(objects, objectOffset, context.SharedScope.ObjectsStore,
-                                context.CurrentScope.ObjectsStoreOffset + objectsOffset,
+                            Array.Copy(objects, capturedOffset, context.SharedScope.ObjectsStore,
+                                context.CurrentScope.ObjectsStoreOffset + node.ObjectStoreStartOffset,
                                 node.FixedObjectStoresSize);
 
-                            objectsOffset += node.FixedObjectStoresSize;
+                            restored = true;
                         }
+
+                        if (restored)
+                            restoredCount++;
                     }
                 }
             }
@@ -1070,10 +1082,12 @@ namespace Spaghett.Runtimes.Execution
                     var nestedNode = (NestedNode<C>)nested;
 
                     nestedNode.EnterTargetFrame(context);
-                    nestedNode.Target.RestoreSharedScopeInternal(nestedScope, context, values, objects);
+                    restoredCount += nestedNode.Target.RestoreSharedScopeInternal(nestedScope, context, values, objects);
                     nestedNode.ExitTargetFrame(context);
                 }
             }
+
+            return restoredCount;
         }
 
         #endregion

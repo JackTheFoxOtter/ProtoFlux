@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.SqlServer.Server;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,6 +7,21 @@ using System.Threading.Tasks;
 
 namespace Spaghett.Core
 {
+    public readonly struct OverloadResult
+    {
+        public bool IsSuccess => failReason == null;
+
+        public readonly string failReason;
+
+        OverloadResult(string errorReason)
+        {
+            this.failReason = errorReason;
+        }
+
+        public static OverloadResult Success => new OverloadResult(null);
+        public static OverloadResult Fail(string reason) => new OverloadResult(reason);
+    }
+
     public class NodeOverloadContext
     {
         public NodeGroup Group { get; private set; }
@@ -15,9 +31,16 @@ namespace Spaghett.Core
         Dictionary<INode, INode> swappedNodes = new Dictionary<INode, INode>();
         HashSet<INode> affectedEvaluatingNodes = new HashSet<INode>();
         HashSet<INode> affectedImpulsingNodes = new HashSet<INode>();
+        List<InsertedCast> insertedCasts = new List<InsertedCast>();
         NodeQueryAcceleration query;
 
+        public bool OverloadedAnyNodes => overloads.Count > 0;
+
         public IEnumerable<KeyValuePair<INode, Type>> Overloads => overloads;
+        public IEnumerable<KeyValuePair<INode, INode>> SwappedNodes => swappedNodes;
+        public IEnumerable<INode> AffectedEvaluatingNodes => affectedEvaluatingNodes;
+        public IEnumerable<INode> AffectedImpulsingNodes => affectedImpulsingNodes;
+        public List<InsertedCast> InsertedCasts => insertedCasts;
 
         public INode GetSwappedNode(INode sourceNode) => swappedNodes[sourceNode];
 
@@ -27,17 +50,17 @@ namespace Spaghett.Core
             this.Runtime = runtime;
         }
 
-        public bool TryOverload(INode node, NodeConnections connections)
+        public OverloadResult TryOverload(INode node, NodeConnections connections, bool allowMergingGroups = false)
         {
-            var context = new OverloadSearchContext(connections, Runtime);
+            var context = new OverloadSearchContext(connections, Runtime, allowMergingGroups);
             var overload = NodeOverloadHelper.FindOverload(node.Overload, context);
 
             if (overload == null)
-                return false;
+                return OverloadResult.Fail("No overload found");
 
             // Overload is the same as current type, no need to swap
             if (overload == node.GetType())
-                return true;
+                return OverloadResult.Success;
 
             // Overload found! Register it and then figure out which nodes are affected by this recursively
             overloads[node] = overload;
@@ -56,12 +79,17 @@ namespace Spaghett.Core
                     continue;
                 }
 
-                if (!TryOverload(referencingNode, modifiedConnections))
-                    return false;
+                // Do not allow merging groups on any referencing nodes - this would mean that somehow the group has
+                // nodes that belong to different groups, which is an error. When merging groups, only the initial node
+                // that is being connected to can belong to a different group - the new connection will bridge the new nodes
+                var overloadResult = TryOverload(referencingNode, modifiedConnections, false);
+
+                if (!overloadResult.IsSuccess)
+                    return OverloadResult.Fail($"Failed to overload referencing node: {referencingNode}. Inner reason: " + overloadResult.failReason);
             }
 
             // managed to overload all nested stuff successfully
-            return true;
+            return OverloadResult.Success;
         }
 
         public void SwapNodes()
@@ -80,7 +108,7 @@ namespace Spaghett.Core
             // Remap all the inputs and outputs
             foreach (var pair in swappedNodes)
             {
-                Runtime.TranslateInputs(pair.Value, pair.Key, swappedNodes);
+                Runtime.TranslateInputs(pair.Value, pair.Key, swappedNodes, insertedCasts);
                 Runtime.TranslateImpulses(pair.Value, pair.Key, swappedNodes);
                 Runtime.TranslateReferences(pair.Value, pair.Key, swappedNodes);
 

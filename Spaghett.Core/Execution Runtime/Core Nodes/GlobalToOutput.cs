@@ -8,12 +8,15 @@ using Spaghett.Core;
 namespace Spaghett.Runtimes.Execution.Nodes
 {
     [NodeOverload("Core.GlobalToOutput")]
-    public class GlobalToValueOutput<T> : ValueFunctionNode<ExecutionContext, T>
+    public class GlobalToValueOutput<T> : ValueFunctionNode<ExecutionContext, T>, IVariable<ExecutionContext, T>
         where T : unmanaged
     {
         public readonly GlobalRef<T> Global;
 
-        protected override T Compute(ExecutionContext context) => context.CurrentScope.ReadGlobal<T>(Global);
+        public T Read(ExecutionContext context) => Global.Read(context);
+        public bool Write(T value, ExecutionContext context) => Global.Write(value, context);
+
+        protected override T Compute(ExecutionContext context) => Global.Read(context);
 
         void OnGlobalChanged(T value, ExecutionContext context)
         {
@@ -22,11 +25,14 @@ namespace Spaghett.Runtimes.Execution.Nodes
     }
 
     [NodeOverload("Core.GlobalToOutput")]
-    public class GlobalToObjectOutput<T> : ObjectFunctionNode<ExecutionContext, T>
+    public class GlobalToObjectOutput<T> : ObjectFunctionNode<ExecutionContext, T>, IVariable<ExecutionContext, T>
     {
         public readonly GlobalRef<T> Global;
 
-        protected override T Compute(ExecutionContext context) => context.CurrentScope.ReadGlobal<T>(Global);
+        public T Read(ExecutionContext context) => Global.Read(context);
+        public bool Write(T value, ExecutionContext context) => Global.Write(value, context);
+
+        protected override T Compute(ExecutionContext context) => Global.Read(context);
 
         void OnGlobalChanged(T value, ExecutionContext context)
         {

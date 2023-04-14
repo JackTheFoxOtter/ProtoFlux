@@ -4,6 +4,8 @@ using Spaghett.Runtimes.Execution.Nodes;
 using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
 using Spaghett.Core.TestNodes;
 using NuGet.Frameworks;
+using System.IO.Pipes;
+using Spaghett.Runtimes.Execution.Nodes.Casts;
 
 namespace Spaghett.Core.Tests
 {
@@ -34,11 +36,53 @@ namespace Spaghett.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreNotEqual(null, result.overload);
+            Assert.AreEqual(1, result.casts?.Count);
 
             var addFloat = result.overload.GetSwappedNode(addInt);
 
             Assert.AreNotEqual(addInt, addFloat);
             Assert.AreEqual(typeof(TestAddNodeFloat), addFloat.GetType());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputFloat.Value + inputInt.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void SimpleCast()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputInt = runtime.AddNode<ValueConstant<int>>();
+            var addInt = runtime.AddNode<TestAddNodeInt>();
+
+            runtime.AddExport(addInt);
+
+            inputFloat.Value = 0.42f;
+            inputInt.Value = 42;
+
+            // Connect float first to force the overload swap
+            var result = runtime.ConnectInput(addInt, nameof(addInt.B), inputFloat);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreNotEqual(null, result.overload);
+            Assert.AreEqual(0, result.casts?.Count ?? 0);
+
+            var swappedAdd = result.overload.GetSwappedNode(addInt);
+
+            result = runtime.ConnectInput(swappedAdd, nameof(addInt.A), inputInt);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreEqual(null, result.overload);
+            Assert.AreEqual(1, result.casts?.Count ?? 0);
 
             runtime.Rebuild();
 
@@ -68,25 +112,25 @@ namespace Spaghett.Core.Tests
             var overloadedRelay = overload.GetSwappedNode(relay);
             Assert.AreEqual(typeof(ValueRelay<float>), overloadedRelay.GetType());
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputListInt).overload;
+            overload = runtime.ConnectInput(overloadedRelay, nameof(relay.Input), inputListInt).overload;
             Assert.AreNotEqual(null, overload);
-            overloadedRelay = overload.GetSwappedNode(relay);
+            overloadedRelay = overload.GetSwappedNode(overloadedRelay);
             Assert.AreEqual(typeof(ObjectRelay<List<int>>), overloadedRelay.GetType());
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputInt).overload;
+            overload = runtime.ConnectInput(overloadedRelay, nameof(relay.Input), inputInt).overload;
             Assert.AreNotEqual(null, overload);
-            overloadedRelay = overload.GetSwappedNode(relay);
+            overloadedRelay = overload.GetSwappedNode(overloadedRelay);
             Assert.AreEqual(typeof(ValueRelay<int>), overloadedRelay.GetType());
 
 
-            overload = runtime.ConnectInput(relay, nameof(relay.Input), inputString).overload;
+            overload = runtime.ConnectInput(overloadedRelay, nameof(relay.Input), inputString).overload;
             Assert.AreNotEqual(null, overload);
-            overloadedRelay = overload.GetSwappedNode(relay);
+            overloadedRelay = overload.GetSwappedNode(overloadedRelay);
             Assert.AreEqual(typeof(ObjectRelay<string>), overloadedRelay.GetType());
         }
 
         [TestMethod]
-        public void GenericOverloadTest()
+        public void GenericOverload()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -131,6 +175,141 @@ namespace Spaghett.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(inputFloat.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void GenericValidation()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputBool = runtime.AddNode<ValueConstant<bool>>();
+            var node = runtime.AddNode<TestGenericTypeValidation<int>>();
+
+            runtime.AddExport(node);
+
+            var result = runtime.ConnectInput(node, nameof(node.Input), inputFloat);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreNotEqual(null, result.overload);
+
+            var newNode = result.overload.GetSwappedNode(node);
+
+            result = runtime.ConnectInput(newNode, nameof(node.Input), inputBool);
+
+            Assert.IsFalse(result.connected, "This node specifically forbids boolean as generic argument, should fail.");
+        }
+
+        [TestMethod]
+        public void GenericOverloadWithMultipleInputs()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputByte = runtime.AddNode<ValueConstant<byte>>();
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputBool = runtime.AddNode<ValueConstant<bool>>();
+            var genericConditional = runtime.AddNode<ValueConditional<byte>>();
+            runtime.AddExport(genericConditional);
+
+            genericConditional.Condition.Source = inputBool;
+
+            inputByte.Value = 42;
+            inputFloat.Value = 0.42f;
+
+            var overload = runtime.ConnectInput(genericConditional, nameof(genericConditional.OnTrue), inputByte);
+
+            Assert.IsTrue(overload.connected);
+
+            overload = runtime.ConnectInput(genericConditional, nameof(genericConditional.OnFalse), inputFloat);
+
+            Assert.IsTrue(overload.connected);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputFloat.Value, context.Values.Pop<float>());
+
+            inputBool.Value = true;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputByte.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void ExplicitGenericOverloadMix()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputInt = runtime.AddNode<ValueConstant<int>>();
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputBool = runtime.AddNode<ValueConstant<bool>>();
+            var mix = runtime.AddNode<TestOverloadGeneric<byte>>();
+            runtime.AddExport(mix);
+
+            mix.Condition.Source = inputBool;
+
+            inputInt.Value = 42;
+            inputFloat.Value = 0.42f;
+
+            var overload = runtime.ConnectInput(mix, nameof(mix.OnFalse), inputInt);
+
+            Assert.IsTrue(overload.connected);
+
+            var newMix = overload.overload.GetSwappedNode(mix);
+
+            overload = runtime.ConnectInput(newMix, nameof(mix.OnTrue), inputFloat);
+
+            Assert.IsTrue(overload.connected);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputInt.Value, context.Values.Pop<float>());
+
+            inputBool.Value = true;
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(inputFloat.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void GenericOverloadWithInvalidInput()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputByte = runtime.AddNode<ValueConstant<byte>>();
+            var inputString = runtime.AddNode<ObjectConstant<string>>();
+            var box = runtime.AddNode<Box<byte>>();
+
+            runtime.AddExport(box);
+
+            var overload = runtime.ConnectInput(box, nameof(box.Input), inputByte);
+
+            Assert.IsTrue(overload.connected);
+
+            overload = runtime.ConnectInput(box, nameof(box.Input), inputString);
+
+            Assert.IsFalse(overload.connected);
         }
 
         [TestMethod]
@@ -206,7 +385,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(float), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<float>), context.GetOverloadedType(node));
 
 
@@ -215,7 +394,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(ushort), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<int>), context.GetOverloadedType(node));
 
 
@@ -224,7 +403,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(sbyte), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<short>), context.GetOverloadedType(node));
 
 
@@ -233,7 +412,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<int>), context.GetOverloadedType(node));
 
 
@@ -242,7 +421,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(ulong), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(int), runtime);
 
-            Assert.IsTrue(context.TryOverload(node, connections));
+            Assert.IsTrue(context.TryOverload(node, connections).IsSuccess);
             Assert.AreEqual(typeof(ValueConditional<float>), context.GetOverloadedType(node));
 
 
@@ -251,7 +430,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(byte), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(bool), runtime);
 
-            Assert.IsFalse(context.TryOverload(node, connections));
+            Assert.IsFalse(context.TryOverload(node, connections).IsSuccess);
 
 
             context = new NodeOverloadContext(group, runtime);
@@ -259,7 +438,7 @@ namespace Spaghett.Core.Tests
             connections.SetInput(nameof(node.OnTrue), typeof(bool), runtime);
             connections.SetInput(nameof(node.OnFalse), typeof(string), runtime);
 
-            Assert.IsFalse(context.TryOverload(node, connections));
+            Assert.IsFalse(context.TryOverload(node, connections).IsSuccess);
         }
 
         [TestMethod]
@@ -285,6 +464,7 @@ namespace Spaghett.Core.Tests
             multiplex.Inputs.AddInput(output0);
             multiplex.Inputs.AddInput(output1);
             multiplex.Inputs.AddInput(output2);
+            multiplex.Inputs.AddInput();
             multiplex.Inputs.AddInput(output3);
 
             runtime.AddExport(multiplex.Output);
@@ -299,6 +479,12 @@ namespace Spaghett.Core.Tests
             Assert.AreEqual(typeof(ValueMultiplex<float>), overload.GetSwappedNode(multiplex).GetType());
             Assert.AreEqual(typeof(ValueDemultiplex<float>), overload.GetSwappedNode(demultiplex).GetType());
 
+            var newMultiplex = overload.GetSwappedNode(multiplex);
+            var newDemultiplex = overload.GetSwappedNode(demultiplex);
+
+            Assert.AreEqual(4, newDemultiplex.OutputCount, "Number of outputs needs to be the same");
+            Assert.AreEqual(5 + 1, newMultiplex.InputCount, "Multiplex has 5 value inputs (one dummy one) + the index");
+
             runtime.Rebuild();
 
             var context = new ExecutionContext();
@@ -309,6 +495,24 @@ namespace Spaghett.Core.Tests
 
             Assert.AreEqual(0f, context.Values.Pop<float>());
             Assert.AreEqual(input.Value, context.Values.Pop<float>());
+
+            var objectInput = runtime.AddNode<ObjectConstant<string>>();
+            objectInput.Value = "Test";
+
+            overload = runtime.ConnectInput(newDemultiplex, nameof(demultiplex.Value), objectInput).overload;
+
+            Assert.AreNotEqual(null, overload);
+            Assert.AreEqual(typeof(ObjectMultiplex<string>), overload.GetSwappedNode(newMultiplex).GetType());
+            Assert.AreEqual(typeof(ObjectDemultiplex<string>), overload.GetSwappedNode(newDemultiplex).GetType());
+
+            runtime.Rebuild();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(null, context.Objects.Pop<string>());
+            Assert.AreEqual(objectInput.Value, context.Objects.Pop<string>());
         }
 
         [TestMethod]

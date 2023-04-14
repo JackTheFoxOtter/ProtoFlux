@@ -91,6 +91,12 @@ namespace Spaghett.Runtimes.Execution
 
             orderedEvents.RemoveRange(0, orderedEventCount);
             unorderedEvents.RemoveRange(0, unorderedEventCount);
+
+            // If new events were registered during the dispatching, then call the event again, to make sure that those events
+            // are not lost. If system using this dispatcher depends on knowing when events are registered after dispatch, this would
+            // effectively lead to the events being "stuck", because on the next event, the dispatcher won't be empty
+            if (!IsEmpty)
+                FirstEventRegistered?.Invoke();
         }
 
         public void ClearEvents()

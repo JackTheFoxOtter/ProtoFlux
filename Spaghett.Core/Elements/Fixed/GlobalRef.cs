@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Spaghett.Runtimes.Execution;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -53,5 +54,11 @@ namespace Spaghett.Core
             if (_global != null)
                 Global = null;
         }
+    }
+
+    public static class GlobalRefHelper
+    {
+        public static T Read<T>(this GlobalRef<T> global, ExecutionContext context) => context.CurrentScope.ReadGlobal<T>(global);
+        public static bool Write<T>(this GlobalRef<T> global, T value, ExecutionContext context) => context.CurrentScope.WriteGlobal<T>(global, value);
     }
 }

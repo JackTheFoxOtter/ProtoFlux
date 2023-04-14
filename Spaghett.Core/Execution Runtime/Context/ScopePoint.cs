@@ -114,6 +114,29 @@ namespace Spaghett.Runtimes.Execution
             return typedGlobal.Value;
         }
 
+        public bool WriteGlobal<T>(GlobalRef<T> globalRef, T value)
+        {
+            if (globalRef.Global == null)
+                return false;
+
+            return WriteGlobal<T>(globalRef.Global.Index, value);
+        }
+
+        public bool WriteGlobal<T>(int index, T value)
+        {
+            if (_mappedGlobals == null)
+                return false;
+
+            var global = _mappedGlobals[index];
+
+            if (global == null)
+                return false;
+
+            var typedGlobal = (IGlobalValue<T>)global;
+
+            return typedGlobal.SetValue(value);
+        }
+
         public bool HasAnyStoreDataInHierarchy()
         {
             if (!IsRoot && (Runtime.ValueStoreSize > 0 || Runtime.ObjectStoreSize > 0))

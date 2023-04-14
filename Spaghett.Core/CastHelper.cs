@@ -21,31 +21,40 @@ namespace Spaghett.Core
             var _objectCasts = new List<Type>();
 
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-                foreach (var type in assembly.GetTypes())
+            {
+                try
                 {
-                    if (type.IsAbstract || type.IsValueType)
-                        continue;
-
-                    foreach (var cast in type.GetCustomAttributes<ValueCastAttribute>(true))
+                    foreach (var type in assembly.GetTypes())
                     {
-                        if(!_valueCasts.TryGetValue(cast.From, out var map))
+                        if (type.IsAbstract || type.IsValueType)
+                            continue;
+
+                        foreach (var cast in type.GetCustomAttributes<ValueCastAttribute>(true))
                         {
-                            map = new Dictionary<Type, List<Type>>();
-                            _valueCasts.Add(cast.From, map);
+                            if (!_valueCasts.TryGetValue(cast.From, out var map))
+                            {
+                                map = new Dictionary<Type, List<Type>>();
+                                _valueCasts.Add(cast.From, map);
+                            }
+
+                            if (!map.TryGetValue(cast.To, out var list))
+                            {
+                                list = new List<Type>();
+                                map.Add(cast.To, list);
+                            }
+
+                            list.Add(type);
                         }
 
-                        if(!map.TryGetValue(cast.To, out var list))
-                        {
-                            list = new List<Type>();
-                            map.Add(cast.To, list);
-                        }
-
-                        list.Add(type);
+                        if (type.GetCustomAttribute<ObjectCastAttribute>(true) != null)
+                            _objectCasts.Add(type);
                     }
-
-                    if (type.GetCustomAttribute<ObjectCastAttribute>(true) != null)
-                        _objectCasts.Add(type);
                 }
+                catch(ReflectionTypeLoadException)
+                {
+
+                }
+            }
 
             valueCasts = _valueCasts;
             objectCasts = _objectCasts;

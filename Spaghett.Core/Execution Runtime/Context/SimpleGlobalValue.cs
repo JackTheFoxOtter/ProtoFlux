@@ -14,6 +14,7 @@ namespace Spaghett.Runtimes.Execution
     public class SimpleGlobalValue<T> : IGlobalValue<T>
     {
         public T Value { get; private set; }
+        public object BoxedValue => Value;
         public bool IsWriteable => true;
         public Type ValueType => typeof(T);
         public bool SetValue(T newValue)

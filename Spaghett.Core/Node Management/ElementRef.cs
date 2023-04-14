@@ -25,5 +25,15 @@ namespace Spaghett.Core
             this.index = (short)index;
             this.listIndex = (short)listIndex;
         }
+
+        public override string ToString()
+        {
+            if (!IsDynamic)
+                return $"Fixed[{index}]";
+            else if (!AddToList)
+                return $"List[{listIndex}][{index}]";
+            else
+                return $"List[{listIndex}]->Add";
+        }
     }
 }

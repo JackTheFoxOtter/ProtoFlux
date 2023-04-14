@@ -8,6 +8,7 @@ using Spaghett.Core;
 
 namespace Spaghett.Runtimes.Execution.Nodes
 {
+    [NodeOverload("Core.Box")]
     public class Box<T> : ObjectFunctionNode<ExecutionContext, object>
         where T : unmanaged
     {

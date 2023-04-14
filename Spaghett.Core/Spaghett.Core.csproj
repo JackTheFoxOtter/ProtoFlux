@@ -167,6 +167,7 @@
     <Compile Include="Execution Runtime\Core Nodes\StoredValue.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Unbox.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Write.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\WriteGlobal.cs" />
     <Compile Include="Execution Runtime\Core Nodes\WriteLatch.cs" />
     <Compile Include="Execution Runtime\Elements\IStore.cs" />
     <Compile Include="Execution Runtime\Elements\ObjectStore.cs" />
@@ -179,6 +180,7 @@
     <Compile Include="Execution Runtime\Events\IExecutionUpdateReceiver.cs" />
     <Compile Include="Execution Runtime\Events\IScopeEventListener.cs" />
     <Compile Include="Execution Runtime\Events\ScopeAddRemoveDispatcher.cs" />
+    <Compile Include="Execution Runtime\Exceptions\ExecutionAbortedException.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\GlobalRefListExecutionMetadata.cs" />
     <Compile Include="Execution Runtime\Metadata\StoreExecutionMetadata.cs" />
