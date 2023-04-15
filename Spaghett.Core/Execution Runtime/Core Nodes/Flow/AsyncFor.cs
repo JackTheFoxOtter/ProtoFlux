@@ -42,6 +42,8 @@ namespace Spaghett.Runtimes.Execution.Nodes
                     Iteration.Write(i, context);
                     await LoopIteration.ExecuteAsync(context);
                 }
+
+                Iteration.Write(0, context);
             }
 
             return LoopEnd.Target;
