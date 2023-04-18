@@ -137,7 +137,7 @@ namespace ProtoFlux.Core.Tests
 
 
         [TestMethod]
-        public void SimpleInterfaceToObjectCast()
+        public void SimpleExplicitObjectCast()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -158,9 +158,13 @@ namespace ProtoFlux.Core.Tests
             Assert.AreEqual(null, result.overload, "No overloading will happen because node is already at the right type");
             Assert.AreEqual(0, result.casts?.Count ?? 0, "No casting will happen because input is already of the right type");
 
-            result = runtime.ConnectInput(equals, nameof(equals.B), inputIList);
+            result = runtime.ConnectInput(equals, nameof(equals.B), inputIList, explicitCast: false);
 
-            Assert.IsTrue(result.connected, "Input is castable, should connect");
+            Assert.IsFalse(result.connected, "Without explicit cast enabled, we cannot force interface to specific object");
+
+            result = runtime.ConnectInput(equals, nameof(equals.B), inputIList, explicitCast: true);
+
+            Assert.IsTrue(result.connected, "Input is explicit castable, should connect");
             Assert.AreEqual(null, result.overload, "Since there's already input connected, overload will not occur");
             Assert.AreEqual(1, result.casts?.Count ?? 0, "Cast should be inserted");
 
