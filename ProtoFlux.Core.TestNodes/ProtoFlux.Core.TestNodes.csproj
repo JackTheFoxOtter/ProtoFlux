@@ -1,0 +1,126 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{F4748A8D-A8FD-46A0-B9FB-EA5238274555}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>ProtoFlux.Core.TestNodes</RootNamespace>
+    <AssemblyName>ProtoFlux.Core.TestNodes</AssemblyName>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="InheritedStoreTestNode.cs" />
+    <Compile Include="TestAddNode.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="TestAndNode.cs" />
+    <Compile Include="TestAsyncDefaultValueNode.cs" />
+    <Compile Include="TestAsyncImpulseNode.cs" />
+    <Compile Include="TestAsyncResumptionNode.cs" />
+    <Compile Include="TestCaptureContextNode.cs" />
+    <Compile Include="TestCastNodes.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>TestCastNodes.tt</DependentUpon>
+    </Compile>
+    <Compile Include="TestChangeListener.cs" />
+    <Compile Include="TestChangeSource.cs" />
+    <Compile Include="TestComparisonNode.cs" />
+    <Compile Include="TestConditionalNode.cs" />
+    <Compile Include="TestContinuousChange.cs" />
+    <Compile Include="TestDefaultStructNode.cs" />
+    <Compile Include="TestDualActionNode.cs" />
+    <Compile Include="TestDynamicOutputNode.cs" />
+    <Compile Include="TestEvaluateOnAsyncImpulseNode.cs" />
+    <Compile Include="TestEvaluateOnCall.cs" />
+    <Compile Include="TestEvaluateOnImpulseNode.cs" />
+    <Compile Include="TestEventDispatchNode.cs" />
+    <Compile Include="TestExecutionOperationNode.cs" />
+    <Compile Include="TestGenericExplicitOverloadMix.cs" />
+    <Compile Include="TestGenericTypeValidation.cs" />
+    <Compile Include="TestGlobalGenericNode.cs" />
+    <Compile Include="TestGlobalInheritance.cs" />
+    <Compile Include="TestGlobalListUpdateNode.cs" />
+    <Compile Include="TestGlobalUpdateNode.cs" />
+    <Compile Include="TestImpulseNode.cs" />
+    <Compile Include="TestMultiInputDefaultValue.cs" />
+    <Compile Include="TestMultiInputNode.cs" />
+    <Compile Include="TestMultiOutputNode.cs" />
+    <Compile Include="TestMultiplyNode.cs" />
+    <Compile Include="TestContinuationList.cs" />
+    <Compile Include="TestPossibleContiuationsFlow.cs" />
+    <Compile Include="TestResumptionNode.cs" />
+    <Compile Include="TestScopeEventNode.cs" />
+    <Compile Include="TestStringConcatNode.cs" />
+    <Compile Include="TestStringLength.cs" />
+    <Compile Include="TestToStringNode.cs" />
+    <Compile Include="TestUpdatableNode.cs" />
+    <Compile Include="TestUpdateNode.cs" />
+    <Compile Include="TestValueLatch.cs" />
+    <Compile Include="TestWriteOutputNode.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ProtoFlux.Core\ProtoFlux.Core.csproj">
+      <Project>{18abf908-7fb1-40b0-a9a0-dc21cd43ff72}</Project>
+      <Name>ProtoFlux.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <WeaverFiles Include="$(SolutionDir)Weavers\bin\$(Configuration)\netstandard2.0\Weavers.dll" WeaverClassNames="NodeWeaver" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="FodyWeavers.xml" />
+    <Content Include="TestCastNodes.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>TestCastNodes.cs</LastGenOutput>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\Fody.6.6.4\build\Fody.targets" Condition="Exists('..\packages\Fody.6.6.4\build\Fody.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Fody.6.6.4\build\Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Fody.6.6.4\build\Fody.targets'))" />
+  </Target>
+</Project>

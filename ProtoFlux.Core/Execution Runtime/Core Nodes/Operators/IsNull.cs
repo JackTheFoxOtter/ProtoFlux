@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using ProtoFlux.Core;
+
+namespace ProtoFlux.Runtimes.Execution.Nodes
+{
+    [NodeOverload("Core.IsNull")]
+    public class IsNull<T> : ValueFunctionNode<ExecutionContext, bool>
+        where T : class
+    {
+        public ObjectArgument<T> Instance;
+
+        protected override bool Compute(ExecutionContext context) => Instance.ReadObject(context) == null;
+    }
+
+    [NodeOverload("Core.NotNull")]
+    public class NotNull<T> : ValueFunctionNode<ExecutionContext, bool>
+        where T : class
+    {
+        public ObjectArgument<T> Instance;
+
+        protected override bool Compute(ExecutionContext context) => Instance.ReadObject(context) != null;
+    }
+}

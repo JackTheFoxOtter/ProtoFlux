@@ -49,7 +49,7 @@ namespace Weavers
         {
             foreach (var type in ModuleDefinition.Types)
             {
-                if (!type.InheritsFrom("Spaghett.Core.Node"))
+                if (!type.InheritsFrom("ProtoFlux.Core.Node"))
                     continue;
 
                 try
@@ -519,7 +519,7 @@ namespace Weavers
             var typename = field.FieldType.Name;
 
             // Make sure it's in the right namespace
-            if (!field.FieldType.FullName.Contains("Spaghett"))
+            if (!field.FieldType.FullName.Contains("ProtoFlux"))
                 return ElementType.NONE;
 
             if (typename.Contains("InputList") || typename.Contains("ArgumentList"))

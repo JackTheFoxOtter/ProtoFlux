@@ -1,0 +1,34 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using ProtoFlux.Core;
+
+namespace ProtoFlux.Runtimes.Execution.Nodes
+{
+    // These relays force continuous updates
+
+    [ContinouslyChanging]
+    [NodeOverload("Core.ContinuouslyChangingRelay")]
+    public class ContinouslyChangingValueRelay<T> : ValueFunctionNode<ExecutionContext, T>
+        where T : unmanaged
+    {
+        public override bool IsPassthrough => true;
+
+        public ValueArgument<T> Input;
+
+        protected override T Compute(ExecutionContext context) => Input.ReadValue(context);
+    }
+
+    [ContinouslyChanging]
+    [NodeOverload("Core.ContinuouslyChangingRelay")]
+    public class ContinouslyChangingObjectRelay<T> : ObjectFunctionNode<ExecutionContext, T>
+    {
+        public override bool IsPassthrough => true;
+
+        public ObjectArgument<T> Input;
+
+        protected override T Compute(ExecutionContext context) => Input.ReadObject(context);
+    }
+}

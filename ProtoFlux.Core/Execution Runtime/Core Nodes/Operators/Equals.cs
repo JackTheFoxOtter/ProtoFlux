@@ -1,0 +1,28 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using ProtoFlux.Core;
+
+namespace ProtoFlux.Runtimes.Execution.Nodes
+{
+    [NodeOverload("Core.Equals")]
+    public class ValueEquals<T> : ValueFunctionNode<ExecutionContext, bool>
+        where T : unmanaged
+    {
+        public ValueArgument<T> A;
+        public ValueArgument<T> B;
+
+        protected override bool Compute(ExecutionContext context) => EqualityComparer<T>.Default.Equals(A.ReadValue(context), B.ReadValue(context));
+    }
+
+    [NodeOverload("Core.Equals")]
+    public class ObjectEquals<T> : ValueFunctionNode<ExecutionContext, bool>
+    {
+        public ObjectArgument<T> A;
+        public ObjectArgument<T> B;
+
+        protected override bool Compute(ExecutionContext context) => EqualityComparer<T>.Default.Equals(A.ReadObject(context), B.ReadObject(context));
+    }
+}
