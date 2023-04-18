@@ -6,6 +6,7 @@ using ProtoFlux.Core.TestNodes;
 using NuGet.Frameworks;
 using System.IO.Pipes;
 using ProtoFlux.Runtimes.Execution.Nodes.Casts;
+using System.Collections;
 
 namespace ProtoFlux.Core.Tests
 {
@@ -93,6 +94,45 @@ namespace ProtoFlux.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(inputFloat.Value + inputInt.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void SimpleObjectCast()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputList = runtime.AddNode<ObjectConstant<List<int>>>();
+            var inputIList = runtime.AddNode<ObjectConstant<IList>>();
+            var equals = runtime.AddNode<ObjectEquals<IList>>();
+
+            runtime.AddExport(equals);
+
+            inputList.Value = new List<int>();
+            inputIList.Value = inputList.Value;
+
+            // Connect float first to force the overload swap
+            var result = runtime.ConnectInput(equals, nameof(equals.A), inputIList);
+
+            Assert.IsTrue(result.connected, "Input is of same type, should connect");
+            Assert.AreEqual(null, result.overload, "No overloading will happen because node is already at the right type");
+            Assert.AreEqual(0, result.casts?.Count ?? 0, "No casting will happen because input is already of the right type");
+
+            result = runtime.ConnectInput(equals, nameof(equals.B), inputList);
+
+            Assert.IsTrue(result.connected, "Input is castable, should connect");
+            Assert.AreEqual(null, result.overload, "Since there's already input connected, overload will not occur");
+            Assert.AreEqual(1, result.casts?.Count ?? 0, "Cast should be inserted");
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.IsTrue(context.Values.Pop<bool>(), "Both inputs are the same and should thus equal");
         }
 
         [TestMethod]
