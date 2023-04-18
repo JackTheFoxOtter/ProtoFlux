@@ -356,7 +356,16 @@ namespace ProtoFlux.Core
                     }
                 }
                 else
-                    return ConnectionResult.Failed($"Failed to overload: {overloadResult.failReason}");
+                {
+                    // Try connecting without overloading
+                    var directConnectResult = ConnectInput(node, input, source, false, allowMergingGroups);
+
+                    if (directConnectResult.connected)
+                        return directConnectResult;
+
+                    return ConnectionResult.Failed($"Failed to overload or connect directly.\nOverload failure reason: {overloadResult.failReason}\n" +
+                        $"Direct connection failure reason: {directConnectResult.failReason}");
+                }
 
                 // Connect using name, since indexes could be different for the overload
                 ConnectionResult result;
