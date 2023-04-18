@@ -93,7 +93,7 @@
     <Compile Include="TestWriteOutputNode.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Spaghett.Core\ProtoFlux.Core.csproj">
+    <ProjectReference Include="..\ProtoFlux.Core\ProtoFlux.Core.csproj">
       <Project>{18abf908-7fb1-40b0-a9a0-dc21cd43ff72}</Project>
       <Name>ProtoFlux.Core</Name>
     </ProjectReference>
