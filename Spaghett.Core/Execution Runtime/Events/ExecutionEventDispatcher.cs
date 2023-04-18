@@ -4,9 +4,9 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
+using ProtoFlux.Core;
 
-namespace Spaghett.Runtimes.Execution
+namespace ProtoFlux.Runtimes.Execution
 {
     public delegate void NodeEventHandler<in C>(C context, object eventData) where C : ExecutionContext;
 

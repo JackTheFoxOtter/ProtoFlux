@@ -1,4 +1,4 @@
-﻿using Spaghett.Runtimes.Execution;
+﻿using ProtoFlux.Runtimes.Execution;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public struct ValueStore<T> : IStore<T>
         where T : unmanaged

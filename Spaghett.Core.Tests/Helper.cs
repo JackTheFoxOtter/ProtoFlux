@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Core.Tests
+namespace ProtoFlux.Core.Tests
 {
     internal static class Helper
     {
@@ -16,7 +16,7 @@ namespace Spaghett.Core.Tests
                 return 1f;
         }
 
-        public static void AssertCleanContext(Spaghett.Runtimes.Execution.ExecutionContext context, string message = "Expecting Clean")
+        public static void AssertCleanContext(ProtoFlux.Runtimes.Execution.ExecutionContext context, string message = "Expecting Clean")
         {
             Assert.AreEqual(0, context.Values.Top, $"Value Stack Top - {message}");
             Assert.AreEqual(0, context.Values.Bottom, $"Value Stack Bottom - {message}");

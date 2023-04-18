@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
+using ProtoFlux.Core;
 
-namespace Spaghett.Runtimes.Execution
+namespace ProtoFlux.Runtimes.Execution
 {
     internal class SyncOperationSequence<C> : OperationSequence<C, ISyncOperation, ExecutionOperationHandler<C>>
         where C : ExecutionContext
@@ -18,7 +18,7 @@ namespace Spaghett.Runtimes.Execution
         {
             switch(operation)
             {
-                case Spaghett.Core.Operation nodeOperation:
+                case ProtoFlux.Core.Operation nodeOperation:
                     return ((IExecutionNode)nodeOperation.OwnerNode).GetOperationHandler<C>(nodeOperation.Index);
 
                 case SyncOperationList.Operation listOperation:

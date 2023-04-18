@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Reflection;
 using System.Runtime.InteropServices.WindowsRuntime;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public interface INode
     {

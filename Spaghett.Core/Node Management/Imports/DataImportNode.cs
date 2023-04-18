@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     /// <summary>
     /// This is a special marker node for data imports into a given node group.

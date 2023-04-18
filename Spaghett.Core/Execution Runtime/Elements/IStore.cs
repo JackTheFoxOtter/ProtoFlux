@@ -1,11 +1,11 @@
-﻿using Spaghett.Runtimes.Execution;
+﻿using ProtoFlux.Runtimes.Execution;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public interface IStore
     {

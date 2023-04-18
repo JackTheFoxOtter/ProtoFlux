@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Spaghett.Core.TestNodes")]
+[assembly: AssemblyTitle("ProtoFlux.Core.TestNodes")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Razer")]
-[assembly: AssemblyProduct("Spaghett.Core.TestNodes")]
+[assembly: AssemblyProduct("ProtoFlux.Core.TestNodes")]
 [assembly: AssemblyCopyright("Copyright © Razer 2022")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

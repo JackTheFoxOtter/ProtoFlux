@@ -5,10 +5,10 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
+using ProtoFlux.Core;
 using System.Runtime.InteropServices.WindowsRuntime;
 
-namespace Spaghett.Runtimes.Execution
+namespace ProtoFlux.Runtimes.Execution
 {
     public readonly struct NodeStoreOffsets
     {

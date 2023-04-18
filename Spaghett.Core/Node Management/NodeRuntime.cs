@@ -1,4 +1,4 @@
-﻿using Spaghett.Runtimes.Execution;
+﻿using ProtoFlux.Runtimes.Execution;
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public abstract class NodeRuntime
     {

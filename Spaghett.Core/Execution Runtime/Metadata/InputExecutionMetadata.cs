@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Runtimes.Execution
+namespace ProtoFlux.Runtimes.Execution
 {
     public readonly struct InputExecutionMetadata
     {

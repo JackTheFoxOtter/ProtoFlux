@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Runtimes.Execution;
+using ProtoFlux.Runtimes.Execution;
 
-namespace Spaghett.Core.TestNodes
+namespace ProtoFlux.Core.TestNodes
 {
     public class TestContinuousChange : VoidNode<ExecutionContext>
     {

@@ -1,9 +1,9 @@
 ﻿
-using Spaghett.Core;
-using Spaghett.Runtimes.Execution;
-using Spaghett.Runtimes.Execution.Nodes.Casts;
+using ProtoFlux.Core;
+using ProtoFlux.Runtimes.Execution;
+using ProtoFlux.Runtimes.Execution.Nodes.Casts;
 
-namespace Spaghett.Core.TestNodes
+namespace ProtoFlux.Core.TestNodes
 {
 
 		[ValueCast(typeof(byte), typeof(byte))]

@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public partial class NodeGroup
     {

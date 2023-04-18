@@ -6,10 +6,10 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Reflection;
-using Spaghett.Core;
+using ProtoFlux.Core;
 using System.Xml.Linq;
 
-namespace Spaghett.Runtimes.Execution
+namespace ProtoFlux.Runtimes.Execution
 {
     public class SimpleGlobalValue<T> : IGlobalValue<T>
     {

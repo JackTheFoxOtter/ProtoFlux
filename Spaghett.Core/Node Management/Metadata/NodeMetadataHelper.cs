@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public static class NodeMetadataHelper
     {

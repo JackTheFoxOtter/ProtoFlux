@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
     public class NodeOverloadAttribute : Attribute

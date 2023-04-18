@@ -12,8 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Spaghett.Core.TestNodes\Spaghett.Core.TestNodes.csproj" />
-    <ProjectReference Include="..\Spaghett.Core\Spaghett.Core.csproj" />
+    <ProjectReference Include="..\ProtoFlux.Core.TestNodes\ProtoFlux.Core.TestNodes.csproj" />
+    <ProjectReference Include="..\ProtoFlux.Core\ProtoFlux.Core.csproj" />
   </ItemGroup>
 
 </Project>

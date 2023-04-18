@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Threading;
-using Spaghett.Core;
+using ProtoFlux.Core;
 
-namespace Spaghett.Runtimes.DSP
+namespace ProtoFlux.Runtimes.DSP
 {
     public abstract class DSP_Sequence<TNode, TSequence, TContext, TBuffer, TAction>
         where TNode : class, IDSP_Node<TBuffer, TContext>

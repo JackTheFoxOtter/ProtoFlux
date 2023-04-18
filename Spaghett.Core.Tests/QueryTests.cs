@@ -1,11 +1,11 @@
-﻿using Spaghett.Core;
-using Spaghett.Runtimes.Execution;
-using Spaghett.Runtimes.Execution.Nodes;
-using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
-using Spaghett.Core.TestNodes;
+﻿using ProtoFlux.Core;
+using ProtoFlux.Runtimes.Execution;
+using ProtoFlux.Runtimes.Execution.Nodes;
+using ExecutionContext = ProtoFlux.Runtimes.Execution.ExecutionContext;
+using ProtoFlux.Core.TestNodes;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Spaghett.Core.Tests
+namespace ProtoFlux.Core.Tests
 {
     [TestClass]
     public class QueryTests

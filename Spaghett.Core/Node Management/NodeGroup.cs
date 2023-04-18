@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public partial class NodeGroup
     {

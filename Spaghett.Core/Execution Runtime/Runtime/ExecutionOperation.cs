@@ -1,11 +1,11 @@
-﻿using Spaghett.Core;
+﻿using ProtoFlux.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Runtimes.Execution
+namespace ProtoFlux.Runtimes.Execution
 {
     public delegate IOperation ExecutionOperationHandler<in C>(C context) where C : ExecutionContext;
     public delegate IOperation ExecutionListOperationHandler<in C>(C context, int index) where C : ExecutionContext;

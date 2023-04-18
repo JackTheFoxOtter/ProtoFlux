@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
+using ProtoFlux.Core;
 
-namespace Spaghett.Runtimes.DSP.Array
+namespace ProtoFlux.Runtimes.DSP.Array
 {
     public class DSP_Array_Context : DSP_Context<DSP_Array_Buffer, DSP_Array_Context>
     {

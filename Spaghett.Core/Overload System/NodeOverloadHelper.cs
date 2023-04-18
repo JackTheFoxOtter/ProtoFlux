@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Reflection;
 using System.Threading;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public static class NodeOverloadHelper
     {

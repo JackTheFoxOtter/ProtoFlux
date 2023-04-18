@@ -1,11 +1,11 @@
-﻿using Spaghett.Runtimes.Execution;
+﻿using ProtoFlux.Runtimes.Execution;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Core.TestNodes
+namespace ProtoFlux.Core.TestNodes
 {
     [NodeOverload("Test.Validation")]
     public class TestGenericTypeValidation<T> : ValueFunctionNode<ExecutionContext, T>

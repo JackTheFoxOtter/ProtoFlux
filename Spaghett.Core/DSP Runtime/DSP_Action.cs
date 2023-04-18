@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
+using ProtoFlux.Core;
 
-namespace Spaghett.Runtimes.DSP
+namespace ProtoFlux.Runtimes.DSP
 {
     public abstract class DSP_Action<TNode, TSequence, TContext, TBuffer, TAction>
         where TNode : class, IDSP_Node<TBuffer, TContext>

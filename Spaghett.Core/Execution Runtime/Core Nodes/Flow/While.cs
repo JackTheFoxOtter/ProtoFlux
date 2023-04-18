@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
+using ProtoFlux.Core;
 
-namespace Spaghett.Runtimes.Execution.Nodes
+namespace ProtoFlux.Runtimes.Execution.Nodes
 {
     public class While : ActionNode<ExecutionContext>
     {

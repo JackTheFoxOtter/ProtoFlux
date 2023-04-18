@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Spaghett.Core;
-using ExecutionContext = Spaghett.Runtimes.Execution.ExecutionContext;
+using ProtoFlux.Core;
+using ExecutionContext = ProtoFlux.Runtimes.Execution.ExecutionContext;
 
-namespace Spaghett.Runtimes.DSP
+namespace ProtoFlux.Runtimes.DSP
 {
     public abstract class DSP_BuildContext
     {

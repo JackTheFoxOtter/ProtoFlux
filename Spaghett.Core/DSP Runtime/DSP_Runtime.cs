@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Spaghett.Core;
-using Spaghett.Runtimes.Execution;
+using ProtoFlux.Core;
+using ProtoFlux.Runtimes.Execution;
 
-namespace Spaghett.Runtimes.DSP
+namespace ProtoFlux.Runtimes.DSP
 {
     public abstract class DSP_Runtime<TNode,TContext,TBuffer,TBuildContext,TSequence,TAction,TExecutionContext> : NodeRuntime<TNode>, IExecutionRuntimeInterop
         where TNode : class, IDSP_Node<TBuffer, TContext>
@@ -16,7 +16,7 @@ namespace Spaghett.Runtimes.DSP
         where TBuildContext : DSP_BuildContext<TNode, TSequence, TContext, TBuffer, TAction>, new()
         where TSequence : DSP_Sequence<TNode, TSequence, TContext, TBuffer, TAction>, new()
         where TAction : DSP_Action<TNode, TSequence, TContext, TBuffer, TAction>
-        where TExecutionContext : Spaghett.Runtimes.Execution.ExecutionContext
+        where TExecutionContext : ProtoFlux.Runtimes.Execution.ExecutionContext
     {
         public ExecutionRuntime<TExecutionContext> ExecutionRuntime { get; set; }
 

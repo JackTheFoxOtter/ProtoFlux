@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
-using Spaghett.Runtimes.Execution;
+using ProtoFlux.Core;
+using ProtoFlux.Runtimes.Execution;
 
-namespace Spaghett.Runtimes.DSP.Array
+namespace ProtoFlux.Runtimes.DSP.Array
 {
     [NodeOverload("Core.Add")]
     public class TestAddArraysNode : DSP_Array_Node

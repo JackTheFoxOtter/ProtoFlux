@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
-using Spaghett.Runtimes.Execution;
+using ProtoFlux.Core;
+using ProtoFlux.Runtimes.Execution;
 
-namespace Spaghett.Runtimes.DSP
+namespace ProtoFlux.Runtimes.DSP
 {
     public delegate void DSP_ResultHandler<B>(int resultIndex, B buffer) where B : DSP_Buffer;
 

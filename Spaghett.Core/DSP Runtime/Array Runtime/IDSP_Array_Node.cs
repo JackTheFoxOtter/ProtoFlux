@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Runtimes.DSP.Array
+namespace ProtoFlux.Runtimes.DSP.Array
 {
     public interface IDSP_Array_Node : IDSP_Node<DSP_Array_Buffer, DSP_Array_Context>
     {

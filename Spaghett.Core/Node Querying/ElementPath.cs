@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Spaghett.Core
+namespace ProtoFlux.Core
 {
     public readonly struct ElementPath<E> : IEquatable<ElementPath<E>>, IComparable<ElementPath<E>>
         where E : class

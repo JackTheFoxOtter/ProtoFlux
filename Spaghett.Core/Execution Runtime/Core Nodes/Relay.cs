@@ -4,9 +4,9 @@ using System.Linq;
 using System.Security.Permissions;
 using System.Text;
 using System.Threading.Tasks;
-using Spaghett.Core;
+using ProtoFlux.Core;
 
-namespace Spaghett.Runtimes.Execution.Nodes
+namespace ProtoFlux.Runtimes.Execution.Nodes
 {
     // TODO!!! Eliminate relays in evaluation sequences? Could short-circuit them and effectively treat them
     // as they don't exist. This could give some speedups. Though it must deal with cases where they read a value
