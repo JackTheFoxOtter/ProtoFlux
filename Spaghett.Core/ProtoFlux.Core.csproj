@@ -7,8 +7,8 @@
     <ProjectGuid>{18ABF908-7FB1-40B0-A9A0-DC21CD43FF72}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Spaghett.Core</RootNamespace>
-    <AssemblyName>Spaghett.Core</AssemblyName>
+    <RootNamespace>ProtoFlux.Core</RootNamespace>
+    <AssemblyName>ProtoFlux.Core</AssemblyName>
     <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>

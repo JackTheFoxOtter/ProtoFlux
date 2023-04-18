@@ -7,8 +7,8 @@
     <ProjectGuid>{F4748A8D-A8FD-46A0-B9FB-EA5238274555}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Spaghett.Core.TestNodes</RootNamespace>
-    <AssemblyName>Spaghett.Core.TestNodes</AssemblyName>
+    <RootNamespace>ProtoFlux.Core.TestNodes</RootNamespace>
+    <AssemblyName>ProtoFlux.Core.TestNodes</AssemblyName>
     <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
@@ -93,9 +93,9 @@
     <Compile Include="TestWriteOutputNode.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Spaghett.Core\Spaghett.Core.csproj">
+    <ProjectReference Include="..\Spaghett.Core\ProtoFlux.Core.csproj">
       <Project>{18abf908-7fb1-40b0-a9a0-dc21cd43ff72}</Project>
-      <Name>Spaghett.Core</Name>
+      <Name>ProtoFlux.Core</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
