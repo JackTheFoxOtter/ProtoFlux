@@ -180,6 +180,36 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
+        public void SingleGenericParamToTwo()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
+
+            var write = runtime.AddNode<ValueWrite<int>>();
+            var local = runtime.AddNode<LocalValue<float>>();
+            var value = runtime.AddValueConstant<ExtendedExecutionContext, float>(42f);
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(local);
+
+            var result = runtime.SetReference(write, nameof(write.Variable), local);
+
+            Assert.IsTrue(result.connected);
+            Assert.IsNotNull(result.overload);
+
+            runtime.ConnectInput(result.overload.GetSwappedNode(write), nameof(write.Value), value);
+
+            var context = new ExtendedExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
         public void ReferenceToObjectInsertion()
         {
             var group = new NodeGroup("Group");
