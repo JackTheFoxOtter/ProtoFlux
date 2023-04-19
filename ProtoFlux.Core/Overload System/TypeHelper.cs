@@ -60,7 +60,7 @@ namespace ProtoFlux.Core
 
         public static int GetPrimitiveRanking(this Type type)
         {
-            if (type == typeof(bool))
+            if (type == typeof(bool) || type == typeof(char) || type == typeof(string))
                 return 1;
 
             if (type == typeof(byte) || type == typeof(sbyte))
