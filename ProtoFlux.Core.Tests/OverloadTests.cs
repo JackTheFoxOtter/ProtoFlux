@@ -180,6 +180,40 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
+        public void ReferenceToObjectInsertion()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var write = runtime.AddNode<ValueWrite<int>>();
+            var local = runtime.AddNode<LocalValue<float>>();
+            var value = runtime.AddValueConstant<float>(42f);
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(local);
+
+            var result = runtime.ConnectInput(write, nameof(write.Variable), local);
+
+            Assert.IsTrue(result.connected, "Connection should be able to auto-inject ReferenceToOutput and overload the node appropriatelly");
+            Assert.AreEqual(1, result.conversions?.Count ?? 0, "There should be one injected conversion - ReferenceToOutput");
+            Assert.IsNotNull(result.overload, "The node had to be overloaded from int to float version of write");
+            Assert.AreEqual(typeof(ReferenceToOutput<IVariable<ExecutionContext, float>>), result.conversions[0].conversion.GetType());
+
+            runtime.ConnectInput(result.overload.GetSwappedNode(write), nameof(write.Value), value);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
         public void ValueObjectOverloads()
         {
             var group = new NodeGroup("Group");
