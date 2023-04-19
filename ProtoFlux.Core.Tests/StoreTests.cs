@@ -22,8 +22,8 @@ namespace ProtoFlux.Core.Tests
 
             var store = runtime.AddNode<StoredValue<int>>();
             var local = runtime.AddNode<LocalValue<int>>();
-            var storeWrite = runtime.AddNode<DirectValueWrite<int>>();
-            var localWrite = runtime.AddNode<DirectValueWrite<int>>();
+            var storeWrite = runtime.AddNode<ValueWrite<int>>();
+            var localWrite = runtime.AddNode<ValueWrite<int>>();
             var addStore = runtime.AddNode<TestAddNodeInt>();
             var addLocal = runtime.AddNode<TestAddNodeInt>();
             var one = runtime.AddNode<ValueConstant<int>>();
@@ -126,8 +126,8 @@ namespace ProtoFlux.Core.Tests
 
             var store = runtime.AddNode<StoredObject<string>>();
             var local = runtime.AddNode<LocalObject<string>>();
-            var storeWrite = runtime.AddNode<DirectObjectWrite<string>>();
-            var localWrite = runtime.AddNode<DirectObjectWrite<string>>();
+            var storeWrite = runtime.AddNode<ObjectWrite<string>>();
+            var localWrite = runtime.AddNode<ObjectWrite<string>>();
             var input = runtime.AddObjectConstant<string>("Test");
 
             var dummyLocal1 = runtime.AddNode<LocalObject<string>>();

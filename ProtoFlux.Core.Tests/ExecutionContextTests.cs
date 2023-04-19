@@ -44,8 +44,8 @@ namespace ProtoFlux.Core.Tests
             var const0 = runtime.AddNode<ValueConstant<int>>();
             var const1 = runtime.AddNode<ValueConstant<int>>();
             var local = runtime.AddNode<LocalValue<int>>();
-            var write0 = runtime.AddNode<DirectValueWrite<int>>();
-            var write1 = runtime.AddNode<DirectValueWrite<int>>();
+            var write0 = runtime.AddNode<ValueWrite<int>>();
+            var write1 = runtime.AddNode<ValueWrite<int>>();
             var capture = runtime.AddNode<TestCaptureContextNode>();
             var eval = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
 
@@ -99,8 +99,8 @@ namespace ProtoFlux.Core.Tests
             var const0 = runtime.AddNode<ObjectConstant<string>>();
             var const1 = runtime.AddNode<ObjectConstant<string>>();
             var local = runtime.AddNode<LocalObject<string>>();
-            var write0 = runtime.AddNode<DirectObjectWrite<string>>();
-            var write1 = runtime.AddNode<DirectObjectWrite<string>>();
+            var write0 = runtime.AddNode<ObjectWrite<string>>();
+            var write1 = runtime.AddNode<ObjectWrite<string>>();
             var capture = runtime.AddNode<TestCaptureContextNode>();
             var eval = runtime.AddNode<TestEvaluateObjectOnImpulseNode<string>>();
 
@@ -214,8 +214,8 @@ namespace ProtoFlux.Core.Tests
 
             var nestedValueImport = nestedRuntime.AddValueImport<int>();
             var nestedValue = nestedRuntime.AddNode<ValueConstant<int>>();
-            var nestedWriteLocal = nestedRuntime.AddNode<DirectValueWrite<int>>();
-            var nestedWriteStore = nestedRuntime.AddNode<DirectValueWrite<int>>();
+            var nestedWriteLocal = nestedRuntime.AddNode<ValueWrite<int>>();
+            var nestedWriteStore = nestedRuntime.AddNode<ValueWrite<int>>();
             var nestedLocal = nestedRuntime.AddNode<LocalValue<int>>();
             var nestedCapture = nestedRuntime.AddNode<TestCaptureContextNode>();
             var nestedAdd0 = nestedRuntime.AddNode<TestAddNodeInt>();

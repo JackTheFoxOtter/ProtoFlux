@@ -45,46 +45,17 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected abstract T GetResetValue(IVariable<C, T> variable, C context);
     }
 
-    [NodeOverload("Core.DirectWriteLatch")]
-    public class DirectValueWriteLatch<C, T> : WriteLatchBase<C, T>
-        where C : ExecutionContext
-        where T : unmanaged
-    {
-        public Reference<IVariable<C, T>> Variable;
-
-        public ValueInput<T> SetValue;
-        public ValueInput<T> ResetValue;
-
-        protected override IVariable<C, T> GetVariable(C context) => Variable.Target;
-        protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
-        protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
-    }
-
-    [NodeOverload("Core.DirectWriteLatch")]
-    public class DirectObjectWriteLatch<C, T> : WriteLatchBase<C, T>
-        where C : ExecutionContext
-    {
-        public Reference<IVariable<C, T>> Variable;
-
-        public ObjectInput<T> SetValue;
-        public ObjectInput<T> ResetValue;
-
-        protected override IVariable<C, T> GetVariable(C context) => Variable.Target;
-        protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
-        protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
-    }
-
     [NodeOverload("Core.WriteLatch")]
     public class ValueWriteLatch<C, T> : WriteLatchBase<C, T>
         where C : ExecutionContext
         where T : unmanaged
     {
-        public ObjectInput<IVariable<C, T>> Variable;
+        public Reference<IVariable<C, T>> Variable;
 
         public ValueInput<T> SetValue;
         public ValueInput<T> ResetValue;
 
-        protected override IVariable<C, T> GetVariable(C context) => Variable.Evaluate(context);
+        protected override IVariable<C, T> GetVariable(C context) => Variable.Target;
         protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
         protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
     }
@@ -93,6 +64,35 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     public class ObjectWriteLatch<C, T> : WriteLatchBase<C, T>
         where C : ExecutionContext
     {
+        public Reference<IVariable<C, T>> Variable;
+
+        public ObjectInput<T> SetValue;
+        public ObjectInput<T> ResetValue;
+
+        protected override IVariable<C, T> GetVariable(C context) => Variable.Target;
+        protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
+        protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
+    }
+
+    [NodeOverload("Core.WriteLatch")]
+    public class ValueIndirectWriteLatch<C, T> : WriteLatchBase<C, T>
+        where C : ExecutionContext
+        where T : unmanaged
+    {
+        public ObjectInput<IVariable<C, T>> Variable;
+
+        public ValueInput<T> SetValue;
+        public ValueInput<T> ResetValue;
+
+        protected override IVariable<C, T> GetVariable(C context) => Variable.Evaluate(context);
+        protected override T GetSetValue(IVariable<C, T> variable, C context) => SetValue.Evaluate(context);
+        protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
+    }
+
+    [NodeOverload("Core.WriteLatch")]
+    public class ObjectIndirectWriteLatch<C, T> : WriteLatchBase<C, T>
+        where C : ExecutionContext
+    {
         public ObjectInput<IVariable<C, T>> Variable;
 
         public ObjectInput<T> SetValue;
@@ -103,24 +103,24 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
     }
 
-    public class DirectValueWriteLatch<T> : DirectValueWriteLatch<ExecutionContext, T>
+    public class ValueWriteLatch<T> : ValueWriteLatch<ExecutionContext, T>
         where T : unmanaged
     {
 
     }
 
-    public class DirectObjectWriteLatch<T> : DirectObjectWriteLatch<ExecutionContext, T>
+    public class ObjectWriteLatch<T> : ObjectWriteLatch<ExecutionContext, T>
     {
 
     }
 
-    public class ValueWriteLatch<T> : ValueWriteLatch<ExecutionContext, T>
+    public class ValueIndirectWriteLatch<T> : ValueIndirectWriteLatch<ExecutionContext, T>
     where T : unmanaged
     {
 
     }
 
-    public class ObjectWriteLatch<T> : ObjectWriteLatch<ExecutionContext, T>
+    public class ObjectIndirectWriteLatch<T> : ObjectIndirectWriteLatch<ExecutionContext, T>
     {
 
     }

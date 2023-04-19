@@ -185,7 +185,7 @@ namespace ProtoFlux.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            var write = runtime.AddNode<ValueWrite<int>>();
+            var write = runtime.AddNode<ValueIndirectWrite<int>>();
             var local = runtime.AddNode<LocalValue<float>>();
             var value = runtime.AddValueConstant<float>(42f);
 
@@ -641,7 +641,7 @@ namespace ProtoFlux.Core.Tests
 
             var intVar = runtime.AddNode<LocalValue<int>>();
             var floatVar = runtime.AddNode<LocalValue<float>>();
-            var write = runtime.AddNode<DirectValueWrite<ExecutionContext, int>>();
+            var write = runtime.AddNode<ValueWrite<ExecutionContext, int>>();
             var intSource = runtime.AddNode<ValueConstant<int>>();
 
             runtime.AddImpulseImport(write);
@@ -670,7 +670,7 @@ namespace ProtoFlux.Core.Tests
             var writeFloat = overload.GetSwappedNode(write);
 
             Assert.AreNotEqual(null, writeFloat);
-            Assert.AreEqual(typeof(DirectValueWrite<ExecutionContext, float>), writeFloat.GetType());
+            Assert.AreEqual(typeof(ValueWrite<ExecutionContext, float>), writeFloat.GetType());
 
             // We can technically rebuild inside of a stack frame, because we haven't
             // added or removed any nodes that would change the stack layout
