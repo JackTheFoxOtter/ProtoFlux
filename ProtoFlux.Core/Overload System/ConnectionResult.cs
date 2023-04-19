@@ -6,28 +6,28 @@ using System.Threading.Tasks;
 
 namespace ProtoFlux.Core
 {
-    public readonly struct InsertedCast
+    public readonly struct InsertedConversion
     {
         /// <summary>
-        /// Instance of the cast node that was inserted
+        /// Instance of the conversion node that was inserted
         /// </summary>
-        public readonly ICast cast;
+        public readonly INode conversion;
 
         /// <summary>
         /// Which node it was inserted for
         /// </summary>
-        public readonly INode node;
+        public readonly INode targetNode;
 
         /// <summary>
         /// Which input of the node it was inserted for
         /// </summary>
-        public readonly ElementRef input;
+        public readonly ElementRef targetInput;
 
-        public InsertedCast(ICast cast, INode node, ElementRef input)
+        public InsertedConversion(INode conversion, INode targetNode, ElementRef targetInput)
         {
-            this.cast = cast;
-            this.node = node;
-            this.input = input;
+            this.conversion = conversion;
+            this.targetNode = targetNode;
+            this.targetInput = targetInput;
         }
     }
 
@@ -44,9 +44,9 @@ namespace ProtoFlux.Core
         public readonly string failReason;
 
         /// <summary>
-        /// If a new cast nodes were inserted, they'll be referenced here
+        /// If a new conversion (cast or otherwise) nodes were inserted, they'll be referenced here
         /// </summary>
-        public readonly List<InsertedCast> casts;
+        public readonly List<InsertedConversion> conversions;
 
         /// <summary>
         /// If the node was overloaded for the connection, this will hold the information about the
@@ -58,50 +58,50 @@ namespace ProtoFlux.Core
         {
             this.connected = connected;
 
-            casts = null;
+            conversions = null;
             overload = null;
             this.failReason = failReason;
         }
 
-        public ConnectionResult(InsertedCast cast)
+        public ConnectionResult(InsertedConversion conversion)
         {
-            if (cast.cast != null)
-                this.casts = new List<InsertedCast>() { cast };
+            if (conversion.conversion != null)
+                this.conversions = new List<InsertedConversion>() { conversion };
             else
-                this.casts = null;
+                this.conversions = null;
 
             connected = true;
             overload = null;
             failReason = null;
         }
 
-        public ConnectionResult(List<InsertedCast> casts)
+        public ConnectionResult(List<InsertedConversion> conversions)
         {
-            this.casts = casts;
+            this.conversions = conversions;
 
             connected = true;
             overload = null;
             failReason = null;
         }
 
-        public ConnectionResult(NodeOverloadContext overload, List<InsertedCast> casts)
+        public ConnectionResult(NodeOverloadContext overload, List<InsertedConversion> conversions)
         {
             this.overload = overload;
-            this.casts = casts;
+            this.conversions = conversions;
 
             connected = true;
 
             failReason = null;
         }
 
-        public ConnectionResult(NodeOverloadContext overload, InsertedCast cast = default)
+        public ConnectionResult(NodeOverloadContext overload, InsertedConversion conversion = default)
         {
             this.overload = overload;
 
-            if (cast.cast != null)
-                this.casts = new List<InsertedCast>() { cast };
+            if (conversion.conversion != null)
+                this.conversions = new List<InsertedConversion>() { conversion };
             else
-                this.casts = null;
+                this.conversions = null;
 
             connected = true;
 
@@ -117,28 +117,28 @@ namespace ProtoFlux.Core
             if (overload != null && other.overload != null && overload != other.overload)
                 throw new InvalidOperationException("Cannot combine two connection results with different overload contexts");
 
-            List<InsertedCast> newCasts;
+            List<InsertedConversion> newConversions;
 
-            if (casts != null && other.casts != null)
+            if (conversions != null && other.conversions != null)
             {
-                newCasts = new List<InsertedCast>(casts);
-                newCasts.AddRange(other.casts);
+                newConversions = new List<InsertedConversion>(conversions);
+                newConversions.AddRange(other.conversions);
             }
             else
-                newCasts = casts ?? other.casts;
+                newConversions = conversions ?? other.conversions;
 
             if (!connected)
                 return this;
 
-            return new ConnectionResult(overload ?? other.overload, newCasts);
+            return new ConnectionResult(overload ?? other.overload, newConversions);
         }
 
         public static ConnectionResult Failed(string reason) => new ConnectionResult(false, reason);
         public static ConnectionResult Success => new ConnectionResult(true);
-        public static ConnectionResult Cast(InsertedCast cast) => new ConnectionResult(cast);
-        public static ConnectionResult Casts(List<InsertedCast> casts) => new ConnectionResult(casts);
+        public static ConnectionResult Conversion(InsertedConversion conversion) => new ConnectionResult(conversion);
+        public static ConnectionResult Conversions(List<InsertedConversion> conversions) => new ConnectionResult(conversions);
         public static ConnectionResult Overload(NodeOverloadContext overload) => new ConnectionResult(overload, overload.InsertedCasts);
 
-        public override string ToString() => $"Connected: {connected}. Casts: {casts?.Count ?? 0}. Overload: {overload}. FailReason: {failReason}";
+        public override string ToString() => $"Connected: {connected}. Casts: {conversions?.Count ?? 0}. Overload: {overload}. FailReason: {failReason}";
     }
 }

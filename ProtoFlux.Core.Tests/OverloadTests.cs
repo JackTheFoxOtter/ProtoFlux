@@ -37,7 +37,7 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreNotEqual(null, result.overload);
-            Assert.AreEqual(1, result.casts?.Count);
+            Assert.AreEqual(1, result.conversions?.Count);
 
             var addFloat = result.overload.GetSwappedNode(addInt);
 
@@ -75,7 +75,7 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreNotEqual(null, result.overload);
-            Assert.AreEqual(0, result.casts?.Count ?? 0);
+            Assert.AreEqual(0, result.conversions?.Count ?? 0);
 
             var swappedAdd = result.overload.GetSwappedNode(addInt);
 
@@ -83,7 +83,7 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreEqual(null, result.overload);
-            Assert.AreEqual(1, result.casts?.Count ?? 0);
+            Assert.AreEqual(1, result.conversions?.Count ?? 0);
 
             runtime.Rebuild();
 
@@ -116,13 +116,13 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected, "Input is of same type, should connect");
             Assert.AreEqual(null, result.overload, "No overloading will happen because node is already at the right type");
-            Assert.AreEqual(0, result.casts?.Count ?? 0, "No casting will happen because input is already of the right type");
+            Assert.AreEqual(0, result.conversions?.Count ?? 0, "No casting will happen because input is already of the right type");
 
             result = runtime.ConnectInput(equals, nameof(equals.B), inputList);
 
             Assert.IsTrue(result.connected, "Input is castable, should connect");
             Assert.AreEqual(null, result.overload, "Since there's already input connected, overload will not occur");
-            Assert.AreEqual(1, result.casts?.Count ?? 0, "Cast should be inserted");
+            Assert.AreEqual(1, result.conversions?.Count ?? 0, "Cast should be inserted");
 
             runtime.Rebuild();
 
@@ -156,7 +156,7 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected, "Input is of same type, should connect");
             Assert.AreEqual(null, result.overload, "No overloading will happen because node is already at the right type");
-            Assert.AreEqual(0, result.casts?.Count ?? 0, "No casting will happen because input is already of the right type");
+            Assert.AreEqual(0, result.conversions?.Count ?? 0, "No casting will happen because input is already of the right type");
 
             result = runtime.ConnectInput(equals, nameof(equals.B), inputIList, explicitCast: false);
 
@@ -166,7 +166,7 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected, "Input is explicit castable, should connect");
             Assert.AreEqual(null, result.overload, "Since there's already input connected, overload will not occur");
-            Assert.AreEqual(1, result.casts?.Count ?? 0, "Cast should be inserted");
+            Assert.AreEqual(1, result.conversions?.Count ?? 0, "Cast should be inserted");
 
             runtime.Rebuild();
 

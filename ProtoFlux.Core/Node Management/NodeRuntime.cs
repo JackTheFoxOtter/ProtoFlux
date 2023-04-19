@@ -18,7 +18,7 @@ namespace ProtoFlux.Core
         public abstract bool RemoveNode(INode node);
         public abstract int RemoveNodes(Predicate<INode> predicate);
         public abstract INode GetNodeGeneric(int index);
-        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null, List<InsertedCast> insertedCasts = null);
+        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null, List<InsertedConversion> insertedConversions = null);
         public abstract void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> nodeReplcements = null);
         public abstract void TranslateReferences(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
 
@@ -396,7 +396,7 @@ namespace ProtoFlux.Core
                     node.SetInputSource(input, (IOutput)castNode);
                     castNode.SetInputSource(0, source);
 
-                    return ConnectionResult.Cast(new InsertedCast((ICast)castNode, node, input));
+                    return ConnectionResult.Conversion(new InsertedConversion((ICast)castNode, node, input));
                 }
             }
 
@@ -447,7 +447,7 @@ namespace ProtoFlux.Core
             return ConnectionResult.Failed($"Failed overload. Overload enabled: {overload}");
         }
 
-        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null, List<InsertedCast> insertedCasts = null)
+        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null, List<InsertedConversion> insertedCasts = null)
         {
             var sourceMetadata = source.Metadata;
             var targetMetadata = target.Metadata;
@@ -469,8 +469,8 @@ namespace ProtoFlux.Core
 
                 var result = ConnectInput(target, new ElementRef(targetInput.Index), inputSource, false, false);
 
-                if (result.casts != null)
-                    insertedCasts?.AddRange(result.casts);
+                if (result.conversions != null)
+                    insertedCasts?.AddRange(result.conversions);
             }
 
             for (int i = 0; i < sourceMetadata.DynamicInputCount; i++)
@@ -498,8 +498,8 @@ namespace ProtoFlux.Core
                     {
                         var result = ConnectInput(target, new ElementRef(targetListData.Index, -1), inputSource, false);
 
-                        if (result.casts != null)
-                            insertedCasts?.AddRange(result.casts);
+                        if (result.conversions != null)
+                            insertedCasts?.AddRange(result.conversions);
                     }
                     else
                         target.GetInputList(targetListData.Index).AddInput(null);
