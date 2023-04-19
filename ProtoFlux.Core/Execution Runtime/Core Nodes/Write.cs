@@ -50,7 +50,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected sealed override T GetValue(IVariable<C, T> variable, C context) => Value.Evaluate(context);
     }
 
-    [NodeOverload("Core.Write")]
+    [NodeOverload("Core.IndirectWrite")]
     public class ValueIndirectWrite<C, T> : WriteBase<C, T>
         where C : ExecutionContext
         where T : unmanaged
@@ -62,7 +62,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected sealed override T GetValue(IVariable<C, T> variable, C context) => Value.Evaluate(context);
     }
 
-    [NodeOverload("Core.Write")]
+    [NodeOverload("Core.IndirectWrite")]
     public class ObjectIndirectWrite<C, T> : WriteBase<C, T>
     where C : ExecutionContext
     {
