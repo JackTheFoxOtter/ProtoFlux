@@ -186,7 +186,7 @@ namespace ProtoFlux.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
 
             var write = runtime.AddNode<ValueWrite<int>>();
-            var local = runtime.AddNode<LocalValue<float>>();
+            var local = runtime.AddNode<ExtendedContextLocalValue<float>>();
             var value = runtime.AddValueConstant<ExtendedExecutionContext, float>(42f);
 
             runtime.AddImpulseImport(write);
@@ -197,7 +197,13 @@ namespace ProtoFlux.Core.Tests
             Assert.IsTrue(result.connected);
             Assert.IsNotNull(result.overload);
 
-            runtime.ConnectInput(result.overload.GetSwappedNode(write), nameof(write.Value), value);
+            var swappedWrite = result.overload.GetSwappedNode(write);
+
+            Assert.IsInstanceOfType(swappedWrite, typeof(ValueWrite<ExtendedExecutionContext, float>));
+
+            runtime.ConnectInput(swappedWrite, nameof(write.Value), value);
+
+            runtime.Rebuild();
 
             var context = new ExtendedExecutionContext();
 

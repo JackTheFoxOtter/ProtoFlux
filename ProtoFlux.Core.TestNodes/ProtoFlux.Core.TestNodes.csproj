@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ExtendedContextValue.cs" />
     <Compile Include="InheritedStoreTestNode.cs" />
     <Compile Include="TestAddNode.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
