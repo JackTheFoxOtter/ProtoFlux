@@ -85,6 +85,14 @@ namespace ProtoFlux.Core
                 {
                     var genericSource = source.GetGenericTypeDefinition();
 
+                    if(target.IsInterface)
+                    {
+                        var genericTarget = target.GetGenericTypeDefinition();
+
+                        if (genericTarget == genericSource)
+                            return TryMatchGenericArguments(source, target);
+                    }
+
                     foreach (var targetInterface in target.GetInterfaces())
                     {
                         if (!targetInterface.IsGenericType)
