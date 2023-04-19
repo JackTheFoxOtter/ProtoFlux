@@ -133,6 +133,20 @@ namespace ProtoFlux.Core
             return new ConnectionResult(overload ?? other.overload, newConversions);
         }
 
+        public ConnectionResult AddInsertedConversion(InsertedConversion conversion)
+        {
+            if (!connected)
+                throw new InvalidOperationException("Cannot add inserted conversion to result that has failed to connnect");
+
+            if (conversions == null)
+                return new ConnectionResult(overload, new List<InsertedConversion>() { conversion });
+
+            var newConversions = new List<InsertedConversion>(conversions);
+            newConversions.Add(conversion);
+
+            return new ConnectionResult(overload, newConversions);
+        }
+
         public static ConnectionResult Failed(string reason) => new ConnectionResult(false, reason);
         public static ConnectionResult Success => new ConnectionResult(true);
         public static ConnectionResult Conversion(InsertedConversion conversion) => new ConnectionResult(conversion);

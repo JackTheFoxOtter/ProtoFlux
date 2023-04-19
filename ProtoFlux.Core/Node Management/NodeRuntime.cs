@@ -1,4 +1,5 @@
 ﻿using ProtoFlux.Runtimes.Execution;
+using ProtoFlux.Runtimes.Execution.Nodes;
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
@@ -319,6 +320,47 @@ namespace ProtoFlux.Core
                 inputType = data.InputType;
                 inputName = data.Name;
                 inputCrossRuntime = data.CrossRuntime;
+            }
+
+            // Special handling for inputs that are references to nodes
+            if(inputType.IsInterface && inputType.GetInterface(typeof(INode).Name) != null && !typeof(INode).IsAssignableFrom(source.OutputType))
+            {
+                // It expects a node reference. Check if it's convertible
+                var sourceNode = source.OwnerNode;
+
+                var matchingInterface = sourceNode.GetType().GetInterfaces().FirstOrDefault(t =>
+                {
+                    if (t == inputType)
+                        return true;
+
+                    if (inputType.IsGenericType && t.IsGenericType)
+                        return t.GetGenericTypeDefinition() == inputType.GetGenericTypeDefinition();
+
+                    return false;
+                });
+
+                if(matchingInterface != null)
+                {
+                    // inject ReferenceToObject node
+                    var refToOutput = AddNode(typeof(ReferenceToOutput<>).MakeGenericType(matchingInterface));
+
+                    var result = ConnectInput(node, input, (IOutput)refToOutput, overload, explicitCast, allowMergingGroups);
+
+                    if(result.connected)
+                    {
+                        refToOutput.SetReferenceTarget(0, sourceNode);
+
+                        // combine the results
+                        return result.AddInsertedConversion(new InsertedConversion(refToOutput, node, input));
+                    }
+                    else
+                    {
+                        // Cleanup the added node
+                        RemoveNode(refToOutput);
+
+                        return result;
+                    }
+                }
             }
 
             if (source.OutputType == inputType)
