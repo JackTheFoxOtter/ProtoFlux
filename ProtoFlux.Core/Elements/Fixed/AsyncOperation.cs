@@ -15,5 +15,7 @@ namespace ProtoFlux.Core
             this.OwnerNode = owner;
             this.Index = index;
         }
+
+        public override string ToString() => $"AsyncOperation [{Index}] {OwnerNode?.GetOperation(Index)} on {OwnerNode}";
     }
 }

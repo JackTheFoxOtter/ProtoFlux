@@ -430,5 +430,10 @@ namespace ProtoFlux.Runtimes.Execution
         {
             throw new NotImplementedException();
         }
+
+        public string GetOperationName(int index)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
