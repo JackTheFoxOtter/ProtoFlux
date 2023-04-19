@@ -27,7 +27,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
-    [NodeOverload("Core.DirectWrite")]
+    [NodeOverload("Core.Write")]
     public class ValueWrite<C, T> : WriteBase<C, T>
         where C : ExecutionContext
         where T : unmanaged
