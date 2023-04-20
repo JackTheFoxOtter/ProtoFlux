@@ -27,6 +27,8 @@ namespace ProtoFlux.Runtimes.Execution
         public ushort CurrentFrameIndex => _currentFrameIndex;
         public bool CurrentFrameIsTop => _currentFrameIndex == (_allocatedFrames - 1);
 
+        public int MaxDepth { get; set; } = 256;
+        public int CurrentDepth { get; private set; }
         public bool AbortExecution { get; set; }
 
         public IExecutionRuntime CurrentRuntime
@@ -500,6 +502,14 @@ namespace ProtoFlux.Runtimes.Execution
 
             return depth;
         }
+
+        internal void EnterExecution()
+        {
+            if (++CurrentDepth == MaxDepth)
+                throw new StackOverflowException($"ProtoFlux execution flow reached maximum depth of {CurrentDepth}");
+        }
+
+        internal void ExitExecution() => CurrentDepth--;
 
         void WalkStackAndCopyTo(ushort frameIndex, ExecutionContext target)
         {
