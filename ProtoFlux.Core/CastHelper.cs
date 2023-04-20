@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
+using ProtoFlux.Runtimes.Execution.Nodes.Casts;
 
 namespace ProtoFlux.Core
 {
@@ -75,6 +76,14 @@ namespace ProtoFlux.Core
 
         public static Type GetCastNode(Type from, Type to, NodeRuntime runtime)
         {
+            if(from.IsValueType && to == typeof(object))
+            {
+                var compatible = runtime.GetCompatibleNodeType(typeof(ValueToObjectCast<>).MakeGenericType(from));
+
+                if (compatible != null)
+                    return compatible;
+            }
+
             SearchCasts();
 
             if (from.IsValueType && to.IsValueType)
