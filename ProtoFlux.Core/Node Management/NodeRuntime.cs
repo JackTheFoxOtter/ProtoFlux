@@ -1,4 +1,5 @@
 ﻿using ProtoFlux.Runtimes.Execution;
+using ProtoFlux.Runtimes.Execution.Nodes;
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
@@ -18,7 +19,7 @@ namespace ProtoFlux.Core
         public abstract bool RemoveNode(INode node);
         public abstract int RemoveNodes(Predicate<INode> predicate);
         public abstract INode GetNodeGeneric(int index);
-        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null, List<InsertedCast> insertedCasts = null);
+        public abstract void TranslateInputs(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null, List<InsertedConversion> insertedConversions = null);
         public abstract void TranslateImpulses(INode target, INode source, Dictionary<INode, INode> nodeReplcements = null);
         public abstract void TranslateReferences(INode target, INode source, Dictionary<INode, INode> nodeReplacements = null);
 
@@ -266,31 +267,31 @@ namespace ProtoFlux.Core
             return null;
         }
 
-        public ConnectionResult ConnectInput(INode node, string inputName, IOutput source, bool overload = true, bool allowMergingGroups = false)
+        public ConnectionResult ConnectInput(INode node, string inputName, IOutput source, bool overload = true, bool explicitCast = false, bool allowMergingGroups = false)
         {
             var metadata = node.Metadata;
             var inputData = metadata.GetInputByName(inputName);
 
-            return ConnectInput(node, new ElementRef(inputData.Index), source, overload, allowMergingGroups);
+            return ConnectInput(node, new ElementRef(inputData.Index), source, overload, explicitCast, allowMergingGroups);
         }
 
-        public ConnectionResult ConnectListInput(INode node, string listName, int inputIndex, IOutput source, bool overload = true, bool allowMergingGroups = false)
+        public ConnectionResult ConnectListInput(INode node, string listName, int inputIndex, IOutput source, bool overload = true, bool explicitCast = false, bool allowMergingGroups = false)
         {
             var metadata = node.Metadata;
             var listData = metadata.GetInputListByName(listName);
 
-            return ConnectInput(node, new ElementRef(listData.Index, inputIndex), source, overload, allowMergingGroups);
+            return ConnectInput(node, new ElementRef(listData.Index, inputIndex), source, overload, explicitCast, allowMergingGroups);
         }
 
-        public ConnectionResult ConnectListInput(INode node, string listName, IOutput source, bool overload = true, bool allowMergingGroups = false)
+        public ConnectionResult ConnectListInput(INode node, string listName, IOutput source, bool overload = true, bool explicitCast = false, bool allowMergingGroups = false)
         {
             var metadata = node.Metadata;
             var listData = metadata.GetInputListByName(listName);
 
-            return ConnectInput(node, new ElementRef(listData.Index, -1), source, overload, allowMergingGroups);
+            return ConnectInput(node, new ElementRef(listData.Index, -1), source, overload, explicitCast, allowMergingGroups);
         }
 
-        public ConnectionResult ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true, bool allowMergingGroups = false)
+        public ConnectionResult ConnectInput(INode node, ElementRef input, IOutput source, bool overload = true, bool explicitCast = false, bool allowMergingGroups = false)
         {
             if (source == null)
                 throw new ArgumentNullException(nameof(source));
@@ -319,6 +320,47 @@ namespace ProtoFlux.Core
                 inputType = data.InputType;
                 inputName = data.Name;
                 inputCrossRuntime = data.CrossRuntime;
+            }
+
+            // Special handling for inputs that are references to nodes
+            if(inputType.IsInterface && inputType.GetInterface(typeof(INode).Name) != null && !typeof(INode).IsAssignableFrom(source.OutputType))
+            {
+                // It expects a node reference. Check if it's convertible
+                var sourceNode = source.OwnerNode;
+
+                var matchingInterface = sourceNode.GetType().GetInterfaces().FirstOrDefault(t =>
+                {
+                    if (t == inputType)
+                        return true;
+
+                    if (inputType.IsGenericType && t.IsGenericType)
+                        return t.GetGenericTypeDefinition() == inputType.GetGenericTypeDefinition();
+
+                    return false;
+                });
+
+                if(matchingInterface != null)
+                {
+                    // inject ReferenceToObject node
+                    var refToOutput = AddNode(typeof(ReferenceToOutput<>).MakeGenericType(matchingInterface));
+
+                    var result = ConnectInput(node, input, (IOutput)refToOutput, overload, explicitCast, allowMergingGroups);
+
+                    if(result.connected)
+                    {
+                        refToOutput.SetReferenceTarget(0, sourceNode);
+
+                        // combine the results
+                        return result.AddInsertedConversion(new InsertedConversion(refToOutput, node, input));
+                    }
+                    else
+                    {
+                        // Cleanup the added node
+                        RemoveNode(refToOutput);
+
+                        return result;
+                    }
+                }
             }
 
             if (source.OutputType == inputType)
@@ -358,7 +400,7 @@ namespace ProtoFlux.Core
                 else
                 {
                     // Try connecting without overloading
-                    var directConnectResult = ConnectInput(node, input, source, false, allowMergingGroups);
+                    var directConnectResult = ConnectInput(node, input, source, false, explicitCast, allowMergingGroups);
 
                     if (directConnectResult.connected)
                         return directConnectResult;
@@ -371,9 +413,9 @@ namespace ProtoFlux.Core
                 ConnectionResult result;
 
                 if (input.IsDynamic)
-                    result = ConnectListInput(node, inputName, input.index, source, false, allowMergingGroups);
+                    result = ConnectListInput(node, inputName, input.index, source, false, explicitCast, allowMergingGroups);
                 else
-                    result = ConnectInput(node, inputName, source, false, allowMergingGroups);
+                    result = ConnectInput(node, inputName, source, false, explicitCast, allowMergingGroups);
 
                 if (!result.connected)
                     return result;
@@ -383,7 +425,8 @@ namespace ProtoFlux.Core
 
                 return result;
             }
-            else if (TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType))
+            else if (TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType) || 
+                (explicitCast && TypeHelper.CanExplicitlyConvertTo(source.OutputType, inputType)))
             {
                 // try to cast
                 var castNodeType = CastHelper.GetCastNode(source.OutputType, inputType, this);
@@ -395,7 +438,7 @@ namespace ProtoFlux.Core
                     node.SetInputSource(input, (IOutput)castNode);
                     castNode.SetInputSource(0, source);
 
-                    return ConnectionResult.Cast(new InsertedCast((ICast)castNode, node, input));
+                    return ConnectionResult.Conversion(new InsertedConversion((ICast)castNode, node, input));
                 }
             }
 
@@ -446,7 +489,7 @@ namespace ProtoFlux.Core
             return ConnectionResult.Failed($"Failed overload. Overload enabled: {overload}");
         }
 
-        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null, List<InsertedCast> insertedCasts = null)
+        public override void TranslateInputs(INode target, INode source, Dictionary<INode, INode> remappedNodes = null, List<InsertedConversion> insertedCasts = null)
         {
             var sourceMetadata = source.Metadata;
             var targetMetadata = target.Metadata;
@@ -466,10 +509,10 @@ namespace ProtoFlux.Core
 
                 inputSource = inputSource.RemapOutput(remappedNodes).SkipImplicitCasts();
 
-                var result = ConnectInput(target, new ElementRef(targetInput.Index), inputSource, false);
+                var result = ConnectInput(target, new ElementRef(targetInput.Index), inputSource, false, false);
 
-                if (result.casts != null)
-                    insertedCasts?.AddRange(result.casts);
+                if (result.conversions != null)
+                    insertedCasts?.AddRange(result.conversions);
             }
 
             for (int i = 0; i < sourceMetadata.DynamicInputCount; i++)
@@ -497,8 +540,8 @@ namespace ProtoFlux.Core
                     {
                         var result = ConnectInput(target, new ElementRef(targetListData.Index, -1), inputSource, false);
 
-                        if (result.casts != null)
-                            insertedCasts?.AddRange(result.casts);
+                        if (result.conversions != null)
+                            insertedCasts?.AddRange(result.conversions);
                     }
                     else
                         target.GetInputList(targetListData.Index).AddInput(null);

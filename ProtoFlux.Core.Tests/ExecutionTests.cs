@@ -458,7 +458,7 @@ namespace ProtoFlux.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var store = runtime.AddNode<StoredValue<int>>();
-            var write = runtime.AddNode<DirectValueWrite<int>>();
+            var write = runtime.AddNode<ValueWrite<int>>();
             var operationNode = runtime.AddNode<TestExecutionOperationNode>();
 
             write.Variable.Target = store;
@@ -486,7 +486,7 @@ namespace ProtoFlux.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var store = runtime.AddNode<StoredValue<int>>();
-            var write = runtime.AddNode<DirectValueWrite<int>>();
+            var write = runtime.AddNode<ValueWrite<int>>();
             var operationNode = runtime.AddNode<TestExecutionOperationNode>();
 
             write.Variable.Target = store;
@@ -530,7 +530,7 @@ namespace ProtoFlux.Core.Tests
 
             operationNode.Pulse.Target = impulseExport;
 
-            var write = rootRuntime.AddNode<DirectValueWrite<int>>();
+            var write = rootRuntime.AddNode<ValueWrite<int>>();
             var local = rootRuntime.AddNode<LocalValue<int>>();
             var constant = rootRuntime.AddNode<ValueConstant<int>>();
             var nested = rootRuntime.AddNestedNode(nestedRuntime);
@@ -636,6 +636,43 @@ namespace ProtoFlux.Core.Tests
 
                 Console.WriteLine();
             }
+        }
+
+        [TestMethod]
+        public void TestStackOverflow()
+        {
+            var group = new NodeGroup("Test");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var @for = runtime.AddNode<For>();
+            var count = runtime.AddValueConstant(1000);
+
+            runtime.AddImpulseImport(@for);
+
+            @for.LoopIteration.Target = @for;
+            @for.Count.Source = count;
+
+            // This is technically valid, since it's not an infinite continuation
+            Assert.AreEqual(null, group.ValidateImpulseConnections());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            Exception ex = null;
+
+            try
+            {
+                runtime.BeginStackFrame(context);
+                runtime.ExecuteImpulseImport(0, context);
+                runtime.EndStackFrame(context);
+            }
+            catch(StackOverflowException stackOverflow)
+            {
+                ex = stackOverflow;
+            }
+
+            Assert.IsInstanceOfType(ex, typeof(StackOverflowException));
         }
     }
 }

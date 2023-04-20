@@ -65,15 +65,17 @@ namespace ProtoFlux.Core
         public readonly INode SourceNode;
         public readonly int ImpulseIndex;
         public readonly IOperation TargetOperation;
+        public readonly string Reason;
 
-        public InvalidImpulseTargetError(INode sourceNode, int impulseIndex, IOperation targetOperation)
+        public InvalidImpulseTargetError(INode sourceNode, int impulseIndex, IOperation targetOperation, string reason)
         {
             this.SourceNode = sourceNode;
             this.ImpulseIndex = impulseIndex;
             this.TargetOperation = targetOperation;
+            this.Reason = reason;
         }
 
-        public override string Description => $"InvalidTarget for Impulse {SourceNode.GetImpulseName(ImpulseIndex)} on {SourceNode}. Targetting: {TargetOperation}";
+        public override string Description => $"InvalidTarget for Impulse {SourceNode.GetImpulseName(ImpulseIndex)} on {SourceNode}. Targetting: {TargetOperation}. Reason: {Reason}";
     }
 
     public class ImpulseLoopError : ImpulseValidationError
@@ -150,26 +152,26 @@ namespace ProtoFlux.Core
         /// <param name="impulseIndex"></param>
         /// <param name="target"></param>
         /// <returns></returns>
-        public static bool IsValidTarget(this INode node, int impulseIndex, IOperation target)
+        public static InvalidImpulseTargetError ValidateTarget(this INode node, int impulseIndex, IOperation target)
         {
             // cross runtime impulses aren't supported right now
             // in case they're added in the future though, we can provide support for them here
             if (node.Runtime != target.OwnerNode.Runtime)
-                return false;
+                return new InvalidImpulseTargetError(node, impulseIndex, target, "Runtime mismatch");
 
             var type = node.GetImpulseType(impulseIndex);
 
             // Sync calls and resumptions cannot impulse async operations
             if (target is IAsyncOperation && (type == ImpulseType.Call || type == ImpulseType.SyncResumption))
-                return false;
+                return new InvalidImpulseTargetError(node, impulseIndex, target, "Cannot target async from sync impulse");
 
             // Continuation exports can only be targetted by other continuations
             // Note that this doesn't do any deeper checking - everything that leads to this impulse must also be
             // a pure continuation flow - no calls!
             if (target is ContinuationExport && type != ImpulseType.Continuation)
-                return false;
+                return new InvalidImpulseTargetError(node, impulseIndex, target, "Cannot target continuation export from a non-continuation");
 
-            return true;
+            return null;
         }
 
         public static bool CanImpulse(this INode node, string impulseName, IOperation target)
@@ -190,7 +192,7 @@ namespace ProtoFlux.Core
         /// <returns>Whether the given target can be impulse target</returns>
         public static bool CanImpulse(this INode node, int impulseIndex, IOperation target)
         {
-            if (!node.IsValidTarget(impulseIndex, target))
+            if (node.ValidateTarget(impulseIndex, target) != null)
                 return false;
 
             // continuations cannot form any loops - other impulses are ok (those will be dynamically checked and
@@ -697,8 +699,10 @@ namespace ProtoFlux.Core
                     if (target == null)
                         continue;
 
-                    if (!node.IsValidTarget(j, target))
-                        return new InvalidImpulseTargetError(node, j, target);
+                    var error = node.ValidateTarget(j, target);
+
+                    if (error != null)
+                        return error;
                 }
             }
 

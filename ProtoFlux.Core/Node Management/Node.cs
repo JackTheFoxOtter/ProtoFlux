@@ -67,6 +67,7 @@ namespace ProtoFlux.Core
         IOperation GetImpulseTarget(int index);
         void SetImpulseTarget(int index, IOperation target);
         IOperation GetOperation(int index);
+        string GetOperationName(int index);
         bool IsOperationAsync(int index);
         bool CanOperationContinueTo(int index, string impulseName);
         IImpulseList GetImpulseList(int index);
@@ -601,6 +602,18 @@ namespace ProtoFlux.Core
                 return this as IOperation;
 
             return field.GetValue(this) as IOperation;
+        }
+
+        public virtual string GetOperationName(int index)
+        {
+            var metadata = Metadata;
+
+            if (index < metadata.FixedOperationCount)
+                return metadata.FixedOperations[index].Name;
+
+            GetDynamicOperationList(ref index, out var listMetadata);
+
+            return listMetadata.Name + $".[{index}]";
         }
 
         public virtual IOperationList GetDynamicOperationList(ref int index, out OperationListMetadata listMetadata)

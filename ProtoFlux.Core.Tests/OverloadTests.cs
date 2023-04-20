@@ -37,7 +37,7 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreNotEqual(null, result.overload);
-            Assert.AreEqual(1, result.casts?.Count);
+            Assert.AreEqual(1, result.conversions?.Count);
 
             var addFloat = result.overload.GetSwappedNode(addInt);
 
@@ -56,7 +56,7 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
-        public void SimpleCast()
+        public void SimpleValueCast()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -75,7 +75,7 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreNotEqual(null, result.overload);
-            Assert.AreEqual(0, result.casts?.Count ?? 0);
+            Assert.AreEqual(0, result.conversions?.Count ?? 0);
 
             var swappedAdd = result.overload.GetSwappedNode(addInt);
 
@@ -83,7 +83,7 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected);
             Assert.AreEqual(null, result.overload);
-            Assert.AreEqual(1, result.casts?.Count ?? 0);
+            Assert.AreEqual(1, result.conversions?.Count ?? 0);
 
             runtime.Rebuild();
 
@@ -94,6 +94,41 @@ namespace ProtoFlux.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(inputFloat.Value + inputInt.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void SimpleValueToObjectCast()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputFloat = runtime.AddNode<ValueConstant<float>>();
+            var inputObject = runtime.AddNode<ObjectConstant<object>>();
+            var equals = runtime.AddNode<ObjectEquals<object>>();
+
+            runtime.AddExport(equals);
+
+            inputFloat.Value = 0.42f;
+            inputObject.Value = inputFloat.Value;
+
+            equals.A.Source = inputObject;
+
+            // Connect float first to force the overload swap
+            var result = runtime.ConnectInput(equals, nameof(equals.B), inputFloat);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreEqual(null, result.overload);
+            Assert.AreEqual(1, result.conversions?.Count ?? 0);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(true, context.Values.Pop<bool>());
         }
 
         [TestMethod]
@@ -116,13 +151,13 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected, "Input is of same type, should connect");
             Assert.AreEqual(null, result.overload, "No overloading will happen because node is already at the right type");
-            Assert.AreEqual(0, result.casts?.Count ?? 0, "No casting will happen because input is already of the right type");
+            Assert.AreEqual(0, result.conversions?.Count ?? 0, "No casting will happen because input is already of the right type");
 
             result = runtime.ConnectInput(equals, nameof(equals.B), inputList);
 
             Assert.IsTrue(result.connected, "Input is castable, should connect");
             Assert.AreEqual(null, result.overload, "Since there's already input connected, overload will not occur");
-            Assert.AreEqual(1, result.casts?.Count ?? 0, "Cast should be inserted");
+            Assert.AreEqual(1, result.conversions?.Count ?? 0, "Cast should be inserted");
 
             runtime.Rebuild();
 
@@ -137,7 +172,7 @@ namespace ProtoFlux.Core.Tests
 
 
         [TestMethod]
-        public void SimpleInterfaceToObjectCast()
+        public void SimpleExplicitObjectCast()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -156,13 +191,17 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(result.connected, "Input is of same type, should connect");
             Assert.AreEqual(null, result.overload, "No overloading will happen because node is already at the right type");
-            Assert.AreEqual(0, result.casts?.Count ?? 0, "No casting will happen because input is already of the right type");
+            Assert.AreEqual(0, result.conversions?.Count ?? 0, "No casting will happen because input is already of the right type");
 
-            result = runtime.ConnectInput(equals, nameof(equals.B), inputIList);
+            result = runtime.ConnectInput(equals, nameof(equals.B), inputIList, explicitCast: false);
 
-            Assert.IsTrue(result.connected, "Input is castable, should connect");
+            Assert.IsFalse(result.connected, "Without explicit cast enabled, we cannot force interface to specific object");
+
+            result = runtime.ConnectInput(equals, nameof(equals.B), inputIList, explicitCast: true);
+
+            Assert.IsTrue(result.connected, "Input is explicit castable, should connect");
             Assert.AreEqual(null, result.overload, "Since there's already input connected, overload will not occur");
-            Assert.AreEqual(1, result.casts?.Count ?? 0, "Cast should be inserted");
+            Assert.AreEqual(1, result.conversions?.Count ?? 0, "Cast should be inserted");
 
             runtime.Rebuild();
 
@@ -173,6 +212,76 @@ namespace ProtoFlux.Core.Tests
             runtime.EndStackFrame(context);
 
             Assert.IsTrue(context.Values.Pop<bool>(), "Both inputs are the same and should thus equal");
+        }
+
+        [TestMethod]
+        public void SingleGenericParamToTwo()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
+
+            var write = runtime.AddNode<ValueWrite<int>>();
+            var local = runtime.AddNode<ExtendedContextLocalValue<float>>();
+            var value = runtime.AddValueConstant<ExtendedExecutionContext, float>(42f);
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(local);
+
+            var result = runtime.SetReference(write, nameof(write.Variable), local);
+
+            Assert.IsTrue(result.connected);
+            Assert.IsNotNull(result.overload);
+
+            var swappedWrite = result.overload.GetSwappedNode(write);
+
+            Assert.IsInstanceOfType(swappedWrite, typeof(ValueWrite<ExtendedExecutionContext, float>));
+
+            runtime.ConnectInput(swappedWrite, nameof(write.Value), value);
+
+            runtime.Rebuild();
+
+            var context = new ExtendedExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
+        public void ReferenceToObjectInsertion()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var write = runtime.AddNode<ValueIndirectWrite<int>>();
+            var local = runtime.AddNode<LocalValue<float>>();
+            var value = runtime.AddValueConstant<float>(42f);
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(local);
+
+            var result = runtime.ConnectInput(write, nameof(write.Variable), local);
+
+            Assert.IsTrue(result.connected, "Connection should be able to auto-inject ReferenceToOutput and overload the node appropriatelly");
+            Assert.AreEqual(1, result.conversions?.Count ?? 0, "There should be one injected conversion - ReferenceToOutput");
+            Assert.IsNotNull(result.overload, "The node had to be overloaded from int to float version of write");
+            Assert.AreEqual(typeof(ReferenceToOutput<IVariable<ExecutionContext, float>>), result.conversions[0].conversion.GetType());
+
+            runtime.ConnectInput(result.overload.GetSwappedNode(write), nameof(write.Value), value);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Values.Pop<float>());
         }
 
         [TestMethod]
@@ -603,7 +712,7 @@ namespace ProtoFlux.Core.Tests
 
             var intVar = runtime.AddNode<LocalValue<int>>();
             var floatVar = runtime.AddNode<LocalValue<float>>();
-            var write = runtime.AddNode<DirectValueWrite<ExecutionContext, int>>();
+            var write = runtime.AddNode<ValueWrite<ExecutionContext, int>>();
             var intSource = runtime.AddNode<ValueConstant<int>>();
 
             runtime.AddImpulseImport(write);
@@ -632,7 +741,7 @@ namespace ProtoFlux.Core.Tests
             var writeFloat = overload.GetSwappedNode(write);
 
             Assert.AreNotEqual(null, writeFloat);
-            Assert.AreEqual(typeof(DirectValueWrite<ExecutionContext, float>), writeFloat.GetType());
+            Assert.AreEqual(typeof(ValueWrite<ExecutionContext, float>), writeFloat.GetType());
 
             // We can technically rebuild inside of a stack frame, because we haven't
             // added or removed any nodes that would change the stack layout

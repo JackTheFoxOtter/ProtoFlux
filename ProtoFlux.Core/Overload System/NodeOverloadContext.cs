@@ -31,7 +31,7 @@ namespace ProtoFlux.Core
         Dictionary<INode, INode> swappedNodes = new Dictionary<INode, INode>();
         HashSet<INode> affectedEvaluatingNodes = new HashSet<INode>();
         HashSet<INode> affectedImpulsingNodes = new HashSet<INode>();
-        List<InsertedCast> insertedCasts = new List<InsertedCast>();
+        List<InsertedConversion> insertedCasts = new List<InsertedConversion>();
         NodeQueryAcceleration query;
 
         public bool OverloadedAnyNodes => overloads.Count > 0;
@@ -40,7 +40,7 @@ namespace ProtoFlux.Core
         public IEnumerable<KeyValuePair<INode, INode>> SwappedNodes => swappedNodes;
         public IEnumerable<INode> AffectedEvaluatingNodes => affectedEvaluatingNodes;
         public IEnumerable<INode> AffectedImpulsingNodes => affectedImpulsingNodes;
-        public List<InsertedCast> InsertedCasts => insertedCasts;
+        public List<InsertedConversion> InsertedCasts => insertedCasts;
 
         public INode GetSwappedNode(INode sourceNode) => swappedNodes[sourceNode];
 

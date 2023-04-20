@@ -180,7 +180,11 @@ namespace ProtoFlux.Runtimes.Execution
         {
             var typedContext = (C)context;
 
+            typedContext.EnterExecution();
+
             ExecuteSequence(action, typedContext);
+
+            typedContext.ExitExecution();
         }
 
         public Task ExecuteAsync(IOperation operation, ExecutionContext context)

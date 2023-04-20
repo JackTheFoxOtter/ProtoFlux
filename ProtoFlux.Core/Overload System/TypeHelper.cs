@@ -60,7 +60,7 @@ namespace ProtoFlux.Core
 
         public static int GetPrimitiveRanking(this Type type)
         {
-            if (type == typeof(bool))
+            if (type == typeof(bool) || type == typeof(char) || type == typeof(string))
                 return 1;
 
             if (type == typeof(byte) || type == typeof(sbyte))
@@ -89,6 +89,10 @@ namespace ProtoFlux.Core
 
         public static bool CanImplicitlyConvertTo(Type from, Type to)
         {
+            // Anything can always be converted to object implicitly
+            if (to == typeof(object))
+                return true;
+
             var fromClass = ClassifyPrimitive(from);
             var toClass = ClassifyPrimitive(to);
 
@@ -109,6 +113,28 @@ namespace ProtoFlux.Core
                 return toRank > fromRank;
 
             return true;
+        }
+
+        public static bool CanExplicitlyConvertTo(Type from, Type to)
+        {
+            // Casts and interfaces can always be explicitly converted to each other
+            if ((from.IsInterface || from.IsClass) && (to.IsInterface || to.IsClass))
+                return true;
+
+            var fromClass = ClassifyPrimitive(from);
+            var toClass = ClassifyPrimitive(to);
+
+            var fromIsNumber = fromClass == PrimitiveClass.SignedInteger || fromClass == PrimitiveClass.UnsignedInteger
+                || fromClass == PrimitiveClass.FloatingPoint;
+
+            var toIsNumber = toClass == PrimitiveClass.SignedInteger || toClass == PrimitiveClass.UnsignedInteger
+                || toClass == PrimitiveClass.FloatingPoint;
+            
+            // Numbers can always be explicitly cast to each other (though this might incur data loss)
+            if (fromIsNumber && toIsNumber)
+                return true;
+
+            return false;
         }
 
         public static Type CombineTypes(Type a, Type b)

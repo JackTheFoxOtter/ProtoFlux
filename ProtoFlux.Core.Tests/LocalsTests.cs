@@ -17,7 +17,7 @@ namespace ProtoFlux.Core.Tests
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
             var local = runtime.AddNode<LocalValue<int>>();
-            var write = runtime.AddNode<DirectValueWrite<int>>();
+            var write = runtime.AddNode<ValueWrite<int>>();
             var source = runtime.AddNode<ValueConstant<int>>();
             var add = runtime.AddNode<TestAddNodeInt>();
             var onWritten = runtime.AddNode<TestEvaluateValueOnImpulseNode<int>>();
@@ -75,8 +75,8 @@ namespace ProtoFlux.Core.Tests
             var mul = runtime.AddNode<TestMultiplyNode>();
             var oneInt = runtime.AddNode<ValueConstant<int>>();
             var oneFloat = runtime.AddNode<ValueConstant<float>>();
-            var writeMul = runtime.AddNode<DirectValueWrite<float>>();
-            var writeOne = runtime.AddNode<DirectValueWrite<float>>();
+            var writeMul = runtime.AddNode<ValueWrite<float>>();
+            var writeOne = runtime.AddNode<ValueWrite<float>>();
             var storage = runtime.AddNode<LocalValue<float>>();
             var trueValue = runtime.AddNode<ValueConstant<bool>>();
 

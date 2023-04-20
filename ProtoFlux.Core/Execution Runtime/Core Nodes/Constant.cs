@@ -28,6 +28,14 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     {
         public static ValueConstant<T> AddValueConstant<T>(this ExecutionRuntime<ExecutionContext> runtime, T value)
             where T : unmanaged
+            => runtime.AddValueConstant<ExecutionContext, T>(value);
+
+        public static ObjectConstant<T> AddObjectConstant<T>(this ExecutionRuntime<ExecutionContext> runtime, T value)
+            => runtime.AddObjectConstant<ExecutionContext, T>(value);
+
+        public static ValueConstant<T> AddValueConstant<C, T>(this ExecutionRuntime<C> runtime, T value)
+            where C : ExecutionContext
+            where T : unmanaged
         {
             var constant = runtime.AddNode<ValueConstant<T>>();
 
@@ -36,7 +44,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
             return constant;
         }
 
-        public static ObjectConstant<T> AddObjectConstant<T>(this ExecutionRuntime<ExecutionContext> runtime, T value)
+        public static ObjectConstant<T> AddObjectConstant<C, T>(this ExecutionRuntime<C> runtime, T value)
+            where C : ExecutionContext
         {
             var constant = runtime.AddNode<ObjectConstant<T>>();
 

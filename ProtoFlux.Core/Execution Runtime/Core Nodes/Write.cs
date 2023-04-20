@@ -27,8 +27,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
-    [NodeOverload("Core.DirectWrite")]
-    public class DirectValueWrite<C, T> : WriteBase<C, T>
+    [NodeOverload("Core.Write")]
+    public class ValueWrite<C, T> : WriteBase<C, T>
         where C : ExecutionContext
         where T : unmanaged
     {
@@ -40,7 +40,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     }
 
     [NodeOverload("Core.Write")]
-    public class DirectObjectWrite<C, T> : WriteBase<C, T>
+    public class ObjectWrite<C, T> : WriteBase<C, T>
         where C : ExecutionContext
     {
         public Reference<IVariable<C, T>> Variable;
@@ -50,8 +50,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected sealed override T GetValue(IVariable<C, T> variable, C context) => Value.Evaluate(context);
     }
 
-    [NodeOverload("Core.Write")]
-    public class ValueWrite<C, T> : WriteBase<C, T>
+    [NodeOverload("Core.IndirectWrite")]
+    public class ValueIndirectWrite<C, T> : WriteBase<C, T>
         where C : ExecutionContext
         where T : unmanaged
     {
@@ -62,8 +62,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected sealed override T GetValue(IVariable<C, T> variable, C context) => Value.Evaluate(context);
     }
 
-    [NodeOverload("Core.Write")]
-    public class ObjectWrite<C, T> : WriteBase<C, T>
+    [NodeOverload("Core.IndirectWrite")]
+    public class ObjectIndirectWrite<C, T> : WriteBase<C, T>
     where C : ExecutionContext
     {
         public ObjectInput<IVariable<C, T>> Variable;
@@ -73,17 +73,6 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected sealed override T GetValue(IVariable<C, T> variable, C context) => Value.Evaluate(context);
     }
 
-    public class DirectValueWrite<T> : DirectValueWrite<ExecutionContext, T>
-        where T : unmanaged
-    {
-
-    }
-
-    public class DirectObjectWrite<T> : DirectObjectWrite<ExecutionContext, T>
-    {
-
-    }
-
     public class ValueWrite<T> : ValueWrite<ExecutionContext, T>
         where T : unmanaged
     {
@@ -91,6 +80,17 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     }
 
     public class ObjectWrite<T> : ObjectWrite<ExecutionContext, T>
+    {
+
+    }
+
+    public class ValueIndirectWrite<T> : ValueIndirectWrite<ExecutionContext, T>
+        where T : unmanaged
+    {
+
+    }
+
+    public class ObjectIndirectWrite<T> : ObjectIndirectWrite<ExecutionContext, T>
     {
 
     }
