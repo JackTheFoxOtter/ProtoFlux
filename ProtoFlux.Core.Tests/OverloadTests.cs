@@ -117,7 +117,7 @@ namespace ProtoFlux.Core.Tests
             var result = runtime.ConnectInput(equals, nameof(equals.B), inputFloat);
 
             Assert.IsTrue(result.connected);
-            Assert.AreNotEqual(null, result.overload);
+            Assert.AreEqual(null, result.overload);
             Assert.AreEqual(1, result.conversions?.Count ?? 0);
 
             runtime.Rebuild();
