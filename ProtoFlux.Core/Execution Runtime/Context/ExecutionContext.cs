@@ -29,6 +29,7 @@ namespace ProtoFlux.Runtimes.Execution
 
         public int MaxDepth { get; set; } = 256;
         public int CurrentDepth { get; private set; }
+        public int InheritedDepth { get; private set; }
         public bool AbortExecution { get; set; }
 
         public IExecutionRuntime CurrentRuntime
@@ -509,7 +510,42 @@ namespace ProtoFlux.Runtimes.Execution
                 throw new StackOverflowException($"ProtoFlux execution flow reached maximum depth of {CurrentDepth}");
         }
 
+        internal async Task TryEnterAsyncExecution()
+        {
+            if (++CurrentDepth == MaxDepth)
+            {
+                if (InheritedDepth > 0)
+                {
+                    SubtractInheritedDepth();
+                    await Task.Yield();
+                }
+                else
+                    throw new StackOverflowException($"ProtoFlux execution flow reached maximum depth of {CurrentDepth}");
+            }
+        }
+
         internal void ExitExecution() => CurrentDepth--;
+
+        public void InheritExecutionDepthFrom(ExecutionContext context)
+        {
+            InheritedDepth = context.CurrentDepth;
+            CurrentDepth = InheritedDepth;
+        }
+
+        public void SubtractInheritedDepth()
+        {
+            if(InheritedDepth > 0)
+            {
+                CurrentDepth -= InheritedDepth;
+                InheritedDepth = 0;
+            }
+        }
+
+        public void ClearExecutionDepth()
+        {
+            CurrentDepth = 0;
+            InheritedDepth = 0;
+        }
 
         void WalkStackAndCopyTo(ushort frameIndex, ExecutionContext target)
         {

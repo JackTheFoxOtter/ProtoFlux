@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -187,11 +188,15 @@ namespace ProtoFlux.Runtimes.Execution
             typedContext.ExitExecution();
         }
 
-        public Task ExecuteAsync(IOperation operation, ExecutionContext context)
+        public async Task ExecuteAsync(IOperation operation, ExecutionContext context)
         {
             var typedContext = (C)context;
 
-            return ExecuteAsyncSequence(operation, typedContext);
+            await typedContext.TryEnterAsyncExecution();
+
+            await ExecuteAsyncSequence(operation, typedContext);
+
+            typedContext.ExitExecution();
         }
 
         public void Rebuild()
@@ -737,6 +742,8 @@ namespace ProtoFlux.Runtimes.Execution
 
         public void ExecuteResumption(SyncResumption resumption, C context)
         {
+            context.EnterExecution();
+
             // Since this method is called from the top, we step into the first frame and recursively step deeper and deeper until we're at the last frame
             context.StepIntoFrame(0);
 
@@ -747,10 +754,14 @@ namespace ProtoFlux.Runtimes.Execution
 
             // We're done with the resumption, we can now exit the final stack frame
             EndStackFrame(context);
+
+            context.ExitExecution();
         }
 
         public async Task ExecuteAsyncResumption(AsyncResumption resumption, C context)
         {
+            await context.TryEnterAsyncExecution();
+
             // Since this method is called from the top, we step into the first frame and recursively step deeper and deeper until we're at the last frame
             context.StepIntoFrame(0);
 
@@ -761,6 +772,8 @@ namespace ProtoFlux.Runtimes.Execution
 
             // We're done with the resumption, we can now exit the final stack frame
             EndStackFrame(context);
+
+            context.ExitExecution();
         }
 
         internal void ResumeExecution(SyncResumption resumption, C context)
