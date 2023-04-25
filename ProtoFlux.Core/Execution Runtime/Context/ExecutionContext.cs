@@ -28,6 +28,7 @@ namespace ProtoFlux.Runtimes.Execution
         public bool CurrentFrameIsTop => _currentFrameIndex == (_allocatedFrames - 1);
 
         public int MaxDepth { get; set; } = 256;
+        public int AutoYieldSafetyDepth { get; set; } = 128;
         public int CurrentDepth { get; private set; }
         public int InheritedDepth { get; private set; }
         public bool AbortExecution { get; set; }
@@ -512,16 +513,16 @@ namespace ProtoFlux.Runtimes.Execution
 
         internal async Task TryEnterAsyncExecution()
         {
-            if (++CurrentDepth == MaxDepth)
+            ++CurrentDepth;
+
+            if(InheritedDepth > 0 && (CurrentDepth >= (MaxDepth - AutoYieldSafetyDepth)))
             {
-                if (InheritedDepth > 0)
-                {
-                    SubtractInheritedDepth();
-                    await Task.Yield();
-                }
-                else
-                    throw new StackOverflowException($"ProtoFlux execution flow reached maximum depth of {CurrentDepth}");
+                SubtractInheritedDepth();
+                await Task.Yield();
             }
+
+            if(CurrentDepth == MaxDepth)
+                throw new StackOverflowException($"ProtoFlux execution flow reached maximum depth of {CurrentDepth}");
         }
 
         internal void ExitExecution() => CurrentDepth--;
