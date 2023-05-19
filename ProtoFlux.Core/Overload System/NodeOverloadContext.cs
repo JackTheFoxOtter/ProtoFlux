@@ -142,6 +142,10 @@ namespace ProtoFlux.Core
                 for(int i = 0; i < node.ImpulseCount; i++)
                 {
                     var source = node.GetImpulseTarget(i);
+
+                    if (source == null)
+                        continue;
+
                     var remapped = source.RemapTarget(swappedNodes);
 
                     if (remapped != source)
