@@ -754,5 +754,28 @@ namespace ProtoFlux.Core.Tests
             Assert.AreEqual(42, context.Values.Pop<int>());
             Assert.AreEqual((float)42, context.Values.Pop<float>());
         }
+
+        [TestMethod]
+        public void OverloadWithImpulses()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var write0 = runtime.AddNode<ValueWrite<int>>();
+            var write1 = runtime.AddNode<ValueWrite<int>>();
+            var write2 = runtime.AddNode<ValueWrite<int>>();
+            var value = runtime.AddNode<LocalValue<float>>();
+
+            write0.OnWritten.Target = write1;
+            write1.OnWritten.Target = write2;
+
+            var result = runtime.SetReference(write1, nameof(write1.Variable), value);
+
+            Assert.IsTrue(result.connected, "The node should properly overload");
+
+            var newWrite = result.overload.GetSwappedNode(write1);
+
+            Assert.IsInstanceOfType(newWrite, typeof(ValueWrite<float>));
+        }
     }
 }
