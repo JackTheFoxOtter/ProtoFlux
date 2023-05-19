@@ -775,7 +775,7 @@ namespace ProtoFlux.Core.Tests
 
             var newWrite = result.overload.GetSwappedNode(write1);
 
-            Assert.IsInstanceOfType(newWrite, typeof(ValueWrite<float>));
+            Assert.IsInstanceOfType(newWrite, typeof(ValueWrite<ExecutionContext, float>));
         }
     }
 }
