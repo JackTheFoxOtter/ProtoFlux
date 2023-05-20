@@ -32,6 +32,17 @@ namespace ProtoFlux.Core
             return result;
         }
 
+        public static bool IsNullable(this Type type)
+        {
+            if (!type.IsValueType)
+                return false;
+
+            if (!type.IsGenericType)
+                return false;
+
+            return type.GetGenericTypeDefinition() == typeof(Nullable<>);
+        }
+
         public static string GetNiceTypeName(this Type type, string open = "<", string close = ">")
         {
             if (type.GetGenericArguments().Length == 0)

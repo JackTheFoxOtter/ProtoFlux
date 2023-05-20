@@ -84,7 +84,7 @@ namespace ProtoFlux.Core
                     return compatible;
             }
 
-            if(from.IsValueType && from.IsGenericType && from.GetGenericTypeDefinition() == typeof(Nullable<>))
+            if(from.IsNullable() && to == typeof(object))
             {
                 var compatible = runtime.GetCompatibleNodeType(typeof(NullableToObjectCast<>).MakeGenericType(Nullable.GetUnderlyingType(from)));
 
