@@ -132,6 +132,41 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
+        public void SimpleNullableToObjectCast()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputFloat = runtime.AddNode<ObjectConstant<float?>>();
+            var inputObject = runtime.AddNode<ObjectConstant<object>>();
+            var equals = runtime.AddNode<ObjectEquals<object>>();
+
+            runtime.AddExport(equals);
+
+            inputFloat.Value = 0.42f;
+            inputObject.Value = inputFloat.Value;
+
+            equals.A.Source = inputObject;
+
+            // Connect float first to force the overload swap
+            var result = runtime.ConnectInput(equals, nameof(equals.B), inputFloat);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreEqual(null, result.overload);
+            Assert.AreEqual(1, result.conversions?.Count ?? 0);
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(true, context.Values.Pop<bool>());
+        }
+
+        [TestMethod]
         public void SimpleObjectCast()
         {
             var group = new NodeGroup("Group");
