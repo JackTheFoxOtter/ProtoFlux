@@ -76,7 +76,7 @@ namespace ProtoFlux.Core
 
         public static Type GetCastNode(Type from, Type to, NodeRuntime runtime)
         {
-            if(from.IsValueType && to == typeof(object))
+            if(from.IsUnmanaged() && to == typeof(object))
             {
                 var compatible = runtime.GetCompatibleNodeType(typeof(ValueToObjectCast<>).MakeGenericType(from));
 
@@ -84,9 +84,17 @@ namespace ProtoFlux.Core
                     return compatible;
             }
 
+            if(from.IsValueType && from.IsGenericType && from.GetGenericTypeDefinition() == typeof(Nullable<>))
+            {
+                var compatible = runtime.GetCompatibleNodeType(typeof(NullableToObjectCast<>).MakeGenericType(Nullable.GetUnderlyingType(from)));
+
+                if (compatible != null)
+                    return compatible;
+            }
+
             SearchCasts();
 
-            if (from.IsValueType && to.IsValueType)
+            if (from.IsUnmanaged() && to.IsUnmanaged())
             {
                 var list = GetValueCastNodes(from, to);
 
