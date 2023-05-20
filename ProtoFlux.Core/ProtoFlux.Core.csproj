@@ -133,6 +133,7 @@
     <Compile Include="Execution Runtime\Core Nodes\Async\Delay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Box.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Cast\Cast.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Cast\NullableToObjectCast.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Cast\ValueToObject.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Constant.cs" />
     <Compile Include="Execution Runtime\Core Nodes\ContinuouslyChangingRelay.cs" />

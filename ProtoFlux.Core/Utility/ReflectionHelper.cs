@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -9,6 +10,28 @@ namespace ProtoFlux.Core
 {
     public static class ReflectionHelper
     {
+        static ConcurrentDictionary<Type, bool> cachedTypes = new ConcurrentDictionary<Type, bool>();
+
+        public static bool IsUnmanaged(this Type type)
+        {
+            if (cachedTypes.TryGetValue(type, out var unmanaged))
+                return unmanaged;
+
+            bool result;
+
+            if (type.IsPrimitive || type.IsPointer || type.IsEnum)
+                result = true;
+            else if (type.IsGenericType || !type.IsValueType)
+                result = false;
+            else
+                result = type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+                    .All(x => x.FieldType.IsUnmanaged());
+
+            cachedTypes.TryAdd(type, result);
+
+            return result;
+        }
+
         public static string GetNiceTypeName(this Type type, string open = "<", string close = ">")
         {
             if (type.GetGenericArguments().Length == 0)
