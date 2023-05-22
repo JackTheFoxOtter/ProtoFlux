@@ -51,6 +51,8 @@ namespace ProtoFlux.Core
             this.node = node;
             this.impulseIndex = impulseIndex;
         }
+
+        public override string ToString() => $"{node.GetImpulseName(impulseIndex)} on {node}";
     }
 
     public abstract class ImpulseValidationError
