@@ -51,6 +51,8 @@ namespace ProtoFlux.Core
             this.node = node;
             this.impulseIndex = impulseIndex;
         }
+
+        public override string ToString() => $"{node.GetImpulseName(impulseIndex)} on {node}";
     }
 
     public abstract class ImpulseValidationError
@@ -598,6 +600,7 @@ namespace ProtoFlux.Core
                 // Remove all operations that can be reached out from the remaining operations that are
                 // targetted from a non-continuation (e.g. a call)
                 var remainingOperations = operations.Keys.ToList();
+                var walkedNodes = new HashSet<Node>();
 
                 foreach(var operation in remainingOperations)
                 {
@@ -609,16 +612,21 @@ namespace ProtoFlux.Core
                         if (source.node.GetImpulseType(source.impulseIndex) == ImpulseType.Continuation)
                             continue;
 
-                        RemoveReachableOperations(operation, operations, operation);
+                        RemoveReachableOperations(operation, operations, operation, walkedNodes);
 
                         // No point in trying the other impulses, since they target the same operation
                         break;
                     }
                 }
+
+                // Remove any continuation sources that are no longer in the list of operations
+                foreach (var operation in operations)
+                    operation.Value.RemoveAll(s => walkedNodes.Contains(s.node));
             }
         }
 
-        static void RemoveReachableOperations(IOperation operation, Dictionary<IOperation, List<ImpulseSource>> operations, IOperation neverRemove = null)
+        static void RemoveReachableOperations(IOperation operation, Dictionary<IOperation, List<ImpulseSource>> operations, IOperation neverRemove = null,
+            HashSet<Node> walkedNodes = null)
         {
             // If it fails to remove, it means that we've already removed it before and we can stop the search
             if ((neverRemove != operation) && !operations.Remove(operation))
@@ -642,7 +650,11 @@ namespace ProtoFlux.Core
                 var target = node.GetImpulseTarget(i);
 
                 if (target != null && target != neverRemove)
-                    RemoveReachableOperations(target, operations, neverRemove);
+                {
+                    walkedNodes?.Add(target.OwnerNode);
+
+                    RemoveReachableOperations(target, operations, neverRemove, walkedNodes);
+                }
             }
 
             for(int i = 0; i < node.DynamicImpulseCount; i++)
@@ -657,7 +669,11 @@ namespace ProtoFlux.Core
                     var target = list.GetImpulseTarget(n);
 
                     if (target != null && target != neverRemove)
-                        RemoveReachableOperations(target, operations, neverRemove);
+                    {
+                        walkedNodes?.Add(target.OwnerNode);
+
+                        RemoveReachableOperations(target, operations, neverRemove, walkedNodes);
+                    }
                 }
             }
         }

@@ -243,5 +243,30 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsNotNull(runtime.ValidateImpulseConnections(), "Must not be null. This is a loose continuation loop, which should still end up invalidating.");
         }
+
+        [TestMethod]
+        public void AsyncResumption()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var call = runtime.AddNode<ExternalAsyncCall<ExecutionContext>>();
+            var delay = runtime.AddNode<DelaySecondsFloat>();
+            var @if = runtime.AddNode<If>();
+            var write = runtime.AddNode<ValueWrite<int>>();
+            var asyncFor = runtime.AddNode<AsyncFor>();
+            var startAsync = runtime.AddNode<TestAsyncResumptionNode>();
+            var relay = runtime.AddNode<ContinuationRelay>();
+
+            call.Target.Target = delay;
+            delay.Next.Target = @if;
+            @if.OnTrue.Target = write;
+            write.OnWritten.Target = asyncFor;
+            asyncFor.LoopStart.Target = startAsync;
+            startAsync.Next.Target = relay;
+            relay.Next.Target = delay;
+
+            Assert.IsNull(runtime.ValidateImpulseConnections(), "Must be null, this is a valid flow - the async resumption breaks the loop");
+        }
     }
 }
