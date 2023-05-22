@@ -27,23 +27,26 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 
             await LoopStart.ExecuteAsync(context);
 
-            if (_reverse)
+            if (_count > 0)
             {
-                for (int i = _count - 1; i >= 0; i--)
+                if (_reverse)
                 {
-                    Iteration.Write(i, context);
-                    await LoopIteration.ExecuteAsync(context);
+                    for (int i = _count - 1; i >= 0; i--)
+                    {
+                        Iteration.Write(i, context);
+                        await LoopIteration.ExecuteAsync(context);
+                    }
                 }
-            }
-            else
-            {
-                for (int i = 0; i < _count; i++)
+                else
                 {
-                    Iteration.Write(i, context);
-                    await LoopIteration.ExecuteAsync(context);
-                }
+                    for (int i = 0; i < _count; i++)
+                    {
+                        Iteration.Write(i, context);
+                        await LoopIteration.ExecuteAsync(context);
+                    }
 
-                Iteration.Write(0, context);
+                    Iteration.Write(0, context);
+                }
             }
 
             return LoopEnd.Target;
