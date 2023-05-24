@@ -688,6 +688,8 @@ namespace ProtoFlux.Core.Tests
             runtime.AddImpulseImport(@for);
 
             @for.LoopEnd.Target = callRelay;
+            @for.Count.Source = count;
+
             callRelay.OnTriggered.Target = @for;
 
             Assert.AreEqual(null, group.ValidateImpulseConnections());
@@ -712,6 +714,48 @@ namespace ProtoFlux.Core.Tests
                 runtime.EndStackFrame(context);
             }
             catch(ExecutionAbortedException abortException)
+            {
+                ex = abortException;
+            }
+
+            Assert.IsInstanceOfType(ex, typeof(ExecutionAbortedException));
+        }
+
+        [TestMethod]
+        public async Task AsyncWhileExecutionAbort()
+        {
+            var group = new NodeGroup("Test");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var @while = runtime.AddNode<AsyncWhile>();
+            var @true = runtime.AddValueConstant(true);
+
+            @while.Condition.Source = @true;
+
+            runtime.AddImpulseImport(@while, true);
+
+            Assert.AreEqual(null, group.ValidateImpulseConnections());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            Exception ex = null;
+
+            try
+            {
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(1));
+
+                    context.AbortExecution = true;
+                });
+
+                runtime.BeginStackFrame(context);
+                await runtime.ExecuteAsyncImpulseImport(0, context);
+                runtime.EndStackFrame(context);
+            }
+            catch (ExecutionAbortedException abortException)
             {
                 ex = abortException;
             }
