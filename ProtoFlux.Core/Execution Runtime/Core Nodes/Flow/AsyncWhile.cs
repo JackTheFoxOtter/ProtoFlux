@@ -20,7 +20,12 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
             await LoopStart.ExecuteAsync(context);
 
             while (Condition.Evaluate(context))
+            {
+                if (context.AbortExecution)
+                    throw new ExecutionAbortedException(Runtime as IExecutionRuntime, this, LoopIteration.Target, true);
+
                 await LoopIteration.ExecuteAsync(context);
+            }
 
             return LoopEnd.Target;
         }
