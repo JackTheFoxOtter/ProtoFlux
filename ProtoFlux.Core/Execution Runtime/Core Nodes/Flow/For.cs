@@ -33,6 +33,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
                 {
                     for (int i = _count - 1; i >= 0; i--)
                     {
+                        if (context.AbortExecution)
+                            throw new ExecutionAbortedException(Runtime as IExecutionRuntime, this, LoopIteration.Target, false);
+
                         Iteration.Write(i, context);
                         LoopIteration.Execute(context);
                     }
@@ -41,6 +44,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
                 {
                     for (int i = 0; i < _count; i++)
                     {
+                        if (context.AbortExecution)
+                            throw new ExecutionAbortedException(Runtime as IExecutionRuntime, this, LoopIteration.Target, false);
+
                         Iteration.Write(i, context);
                         LoopIteration.Execute(context);
                     }

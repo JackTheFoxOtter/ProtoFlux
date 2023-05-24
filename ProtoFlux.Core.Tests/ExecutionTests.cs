@@ -674,5 +674,93 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsInstanceOfType(ex, typeof(StackOverflowException));
         }
+
+        [TestMethod]
+        public void ForExecutionAbort()
+        {
+            var group = new NodeGroup("Test");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var @for = runtime.AddNode<For>();
+            var callRelay = runtime.AddNode<CallRelay>();
+            var count = runtime.AddValueConstant(1000);
+
+            runtime.AddImpulseImport(@for);
+
+            @for.LoopEnd.Target = callRelay;
+            @for.Count.Source = count;
+
+            callRelay.OnTriggered.Target = @for;
+
+            Assert.AreEqual(null, group.ValidateImpulseConnections());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            Exception ex = null;
+
+            try
+            {
+                Task.Run(async () =>
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(1));
+
+                    context.AbortExecution = true;
+                });
+
+                runtime.BeginStackFrame(context);
+                runtime.ExecuteImpulseImport(0, context);
+                runtime.EndStackFrame(context);
+            }
+            catch(ExecutionAbortedException abortException)
+            {
+                ex = abortException;
+            }
+
+            Assert.IsInstanceOfType(ex, typeof(ExecutionAbortedException));
+        }
+
+        [TestMethod]
+        public async Task AsyncWhileExecutionAbort()
+        {
+            var group = new NodeGroup("Test");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var @while = runtime.AddNode<AsyncWhile>();
+            var @true = runtime.AddValueConstant(true);
+
+            @while.Condition.Source = @true;
+
+            runtime.AddImpulseImport(@while, true);
+
+            Assert.AreEqual(null, group.ValidateImpulseConnections());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            Exception ex = null;
+
+            try
+            {
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(1));
+
+                    context.AbortExecution = true;
+                });
+
+                runtime.BeginStackFrame(context);
+                await runtime.ExecuteAsyncImpulseImport(0, context);
+                runtime.EndStackFrame(context);
+            }
+            catch (ExecutionAbortedException abortException)
+            {
+                ex = abortException;
+            }
+
+            Assert.IsInstanceOfType(ex, typeof(ExecutionAbortedException));
+        }
     }
 }

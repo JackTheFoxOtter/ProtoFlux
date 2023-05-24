@@ -40,6 +40,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
                     // reverse direction
                     while (current >= _end)
                     {
+                        if (context.AbortExecution)
+                            throw new ExecutionAbortedException(Runtime as IExecutionRuntime, this, LoopIteration.Target, true);
+
                         Current.Write(current, context);
                         await LoopIteration.ExecuteAsync(context);
 
@@ -50,6 +53,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
                 {
                     while (current <= _end)
                     {
+                        if (context.AbortExecution)
+                            throw new ExecutionAbortedException(Runtime as IExecutionRuntime, this, LoopIteration.Target, true);
+
                         Current.Write(current, context);
                         await LoopIteration.ExecuteAsync(context);
 
