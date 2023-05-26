@@ -7,7 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution
 {
-    public interface IVariable<in C,T> : INode
+    public interface IVariable<C,T> : INode
         where C : ExecutionContext
     {
         T Read(C context);
