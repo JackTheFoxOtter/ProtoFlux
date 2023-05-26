@@ -287,6 +287,50 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
+        public void InterfaceReferenceOverload()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
+
+            var write = runtime.AddNode<ValueIndirectWrite<ExecutionContext, float>>();
+            var refToObj = runtime.AddNode<ReferenceToOutput<IVariable<ExecutionContext, float>>>();
+            var local = runtime.AddNode<ExtendedContextLocalValue<float>>();
+            var value = runtime.AddValueConstant(42f);
+
+            runtime.AddImpulseImport(write);
+            runtime.AddExport(local);
+
+            write.Variable.Source = refToObj;
+            write.Value.Source = value;
+
+            var result = runtime.SetReference(refToObj, nameof(refToObj.Reference), local);
+
+            Assert.IsTrue(result.connected);
+            Assert.IsNotNull(result.overload);
+            Assert.AreEqual(0, result.overload.InsertedCasts.Count);
+
+            var swappedRef = result.overload.GetSwappedNode(refToObj);
+            var swappedWrite = result.overload.GetSwappedNode(write);
+
+            var swappedRefType = swappedRef.GetType();
+            var swappedWriteType = swappedWrite.GetType();
+
+            Console.WriteLine(swappedRefType.GetNiceTypeName());
+            Console.WriteLine(swappedWriteType.GetNiceTypeName());
+
+            runtime.Rebuild();
+
+            var context = new ExtendedExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.ExecuteImpulseImport(0, context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual(value.Value, context.Values.Pop<float>());
+        }
+
+        [TestMethod]
         public void ReferenceToObjectInsertion()
         {
             var group = new NodeGroup("Group");
