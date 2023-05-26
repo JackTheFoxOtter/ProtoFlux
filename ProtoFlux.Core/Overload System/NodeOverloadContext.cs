@@ -53,7 +53,7 @@ namespace ProtoFlux.Core
         public OverloadResult TryOverload(INode node, NodeConnections connections, bool allowMergingGroups = false)
         {
             var context = new OverloadSearchContext(connections, Runtime, allowMergingGroups);
-            var overload = NodeOverloadHelper.FindOverload(node.Overload, context);
+            var overload = NodeOverloadHelper.FindOverload(node.Overload, node.GetType(), context);
 
             if (overload == null)
                 return OverloadResult.Fail("No overload found");

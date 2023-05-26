@@ -200,7 +200,7 @@ namespace ProtoFlux.Core
             return true;
         }
 
-        public Type InstanceType(Type type)
+        public Type InstanceType(Type type, Type currentType)
         {
             if (genericParameters == null || genericParameters.Count == 0)
                 return type;
@@ -208,13 +208,47 @@ namespace ProtoFlux.Core
             var arguments = type.GetGenericArguments();
             var parameters = new Type[arguments.Length];
 
+            Type[] currentArgs = null;
+
+            if(currentType.IsGenericType)
+            {
+                currentArgs = currentType.GetGenericArguments();
+
+                // TODO!!! What if the length mismatches? Map between the two somehow? 
+                if (currentArgs.Length != arguments.Length)
+                    currentArgs = null;
+            }
+
             for (int i = 0; i < arguments.Length; i++)
             {
                 // it's already instantiated
                 if (!arguments[i].IsGenericParameter)
                     parameters[i] = arguments[i];
                 else if (genericParameters.TryGetValue(arguments[i], out var paramType))
+                {
+                    // If the parameter is an interface in the current one, match the interface with the param type
+                    // This will ensure that if previously it was node inteface (e.g. IVariable<,>), the new generic parameter
+                    // will be the same interface from the new type
+                    if(currentArgs != null)
+                    {
+                        var current = currentArgs[i];
+
+                        if (current.IsInterface)
+                        {
+                            // try to match the interfaces in the new type
+                            foreach (var @interface in paramType.GetInterfaces())
+                            {
+                                if (@interface.Name == current.Name)
+                                {
+                                    paramType = @interface;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
                     parameters[i] = paramType;
+                }
                 else
                 {
                     // it's ambiguous, cannot determine final type

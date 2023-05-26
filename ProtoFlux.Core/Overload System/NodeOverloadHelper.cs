@@ -108,7 +108,7 @@ namespace ProtoFlux.Core
             overloads = null;
         }
 
-        public static Type FindOverload(string name, OverloadSearchContext context)
+        public static Type FindOverload(string name, Type currentType, OverloadSearchContext context)
         {
             if (string.IsNullOrEmpty(name))
                 return null;
@@ -133,7 +133,7 @@ namespace ProtoFlux.Core
 
                 if(rank.Value < bestOverloadScore)
                 {
-                    bestOverload = context.InstanceType(_overload);
+                    bestOverload = context.InstanceType(_overload, currentType);
 
                     if (bestOverload == null)
                         continue;
