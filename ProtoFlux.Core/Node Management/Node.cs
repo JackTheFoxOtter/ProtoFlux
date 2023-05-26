@@ -782,7 +782,7 @@ namespace ProtoFlux.Core
         public virtual void SetReferenceTarget(int index, INode node)
         {
             if (!TrySetReferenceTarget(index, node))
-                throw new ArgumentException($"Target is not compatible with the reference type. Node Type: {node}. " +
+                throw new ArgumentException($"Target is not compatible with the reference type. Node Type: {node.GetType()}. " +
                     $"ReferenceType: {Metadata.FixedReferences[index].ReferenceType}");
         }
 
