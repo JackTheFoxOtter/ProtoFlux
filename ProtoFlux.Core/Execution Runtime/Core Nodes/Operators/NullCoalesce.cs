@@ -7,7 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeName("??")]
+    [NodeName("??", true)]
     [NodeOverload("Core.NullCoalesce")]
     public class NullCoalesce<T> : ObjectFunctionNode<ExecutionContext, T>
         where T : class

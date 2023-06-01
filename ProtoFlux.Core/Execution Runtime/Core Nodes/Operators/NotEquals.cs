@@ -7,7 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeName("!=")]
+    [NodeName("!=", true)]
     [NodeOverload("Core.NotEquals")]
     public class ValueNotEquals<T> : ValueFunctionNode<ExecutionContext, bool>
         where T : unmanaged
@@ -18,7 +18,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override bool Compute(ExecutionContext context) => !EqualityComparer<T>.Default.Equals(A.ReadValue(context), B.ReadValue(context));
     }
 
-    [NodeName("!=")]
+    [NodeName("!=", true)]
     [NodeOverload("Core.NotEquals")]
     public class ObjectNotEquals<T> : ValueFunctionNode<ExecutionContext, bool>
     {

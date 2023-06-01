@@ -8,7 +8,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeName("Unbox")]
+    [NodeOverload("Core.Unbox")]
     public class Unbox<T> : ValueFunctionNode<ExecutionContext, T>
         where T : unmanaged
     {
