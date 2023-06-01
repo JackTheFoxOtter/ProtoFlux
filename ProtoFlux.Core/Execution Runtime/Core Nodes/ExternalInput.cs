@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Input")]
     [ChangeSource]
     [NodeOverload("Core.Input")]
     public class ExternalValueInput<C, T> : ValueFunctionNode<C, T>, IScopeEventListener<C>
@@ -41,6 +42,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T Compute(C context) => Value;
     }
 
+    [NodeName("Input")]
     [ChangeSource]
     [NodeOverload("Core.Input")]
     public class ExternalObjectInput<C, T> : ObjectFunctionNode<C, T>, IScopeEventListener<C>
@@ -74,6 +76,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T Compute(C context) => Value;
     }
 
+    [NodeName("Call")]
     public class ExternalCall<C> : VoidNode<C>
         where C : ExecutionContext
     {
@@ -82,6 +85,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         public void Execute(C context) => Target.Execute(context);
     }
 
+    [NodeName("Async Call")]
     public class ExternalAsyncCall<C> : VoidNode<C>
         where C : ExecutionContext
     {

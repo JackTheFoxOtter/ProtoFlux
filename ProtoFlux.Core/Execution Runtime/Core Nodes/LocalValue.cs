@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Local")]
     [NodeOverload("Core.Local")]
     public class LocalValue<T> : ValueFunctionNode<ExecutionContext, T>, IVariable<ExecutionContext, T>
         where T : unmanaged
@@ -23,6 +24,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
+    [NodeName("Local")]
     [NodeOverload("Core.Local")]
     public class LocalObject<T> : ObjectFunctionNode<ExecutionContext, T>, IVariable<ExecutionContext, T>
     {

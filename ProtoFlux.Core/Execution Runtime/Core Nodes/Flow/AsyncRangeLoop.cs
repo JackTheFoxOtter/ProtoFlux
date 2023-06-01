@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Async Range Loop")]
     [NodeOverload("Core.AsyncRangeLoop")]
     public class AsyncRangeLoopInt : AsyncActionNode<ExecutionContext>
     {

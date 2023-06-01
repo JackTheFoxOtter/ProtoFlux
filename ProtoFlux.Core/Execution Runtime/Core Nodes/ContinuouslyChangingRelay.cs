@@ -9,6 +9,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 {
     // These relays force continuous updates
 
+    [NodeName("Continuous Relay")]
     [ContinouslyChanging]
     [NodeOverload("Core.ContinuouslyChangingRelay")]
     public class ContinouslyChangingValueRelay<T> : ValueFunctionNode<ExecutionContext, T>
@@ -21,6 +22,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T Compute(ExecutionContext context) => Input.ReadValue(context);
     }
 
+    [NodeName("Continuous Relay")]
     [ContinouslyChanging]
     [NodeOverload("Core.ContinuouslyChangingRelay")]
     public class ContinouslyChangingObjectRelay<T> : ObjectFunctionNode<ExecutionContext, T>

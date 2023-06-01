@@ -27,6 +27,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
+    [NodeName("Value Write")]
     [NodeOverload("Core.Write")]
     public class ValueWrite<C, T> : WriteBase<C, T>
         where C : ExecutionContext
@@ -39,6 +40,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected sealed override T GetValue(IVariable<C, T> variable, C context) => Value.Evaluate(context);
     }
 
+    [NodeName("Value Write")]
     [NodeOverload("Core.Write")]
     public class ObjectWrite<C, T> : WriteBase<C, T>
         where C : ExecutionContext
@@ -50,6 +52,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected sealed override T GetValue(IVariable<C, T> variable, C context) => Value.Evaluate(context);
     }
 
+    [NodeName("Indirect Write")]
     [NodeOverload("Core.IndirectWrite")]
     public class ValueIndirectWrite<C, T> : WriteBase<C, T>
         where C : ExecutionContext
@@ -62,6 +65,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected sealed override T GetValue(IVariable<C, T> variable, C context) => Value.Evaluate(context);
     }
 
+    [NodeName("Indirect Write")]
     [NodeOverload("Core.IndirectWrite")]
     public class ObjectIndirectWrite<C, T> : WriteBase<C, T>
     where C : ExecutionContext

@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Demultiplex")]
     public class ImpulseDemultiplexer : VoidNode<ExecutionContext>
     {
         public override bool CanBeEvaluated => false;

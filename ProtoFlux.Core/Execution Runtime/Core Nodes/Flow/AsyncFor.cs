@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Async For")]
     public class AsyncFor : AsyncActionNode<ExecutionContext>
     {
         public override bool CanBeEvaluated => false;

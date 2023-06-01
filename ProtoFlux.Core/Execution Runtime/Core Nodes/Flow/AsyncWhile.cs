@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Async While")]
     public class AsyncWhile : AsyncActionNode<ExecutionContext>
     {
         public ValueInput<bool> Condition;

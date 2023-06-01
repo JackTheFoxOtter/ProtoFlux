@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Is Null")]
     [NodeOverload("Core.IsNull")]
     public class IsNull<T> : ValueFunctionNode<ExecutionContext, bool>
         where T : class
@@ -16,6 +17,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override bool Compute(ExecutionContext context) => Instance.ReadObject(context) == null;
     }
 
+    [NodeName("NOT Null")]
     [NodeOverload("Core.NotNull")]
     public class NotNull<T> : ValueFunctionNode<ExecutionContext, bool>
         where T : class

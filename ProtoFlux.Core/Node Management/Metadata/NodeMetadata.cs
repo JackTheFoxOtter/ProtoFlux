@@ -9,6 +9,7 @@ namespace ProtoFlux.Core
 {
     public class NodeMetadata
     {
+        public string Name { get; internal set; }
         public string Overload { get; internal set; }
         public bool IsPassthrough { get; internal set; }
         public bool ListensToChanges { get; internal set; }

@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Sequence")]
     public class Sequence : ActionNode<ExecutionContext>
     {
         public readonly CallList Calls;

@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Ref To Output")]
     [NodeOverload("Core.RefToOutput")]
     public class ReferenceToOutput<T> : ObjectFunctionNode<ExecutionContext, T>
         where T : INode

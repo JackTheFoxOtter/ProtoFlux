@@ -24,6 +24,20 @@ namespace ProtoFlux.Core
             if (overload != null)
                 metadata.Overload = overload.OverloadName;
 
+            var name = type.GetCustomAttribute<NodeNameAttribute>();
+
+            if (name != null)
+                metadata.Name = name.Name;
+            else if(metadata.Overload != null)
+            {
+                var index = metadata.Overload.LastIndexOf('.');
+
+                if (index >= 0)
+                    metadata.Name = metadata.Overload.Substring(index + 1);
+                else
+                    metadata.Name = metadata.Overload;
+            }
+
             foreach (var field in type.EnumerateAllInstanceFields(BindingFlags.Public | BindingFlags.Instance))
             {
                 var attributes = field.GetCustomAttributes(true);

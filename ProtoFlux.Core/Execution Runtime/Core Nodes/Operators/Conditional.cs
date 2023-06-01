@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("?:")]
     [NodeOverload("Core.Conditional")]
     public class ValueConditional<T> : ValueFunctionNode<ExecutionContext, T>
         where T : unmanaged
@@ -25,6 +26,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
+    [NodeName("?:")]
     [NodeOverload("Core.Conditional")]
     public class ObjectConditional<T> : ObjectFunctionNode<ExecutionContext, T>
     {
