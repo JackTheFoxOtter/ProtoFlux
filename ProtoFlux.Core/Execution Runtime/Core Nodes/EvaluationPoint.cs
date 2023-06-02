@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Eval Point")]
     [NodeOverload("Core.EvaluationPoint")]
     public class ValueEvaluationPoint<T> : VoidNode<ExecutionContext>
         where T : unmanaged
@@ -15,6 +16,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         public ValueInput<T> Input;
     }
 
+    [NodeName("Eval Point")]
     [NodeOverload("Core.EvaluationPoint")]
     public class ObjectEvaluationPoint<T> : VoidNode<ExecutionContext>
     {

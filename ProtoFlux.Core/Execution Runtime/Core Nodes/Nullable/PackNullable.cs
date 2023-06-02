@@ -8,6 +8,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Pack Nullable")]
     [NodeOverload("Core.PackNullable")]
     public class PackNullable<T> : ObjectFunctionNode<ExecutionContext, T?>
         where T : unmanaged

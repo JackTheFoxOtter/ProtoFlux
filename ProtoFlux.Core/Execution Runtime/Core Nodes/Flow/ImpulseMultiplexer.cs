@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("Multiplex")]
     public class ImpulseMultiplexer : ActionNode<ExecutionContext>
     {
         public ValueInput<int> Index;

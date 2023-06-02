@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("If")]
     public class If : ActionNode<ExecutionContext>
     {
         public Continuation OnTrue;

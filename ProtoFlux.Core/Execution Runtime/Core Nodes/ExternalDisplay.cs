@@ -10,6 +10,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     public delegate void DisplayHandler<C, T>(T value, C context);
     public delegate void ImpulseDisplayHandler<C>(C context);
 
+    [NodeName("Display")]
     [NodeOverload("Core.Display")]
     public class ExternalValueDisplay<C, T> : VoidNode<C>, IExecutionChangeListener<C>
         where T : unmanaged
@@ -28,6 +29,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
+    [NodeName("Display")]
     [NodeOverload("Core.Display")]
     public class ExternalObjectDisplay<C, T> : VoidNode<C>, IExecutionChangeListener<C>
         where C : ExtendedExecutionContext<C>
@@ -45,6 +47,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
+    [NodeName("Pulse Display")]
     public class ExternalImpulseDisplay<C> : ActionNode<C>
         where C : ExecutionContext
     {

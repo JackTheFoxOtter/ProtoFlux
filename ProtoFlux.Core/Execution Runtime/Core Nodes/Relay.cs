@@ -33,12 +33,14 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T Compute(ExecutionContext context) => Input.ReadObject(context);
     }
 
+    [NodeName("Continuation Relay")]
     [NodeOverload("Core.ContinuationRelay")]
     public class ContinuationRelay : ActionFlowNode<ExecutionContext>
     {
         protected override void Do(ExecutionContext context) {  }
     }
 
+    [NodeName("Call Relay")]
     [NodeOverload("Core.CallRelay")]
     public class CallRelay : ActionNode<ExecutionContext>
     {
@@ -47,6 +49,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override IOperation Run(ExecutionContext context) => OnTriggered.Target;
     }
 
+    [NodeName("Async Relay")]
     [NodeOverload("Core.CallRelay")]
     public class AsyncCallRelay : AsyncActionNode<ExecutionContext>
     {

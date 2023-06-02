@@ -45,6 +45,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected abstract T GetResetValue(IVariable<C, T> variable, C context);
     }
 
+    [NodeName("Write Latch")]
     [NodeOverload("Core.WriteLatch")]
     public class ValueWriteLatch<C, T> : WriteLatchBase<C, T>
         where C : ExecutionContext
@@ -60,6 +61,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
     }
 
+    [NodeName("Write Latch")]
     [NodeOverload("Core.WriteLatch")]
     public class ObjectWriteLatch<C, T> : WriteLatchBase<C, T>
         where C : ExecutionContext
@@ -74,6 +76,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
     }
 
+    [NodeName("Indirect Write Latch")]
     [NodeOverload("Core.IndirectWriteLatch")]
     public class ValueIndirectWriteLatch<C, T> : WriteLatchBase<C, T>
         where C : ExecutionContext
@@ -89,6 +92,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T GetResetValue(IVariable<C, T> variable, C context) => ResetValue.Evaluate(context);
     }
 
+    [NodeName("Indirect Write Latch")]
     [NodeOverload("Core.IndirectWriteLatch")]
     public class ObjectIndirectWriteLatch<C, T> : WriteLatchBase<C, T>
         where C : ExecutionContext

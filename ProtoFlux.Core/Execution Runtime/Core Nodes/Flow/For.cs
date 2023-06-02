@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("For")]
     public class For : ActionNode<ExecutionContext>
     {
         public override bool CanBeEvaluated => false;

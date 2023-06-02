@@ -8,6 +8,7 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeName("While")]
     public class While : ActionNode<ExecutionContext>
     {
         public ValueInput<bool> Condition;
