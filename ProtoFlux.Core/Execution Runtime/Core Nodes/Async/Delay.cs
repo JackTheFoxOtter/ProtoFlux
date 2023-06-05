@@ -8,279 +8,141 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeName("Flow Delay")]
+    [NodeName("Time Delay")]
     [NodeOverload("Core.Delay")]
-    public class DelayTimeSpan : AsyncActionFlowNode<ExecutionContext>
+    public abstract class DelayTime : AsyncActionFlowNode<ExecutionContext>
     {
         public AsyncCall OnTriggered;
 
-        public ValueInput<TimeSpan> Duration;
+        protected virtual void BeforeDelay(ExecutionContext context) {  }
+        protected abstract TimeSpan GetDuration(ExecutionContext context);
 
         protected override async Task Do(ExecutionContext context)
         {
-            var duration = Duration.Evaluate(context);
+            var duration = GetDuration(context);
 
             var delayTask = Task.Delay(duration);
 
-            await OnTriggered.ExecuteAsync(context);
-
-            await delayTask;
-        }
-    }
-
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelaySeconds")]
-    public class DelaySecondsDouble : AsyncActionFlowNode<ExecutionContext>
-    {
-        public AsyncCall OnTriggered;
-
-        public ValueInput<double> Duration;
-
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
+            BeforeDelay(context);
 
             await OnTriggered.ExecuteAsync(context);
 
             await delayTask;
         }
     }
-
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelaySeconds")]
-    public class DelaySecondsFloat : AsyncActionFlowNode<ExecutionContext>
+    
+    public class DelayTimeSpan : DelayTime
     {
-        public AsyncCall OnTriggered;
+        public ValueInput<TimeSpan> Duration;
 
-        public ValueInput<float> Duration;
-
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
-
-            await OnTriggered.ExecuteAsync(context);
-
-            await delayTask;
-        }
+        protected override TimeSpan GetDuration(ExecutionContext context) => Duration.Evaluate(context);
     }
 
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelaySeconds")]
-    public class DelaySecondsInt : AsyncActionFlowNode<ExecutionContext>
+    public class DelaySecondsInt : DelayTime
     {
-        public AsyncCall OnTriggered;
-
         public ValueInput<int> Duration;
 
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
-
-            await OnTriggered.ExecuteAsync(context);
-
-            await delayTask;
-        }
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
     }
 
-    [NodeName("Flow Delay")]
+    public class DelaySecondsFloat : DelayTime
+    {
+        public ValueInput<float> Duration;
+
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
+    }
+
+    public class DelaySecondsDouble : DelayTime
+    {
+        public ValueInput<double> Duration;
+
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
+    }
+
+    [NodeName("Time Delay with Data")]
     [NodeOverload("Core.DelayWithData")]
-    public class DelayWithValueTimeSpan<T> : AsyncActionFlowNode<ExecutionContext>
+    public abstract class DelayTimeWithValue<T> : DelayTime
         where T : unmanaged
     {
-        public AsyncCall OnTriggered;
+        public ValueInput<T> Value;
+        public readonly ValueOutput<T> DelayedValue;
 
+        protected override void BeforeDelay(ExecutionContext context)
+        {
+            DelayedValue.Write(Value.Evaluate(context), context);
+        }
+    }
+
+    public class DelayWithValueTimeSpan<T> : DelayTimeWithValue<T>
+        where T : unmanaged
+    {
         public ValueInput<TimeSpan> Duration;
 
-        public ValueInput<T> Value;
-        public readonly ValueOutput<T> DelayedValue;
-
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-            DelayedValue.Write(Value.Evaluate(context), context);
-
-            var delayTask = Task.Delay(duration);
-
-            await OnTriggered.ExecuteAsync((context));
-
-            await delayTask;
-        }
+        protected override TimeSpan GetDuration(ExecutionContext context) => Duration.Evaluate(context);
     }
 
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelayWithDataSeconds")]
-    public class DelayWithValueSecondsDouble<T> : AsyncActionFlowNode<ExecutionContext>
+    public class DelayWithValueSecondsInt<T> : DelayTimeWithValue<T>
         where T : unmanaged
     {
-        public AsyncCall OnTriggered;
-
-        public ValueInput<double> Duration;
-
-        public ValueInput<T> Value;
-        public readonly ValueOutput<T> DelayedValue;
-
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-            DelayedValue.Write(Value.Evaluate(context), context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
-
-            await OnTriggered.ExecuteAsync((context));
-
-            await delayTask;
-        }
-    }
-
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelayWithDataSeconds")]
-    public class DelayWithValueSecondsFloat<T> : AsyncActionFlowNode<ExecutionContext>
-        where T : unmanaged
-    {
-        public AsyncCall OnTriggered;
-
-        public ValueInput<float> Duration;
-
-        public ValueInput<T> Value;
-        public readonly ValueOutput<T> DelayedValue;
-
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-            DelayedValue.Write(Value.Evaluate(context), context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
-
-            await OnTriggered.ExecuteAsync((context));
-
-            await delayTask;
-        }
-    }
-
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelayWithDataSeconds")]
-    public class DelayWithValueSecondsInt<T> : AsyncActionFlowNode<ExecutionContext>
-        where T : unmanaged
-    {
-        public AsyncCall OnTriggered;
-
         public ValueInput<int> Duration;
 
-        public ValueInput<T> Value;
-        public readonly ValueOutput<T> DelayedValue;
-
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-            DelayedValue.Write(Value.Evaluate(context), context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
-
-            await OnTriggered.ExecuteAsync((context));
-
-            await delayTask;
-        }
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
     }
 
-    [NodeName("Flow Delay")]
+    public class DelayWithValueSecondsFloat<T> : DelayTimeWithValue<T>
+        where T : unmanaged
+    {
+        public ValueInput<float> Duration;
+
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
+    }
+
+    public class DelayWithValueSecondsDouble<T> : DelayTimeWithValue<T>
+        where T : unmanaged
+    {
+        public ValueInput<double> Duration;
+
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
+    }
+
+    [NodeName("Time Delay with Data")]
     [NodeOverload("Core.DelayWithData")]
-    public class DelayWithObjectTimeSpan<T> : AsyncActionFlowNode<ExecutionContext>
+    public abstract class DelayTimeWithObject<T> : DelayTime
     {
-        public AsyncCall OnTriggered;
-
-        public ValueInput<TimeSpan> Duration;
-
         public ObjectInput<T> Value;
         public readonly ObjectOutput<T> DelayedValue;
 
-        protected override async Task Do(ExecutionContext context)
+        protected override void BeforeDelay(ExecutionContext context)
         {
-            var duration = Duration.Evaluate(context);
             DelayedValue.Write(Value.Evaluate(context), context);
-
-            var delayTask = Task.Delay(duration);
-
-            await OnTriggered.ExecuteAsync((context));
-
-            await delayTask;
         }
     }
 
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelayWithDataSeconds")]
-    public class DelayWithObjectSecondsDouble<T> : AsyncActionFlowNode<ExecutionContext>
+    public class DelayWithObjectTimeSpan<T> : DelayTimeWithObject<T>
     {
-        public AsyncCall OnTriggered;
+        public ObjectInput<TimeSpan> Duration;
 
-        public ValueInput<double> Duration;
-
-        public ObjectInput<T> Value;
-        public readonly ObjectOutput<T> DelayedValue;
-
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-            DelayedValue.Write(Value.Evaluate(context), context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
-
-            await OnTriggered.ExecuteAsync((context));
-
-            await delayTask;
-        }
+        protected override TimeSpan GetDuration(ExecutionContext context) => Duration.Evaluate(context);
     }
 
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelayWithDataSeconds")]
-    public class DelayWithObjectSecondsFloat<T> : AsyncActionFlowNode<ExecutionContext>
+    public class DelayWithObjectSecondsInt<T> : DelayTimeWithObject<T>
     {
-        public AsyncCall OnTriggered;
+        public ObjectInput<int> Duration;
 
-        public ValueInput<float> Duration;
-
-        public ObjectInput<T> Value;
-        public readonly ObjectOutput<T> DelayedValue;
-
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-            DelayedValue.Write(Value.Evaluate(context), context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
-
-            await OnTriggered.ExecuteAsync((context));
-
-            await delayTask;
-        }
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
     }
 
-    [NodeName("Flow Delay")]
-    [NodeOverload("Core.DelayWithDataSeconds")]
-    public class DelayWithObjectSecondsInt<T> : AsyncActionFlowNode<ExecutionContext>
+    public class DelayWithObjectSecondsFloat<T> : DelayTimeWithObject<T>
     {
-        public AsyncCall OnTriggered;
+        public ObjectInput<float> Duration;
 
-        public ValueInput<int> Duration;
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
+    }
 
-        public ObjectInput<T> Value;
-        public readonly ObjectOutput<T> DelayedValue;
+    public class DelayWithObjectSecondsDouble<T> : DelayTimeWithObject<T>
+    {
+        public ObjectInput<double> Duration;
 
-        protected override async Task Do(ExecutionContext context)
-        {
-            var duration = Duration.Evaluate(context);
-            DelayedValue.Write(Value.Evaluate(context), context);
-
-            var delayTask = Task.Delay(TimeSpan.FromSeconds(duration));
-
-            await OnTriggered.ExecuteAsync((context));
-
-            await delayTask;
-        }
+        protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
     }
 }
