@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeCategory("Storage")]
     public abstract class WriteLatchBase<C, T> : VoidNode<C>
         where C : ExecutionContext
     {

@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeCategory("Flow")]
     [NodeName("Sequence")]
     public class Sequence : ActionNode<ExecutionContext>
     {

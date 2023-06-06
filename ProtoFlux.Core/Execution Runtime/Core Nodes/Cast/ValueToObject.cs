@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes.Casts
 {
+    [NodeCategory("Casts")]
     [NodeOverload("Core.ValueCast")]
     public class ValueToObjectCast<I> : ObjectFunctionNode<ExecutionContext, object>, ICast
         where I : unmanaged

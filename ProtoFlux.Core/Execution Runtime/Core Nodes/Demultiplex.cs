@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeCategory("Core")]
     [NodeOverload("Core.Demultiplex")]
     public class ValueDemultiplex<T> : VoidNode<ExecutionContext>
         where T : unmanaged
@@ -28,6 +29,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
+    [NodeCategory("Core")]
     [NodeOverload("Core.Demultiplex")]
     public class ObjectDemultiplex<T> : VoidNode<ExecutionContext>
     {
