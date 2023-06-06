@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes.Casts
 {
+    [NodeCategory("Casts")]
     [NodeOverload("Core.ValueCast")]
     public class NullableToObjectCast<I> : ObjectFunctionNode<ExecutionContext, object>, ICast
         where I : unmanaged

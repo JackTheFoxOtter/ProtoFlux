@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeCategory("Flow")]
     [NodeName("Range Loop")]
     [NodeOverload("Core.RangeLoop")]
     public class RangeLoopInt : ActionNode<ExecutionContext>

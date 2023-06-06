@@ -12,6 +12,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     // as they don't exist. This could give some speedups. Though it must deal with cases where they read a value
     // from locals, which the relay would then push onto the stack
 
+    [NodeCategory("Core")]
     [NodeOverload("Core.Relay")]
     public class ValueRelay<T> : ValueFunctionNode<ExecutionContext, T>
         where T : unmanaged
@@ -23,6 +24,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T Compute(ExecutionContext context) => Input.ReadValue(context);
     }
 
+    [NodeCategory("Core")]
     [NodeOverload("Core.Relay")]
     public class ObjectRelay<T> : ObjectFunctionNode<ExecutionContext, T>
     {
@@ -33,6 +35,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T Compute(ExecutionContext context) => Input.ReadObject(context);
     }
 
+    [NodeCategory("Core")]
     [NodeName("Continuation Relay")]
     [NodeOverload("Core.ContinuationRelay")]
     public class ContinuationRelay : ActionFlowNode<ExecutionContext>
@@ -40,6 +43,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override void Do(ExecutionContext context) {  }
     }
 
+    [NodeCategory("Core")]
     [NodeName("Call Relay")]
     [NodeOverload("Core.CallRelay")]
     public class CallRelay : ActionNode<ExecutionContext>
@@ -49,6 +53,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override IOperation Run(ExecutionContext context) => OnTriggered.Target;
     }
 
+    [NodeCategory("Core")]
     [NodeName("Async Relay")]
     [NodeOverload("Core.CallRelay")]
     public class AsyncCallRelay : AsyncActionNode<ExecutionContext>

@@ -8,6 +8,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [Category("Flow")]
     [NodeName("Time Delay")]
     [NodeOverload("Core.Delay")]
     public abstract class DelayTime : AsyncActionFlowNode<ExecutionContext>

@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeCategory("Core")]
     [NodeName("Global To Output")]
     [NodeOverload("Core.GlobalToOutput")]
     public class GlobalToValueOutput<T> : ValueFunctionNode<ExecutionContext, T>, IVariable<ExecutionContext, T>
@@ -25,6 +26,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
+    [NodeCategory("Core")]
     [NodeName("Global To Output")]
     [NodeOverload("Core.GlobalToOutput")]
     public class GlobalToObjectOutput<T> : ObjectFunctionNode<ExecutionContext, T>, IVariable<ExecutionContext, T>

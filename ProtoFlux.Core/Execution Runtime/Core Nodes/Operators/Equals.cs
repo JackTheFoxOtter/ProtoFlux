@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeCategory("Operators")]
     [NodeName("==", true)]
     [NodeOverload("Core.Equals")]
     public class ValueEquals<T> : ValueFunctionNode<ExecutionContext, bool>
@@ -18,6 +19,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override bool Compute(ExecutionContext context) => EqualityComparer<T>.Default.Equals(A.ReadValue(context), B.ReadValue(context));
     }
 
+    [NodeCategory("Operators")]
     [NodeName("==", true)]
     [NodeOverload("Core.Equals")]
     public class ObjectEquals<T> : ValueFunctionNode<ExecutionContext, bool>

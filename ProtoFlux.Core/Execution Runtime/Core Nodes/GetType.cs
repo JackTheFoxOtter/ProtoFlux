@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
+    [NodeCategory("Core")]
     [NodeName("Get Type")]
     public class GetType : ObjectFunctionNode<ExecutionContext, Type>
     {
