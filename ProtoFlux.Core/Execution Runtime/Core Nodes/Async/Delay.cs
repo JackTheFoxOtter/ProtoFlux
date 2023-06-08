@@ -121,28 +121,28 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 
     public class DelayWithObjectTimeSpan<T> : DelayTimeWithObject<T>
     {
-        public ObjectInput<TimeSpan> Duration;
+        public ValueInput<TimeSpan> Duration;
 
         protected override TimeSpan GetDuration(ExecutionContext context) => Duration.Evaluate(context);
     }
 
     public class DelayWithObjectSecondsInt<T> : DelayTimeWithObject<T>
     {
-        public ObjectInput<int> Duration;
+        public ValueInput<int> Duration;
 
         protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
     }
 
     public class DelayWithObjectSecondsFloat<T> : DelayTimeWithObject<T>
     {
-        public ObjectInput<float> Duration;
+        public ValueInput<float> Duration;
 
         protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
     }
 
     public class DelayWithObjectSecondsDouble<T> : DelayTimeWithObject<T>
     {
-        public ObjectInput<double> Duration;
+        public ValueInput<double> Duration;
 
         protected override TimeSpan GetDuration(ExecutionContext context) => TimeSpan.FromSeconds(Duration.Evaluate(context));
     }
