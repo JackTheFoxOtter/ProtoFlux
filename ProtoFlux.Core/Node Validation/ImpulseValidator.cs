@@ -41,7 +41,7 @@ namespace ProtoFlux.Core
         }
     }
 
-    public readonly struct ImpulseSource
+    public readonly struct ImpulseSource : IEquatable<ImpulseSource>
     {
         public readonly INode node;
         public readonly int impulseIndex;
@@ -51,6 +51,10 @@ namespace ProtoFlux.Core
             this.node = node;
             this.impulseIndex = impulseIndex;
         }
+
+        public bool Equals(ImpulseSource other) => this.node == other.node && this.impulseIndex == other.impulseIndex;
+
+        public override int GetHashCode() => HashCode.Combine(node, impulseIndex);
 
         public override string ToString() => $"{node.GetImpulseName(impulseIndex)} on {node}";
     }
@@ -550,9 +554,9 @@ namespace ProtoFlux.Core
             return null;
         }
 
-        public static void GetOperationsUnreachableFromImports(this NodeRuntime runtime, Dictionary<IOperation, List<ImpulseSource>> operations)
+        public static void GetSourcesUnreachableFromImports(this NodeRuntime runtime, HashSet<ImpulseSource> sources)
         {
-            if (operations.Count > 0)
+            if (sources.Count > 0)
                 throw new ArgumentException("Hash set must be empty!");
 
             // fill it will all the nodes that have calls first
@@ -569,15 +573,7 @@ namespace ProtoFlux.Core
                     var target = node.GetImpulseTarget(n);
 
                     if (target != null && !(target is ImpulseExport))
-                    {
-                        if(!operations.TryGetValue(target, out var list))
-                        {
-                            list = new List<ImpulseSource>();
-                            operations.Add(target, list);
-                        }
-
-                        list.Add(new ImpulseSource(node, n));
-                    }
+                        sources.Add(new ImpulseSource(node, n));
                 }
             }
 
@@ -589,50 +585,35 @@ namespace ProtoFlux.Core
                     continue;
 
                 // We must add a dummy key, otherwise the recursive removal will think that it's already been reached
-                if (!operations.ContainsKey(target))
-                    operations.Add(target, null);
-
-                RemoveReachableOperations(target, operations);
+                RemoveReachableSources(target, sources);
             }
 
-            if(operations.Count > 0)
+            if(sources.Count > 0)
             {
                 // Remove all operations that can be reached out from the remaining operations that are
                 // targetted from a non-continuation (e.g. a call)
-                var remainingOperations = operations.Keys.ToList();
+                var remainingSources = sources.ToList();
                 var walkedNodes = new HashSet<Node>();
 
-                foreach(var operation in remainingOperations)
+                foreach(var source in remainingSources)
                 {
-                    if (!operations.TryGetValue(operation, out var list))
+                    if (!sources.Contains(source))
                         continue;
 
-                    foreach(var source in list)
-                    {
-                        if (source.node.GetImpulseType(source.impulseIndex) == ImpulseType.Continuation)
-                            continue;
+                    if (source.node.GetImpulseType(source.impulseIndex) == ImpulseType.Continuation)
+                        continue;
 
-                        RemoveReachableOperations(operation, operations, operation, walkedNodes);
+                    var target = source.node.GetImpulseTarget(source.impulseIndex);
 
-                        // No point in trying the other impulses, since they target the same operation
-                        break;
-                    }
+                    RemoveReachableSources(target, sources, walkedNodes);
                 }
-
-                // Remove any continuation sources that are no longer in the list of operations
-                foreach (var operation in operations)
-                    operation.Value.RemoveAll(s => walkedNodes.Contains(s.node));
             }
         }
 
-        static void RemoveReachableOperations(IOperation operation, Dictionary<IOperation, List<ImpulseSource>> operations, IOperation neverRemove = null,
-            HashSet<Node> walkedNodes = null)
+        static void RemoveReachableSources(IOperation operation, HashSet<ImpulseSource> sources, HashSet<Node> walkedNodes = null)
         {
-            // If it fails to remove, it means that we've already removed it before and we can stop the search
-            if ((neverRemove != operation) && !operations.Remove(operation))
-                return;
-
-            if (operations.Count == 0)
+            // No more sources are left, we can stop the search
+            if (sources.Count == 0)
                 return;
 
             var node = operation.OwnerNode;
@@ -649,12 +630,18 @@ namespace ProtoFlux.Core
 
                 var target = node.GetImpulseTarget(i);
 
-                if (target != null && target != neverRemove)
-                {
-                    walkedNodes?.Add(target.OwnerNode);
+                if (target == null)
+                    continue;
 
-                    RemoveReachableOperations(target, operations, neverRemove, walkedNodes);
-                }
+                var impulse = new ImpulseSource(node, i);
+
+                // If the source is not in the list, we don't need to follow up the impulse flow
+                if (!sources.Remove(impulse))
+                    continue;
+
+                walkedNodes?.Add(target.OwnerNode);
+
+                RemoveReachableSources(target, sources, walkedNodes);
             }
 
             for(int i = 0; i < node.DynamicImpulseCount; i++)
@@ -668,12 +655,17 @@ namespace ProtoFlux.Core
                 {
                     var target = list.GetImpulseTarget(n);
 
-                    if (target != null && target != neverRemove)
-                    {
-                        walkedNodes?.Add(target.OwnerNode);
+                    if (target == null)
+                        continue;
 
-                        RemoveReachableOperations(target, operations, neverRemove, walkedNodes);
-                    }
+                    var impulse = new ImpulseSource(node, node.FixedImpulseCount + i);
+
+                    if (!sources.Remove(impulse))
+                        continue;
+
+                    walkedNodes?.Add(target.OwnerNode);
+
+                    RemoveReachableSources(target, sources, walkedNodes);
                 }
             }
         }
@@ -751,35 +743,32 @@ namespace ProtoFlux.Core
             }
 
             // Validate remainder nodes that have calls, but are not reachable from imports
-            var unreachableOperations = new Dictionary<IOperation, List<ImpulseSource>>();
-            runtime.GetOperationsUnreachableFromImports(unreachableOperations);
+            var unreachableSources = new HashSet<ImpulseSource>();
+            runtime.GetSourcesUnreachableFromImports(unreachableSources);
 
-            foreach (var node in unreachableOperations)
+            foreach (var source in unreachableSources)
             {
-                foreach(var source in node.Value)
-                {
-                    var type = source.node.GetImpulseType(source.impulseIndex);
-                    var target = node.Key;
+                var type = source.node.GetImpulseType(source.impulseIndex);
+                var target = source.node.GetImpulseTarget(source.impulseIndex);
 
-                    var isAsync = type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption;
+                var isAsync = type == ImpulseType.AsyncCall || type == ImpulseType.AsyncResumption;
 
-                    var context = new ImpulseFlowContext();
+                var context = new ImpulseFlowContext();
 
-                    context.isContinuation = type == ImpulseType.Continuation;
-                    context.isAsync = isAsync;
-                    context.allWalkedOperations = new HashSet<IOperation>();
-                    context.continuationLoopOperations = new HashSet<IOperation>();
+                context.isContinuation = type == ImpulseType.Continuation;
+                context.isAsync = isAsync;
+                context.allWalkedOperations = new HashSet<IOperation>();
+                context.continuationLoopOperations = new HashSet<IOperation>();
 
-                    context.continuationLoopOperations.Add(target);
+                context.continuationLoopOperations.Add(target);
 
-                    var result = target.ValidateImpulseFlow(context);
+                var result = target.ValidateImpulseFlow(context);
 
-                    if (result is ImpulseFlowError flowError)
-                        flowError.SetOriginInfo(target, isAsync, true);
+                if (result is ImpulseFlowError flowError)
+                    flowError.SetOriginInfo(target, isAsync, true);
 
-                    if(result != null)
-                        return result;
-                }
+                if(result != null)
+                    return result;
             }
 
             return null;
