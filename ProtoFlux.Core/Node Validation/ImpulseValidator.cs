@@ -644,12 +644,17 @@ namespace ProtoFlux.Core
                 RemoveReachableSources(target, sources, walkedNodes);
             }
 
+            int impulseOffset = node.FixedImpulseCount;
+
             for(int i = 0; i < node.DynamicImpulseCount; i++)
             {
-                if (!node.CanOperationContinueTo(operationIndex, node.GetImpulseListName(i)))
-                    continue;
-
                 var list = node.GetImpulseList(i);
+
+                if (!node.CanOperationContinueTo(operationIndex, node.GetImpulseListName(i)))
+                {
+                    impulseOffset += list.Count;
+                    continue;
+                }                
 
                 for(int n = 0; n < list.Count; n++)
                 {
@@ -658,7 +663,7 @@ namespace ProtoFlux.Core
                     if (target == null)
                         continue;
 
-                    var impulse = new ImpulseSource(node, node.FixedImpulseCount + i);
+                    var impulse = new ImpulseSource(node, impulseOffset + n);
 
                     if (!sources.Remove(impulse))
                         continue;
@@ -667,6 +672,8 @@ namespace ProtoFlux.Core
 
                     RemoveReachableSources(target, sources, walkedNodes);
                 }
+
+                impulseOffset += list.Count;
             }
         }
 
