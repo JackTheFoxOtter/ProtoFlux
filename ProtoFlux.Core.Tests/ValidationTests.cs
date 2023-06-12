@@ -288,5 +288,27 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsNotNull(runtime.ValidateImpulseConnections(), "This setup is invalid, because the ExternalCall is flowing into async call");
         }
+
+        [TestMethod]
+        public void MultiplexFlow()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var asyncCall = runtime.AddNode<ExternalAsyncCall<ExecutionContext>>();
+            var multiplex = runtime.AddNode<ImpulseMultiplexer>();
+            var relay = runtime.AddNode<ContinuationRelay>();
+            var delay = runtime.AddNode<DelaySecondsFloat>();
+
+            asyncCall.Target.Target = multiplex;
+
+            multiplex.Impulses.AddImpulse();
+            multiplex.Impulses.AddImpulse(relay);
+            multiplex.Impulses.AddImpulse();
+
+            relay.Next.Target = delay;
+
+            Assert.IsNull(runtime.ValidateImpulseConnections(), "This setup should be valid");
+        }
     }
 }
