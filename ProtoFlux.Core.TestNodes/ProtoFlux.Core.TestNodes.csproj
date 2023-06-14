@@ -57,6 +57,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>TestCastNodes.tt</DependentUpon>
     </Compile>
+    <Compile Include="TestCast_char_string.cs" />
     <Compile Include="TestChangeListener.cs" />
     <Compile Include="TestChangeSource.cs" />
     <Compile Include="TestComparisonNode.cs" />

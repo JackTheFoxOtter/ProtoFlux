@@ -132,6 +132,40 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
+        public void CharToStringCast()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputChar = runtime.AddNode<ValueConstant<char>>();
+            inputChar.Value = 'a';
+
+            var inputString = runtime.AddNode<ObjectConstant<string>>();
+            inputString.Value = "Test";
+
+            var add = runtime.AddNode<TestStringConcatNode>();
+            runtime.AddExport(add);
+
+            add.A.Source = inputString;
+
+            var result = runtime.ConnectInput(add, nameof(add.B), inputChar);
+
+            Assert.IsTrue(result.connected);
+            Assert.AreEqual(result.conversions.Count, 1);
+            Assert.IsInstanceOfType(result.conversions[0].conversion, typeof(TestCast_char_string));
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            runtime.RunEvaluation(context);
+            runtime.EndStackFrame(context);
+
+            Assert.AreEqual("Testa", context.Objects.Pop<string>());
+        }
+
+        [TestMethod]
         public void SimpleNullableToObjectCast()
         {
             // This unit test is Cyro's fault... AGAIN! :D
