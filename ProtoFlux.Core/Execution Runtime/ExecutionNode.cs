@@ -542,7 +542,7 @@ namespace ProtoFlux.Runtimes.Execution
         public override bool CanBeEvaluated => false;
         public override void Evaluate(C context) => throw new NotSupportedException("Evaluation is not supported for action nodes.");
 
-        public ExecutionOperationHandler<T> GetHandler<T>()
+        public virtual ExecutionOperationHandler<T> GetHandler<T>()
             where T : ExecutionContext
         {
             return (ExecutionOperationHandler<T>)(ExecutionOperationHandler<C>)Run;
@@ -592,7 +592,7 @@ namespace ProtoFlux.Runtimes.Execution
         public override bool CanBeEvaluated => false;
         public override void Evaluate(C context) => throw new NotSupportedException("Evaluation is not supported for action nodes.");
 
-        public AsyncExecutionOperationHandler<T> GetAsyncHandler<T>() 
+        public virtual AsyncExecutionOperationHandler<T> GetAsyncHandler<T>() 
             where T : ExecutionContext
         {
             return (AsyncExecutionOperationHandler<T>)(AsyncExecutionOperationHandler<C>)RunAsync;
