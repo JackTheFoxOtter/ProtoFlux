@@ -11,6 +11,7 @@ namespace ProtoFlux.Core
     {
         NONE,
         Boolean,
+        Char,
         String,
         SignedInteger,
         UnsignedInteger,
@@ -104,6 +105,9 @@ namespace ProtoFlux.Core
 
             if (fromClass == toClass)
                 return toRank >= fromRank;
+
+            if(toClass == PrimitiveClass.String && fromClass == PrimitiveClass.Char)
+                return true;
 
             if (!toClass.CanAccomodate(fromClass))
                 return false;
@@ -210,6 +214,7 @@ namespace ProtoFlux.Core
                 case PrimitiveClass.UnsignedInteger: return 3;
                 case PrimitiveClass.FloatingPoint: return 1;
                 case PrimitiveClass.String: return 0;
+                case PrimitiveClass.Char: return 0;
                 default: return -1;
             }
         }
@@ -263,6 +268,9 @@ namespace ProtoFlux.Core
                 case PrimitiveClass.FloatingPoint:
                     return target == PrimitiveClass.SignedInteger || target == PrimitiveClass.UnsignedInteger;
 
+                case PrimitiveClass.String:
+                    return target == PrimitiveClass.Char;
+
                 default:
                     return false;
             }
@@ -272,6 +280,9 @@ namespace ProtoFlux.Core
         {
             if (type == typeof(bool))
                 return PrimitiveClass.Boolean;
+
+            if (type == typeof(char))
+                return PrimitiveClass.Char;
 
             if (type == typeof(string))
                 return PrimitiveClass.String;

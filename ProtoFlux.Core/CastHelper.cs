@@ -94,7 +94,7 @@ namespace ProtoFlux.Core
 
             SearchCasts();
 
-            if (from.IsUnmanaged() && to.IsUnmanaged())
+            if (from.IsUnmanaged())
             {
                 var list = GetValueCastNodes(from, to);
 
