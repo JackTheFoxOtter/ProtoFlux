@@ -39,7 +39,11 @@ namespace ProtoFlux.Runtimes.Execution
             if (depth > 1024)
                 throw new Exception($"Too deep. Operation: {operation}\n{operation?.OwnerNode}");
 
-            operationSequence.Add(GetHandler(operation));
+            var handler = GetHandler(operation);
+
+            // Passthrough operations will not have a handle
+            if (handler != null)
+                operationSequence.Add(handler);
 
             var node = operation.OwnerNode;
 

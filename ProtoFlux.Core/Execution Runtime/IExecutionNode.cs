@@ -29,7 +29,7 @@ namespace ProtoFlux.Runtimes.Execution
         int GetInputStackOffset(int index);
         short[] GetDefaultStackLayout();
         int GetValueOutputSize(int index);
-        bool IsOperationPassThrough(int index);
+        bool IsOperationPassthrough(int index);
         ExecutionOperationHandler<T> GetOperationHandler<T>(int index) where T : ExecutionContext;
         ExecutionOperationHandler<T> GetDynamicOperationHandler<T>(int listIndex, int index) where T : ExecutionContext;
         AsyncExecutionOperationHandler<T> GetAsyncOperationHandler<T>(int index) where T : ExecutionContext;

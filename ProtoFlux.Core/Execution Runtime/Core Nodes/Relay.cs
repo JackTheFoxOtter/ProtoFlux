@@ -42,6 +42,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     {
         protected override void Do(ExecutionContext context) {  }
 
+        public override ExecutionOperationHandler<T> GetOperationHandler<T>(int index) => null;
+
         public override bool IsOperationPassthrough(int index)
         {
             if (index != 0)
@@ -60,6 +62,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 
         protected override IOperation Run(ExecutionContext context) => OnTriggered.Target;
 
+        public override ExecutionOperationHandler<T> GetOperationHandler<T>(int index) => null;
+
         public override bool IsOperationPassthrough(int index)
         {
             if (index != 0)
@@ -77,6 +81,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         public AsyncCall OnTriggered;
 
         protected override Task<IOperation> RunAsync(ExecutionContext context) => Task.FromResult(OnTriggered.Target);
+
+        public override AsyncExecutionOperationHandler<T> GetAsyncOperationHandler<T>(int index) => null;
 
         public override bool IsOperationPassthrough(int index)
         {

@@ -435,5 +435,10 @@ namespace ProtoFlux.Runtimes.Execution
         {
             throw new NotImplementedException();
         }
+
+        public bool IsOperationPassthrough(int index)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

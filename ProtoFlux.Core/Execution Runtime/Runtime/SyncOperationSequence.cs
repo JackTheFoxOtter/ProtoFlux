@@ -16,10 +16,17 @@ namespace ProtoFlux.Runtimes.Execution
 
         protected override ExecutionOperationHandler<C> GetHandler(IOperation operation)
         {
+            IExecutionNode node;
+
             switch(operation)
             {
                 case ProtoFlux.Core.Operation nodeOperation:
-                    return ((IExecutionNode)nodeOperation.OwnerNode).GetOperationHandler<C>(nodeOperation.Index);
+                    node = (IExecutionNode)nodeOperation.OwnerNode;
+
+                    if (node.IsOperationPassthrough(nodeOperation.Index))
+                        return null;
+
+                    return node.GetOperationHandler<C>(nodeOperation.Index);
 
                 case SyncOperationList.Operation listOperation:
                     return ((IExecutionNode)listOperation.OwnerNode).GetDynamicOperationHandler<C>(listOperation.List.Index, listOperation.Index);
