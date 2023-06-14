@@ -9,7 +9,7 @@ namespace ProtoFlux.Runtimes.Execution
 {
     internal abstract class OperationSequence<C, O, H>
         where C : ExecutionContext
-        where O : IOperation
+        where O : class, IOperation
         where H : Delegate
     {
         public ExecutionRuntime<C> Runtime { get; private set; }
@@ -26,7 +26,11 @@ namespace ProtoFlux.Runtimes.Execution
 
         internal void Build()
         {
-            BuildRecursive(origin);
+            IOperation operation = origin;
+            IOperation lastOperationSkip = null;
+
+            while (operation != null)
+                operation = BuildOperationStep(operation, ref lastOperationSkip);
 
             // Check if the last one is impulse export and mark it as last appropriatelly
             // This allows impulse exports to be handled more efficiently as continuations, instead of recursive calls
@@ -36,31 +40,46 @@ namespace ProtoFlux.Runtimes.Execution
                 impulseExport.IsLast = true;
         }
 
-        void BuildRecursive(IOperation operation, int depth = 0)
+        internal IOperation BuildOperationStep(IOperation operation, ref IOperation lastOperationSkip)
         {
-            if (depth > 1024)
-                throw new Exception($"Too deep. Operation: {operation}\n{operation?.OwnerNode}");
-
             var handler = GetHandler(operation);
 
             // Passthrough operations will not have a handle
             if (handler != null)
                 operationSequence.Add(handler);
+            else
+                lastOperationSkip = operation;
 
             var node = operation.OwnerNode;
 
             // it's likely an impulse export
-            if (node == null)
-                return;
-
-            if (operation is ImpulseExport)
-                return;
+            if (node == null || operation is ImpulseExport)
+                return null;
 
             var operationIndex = operation.FindLinearOperationIndex();
 
             // If it has more continuations, they will be executed dynamically, we can stop
             if (!node.OperationHasSingleContinuation(operationIndex))
-                return;
+            {
+                if (handler == null)
+                {
+                    // it's passthrough operation, but we're switching sequences
+                    // first check if this node only has a single call (or no calls)
+                    // that need to be stiched
+                    var impulseCount = node.ImpulseCount;
+
+                    if (impulseCount > 1)
+                        throw new InvalidProgramException("Cannot have passthrough operations on nodes that have multiple impulse outputs");
+
+                    if (impulseCount == 1)
+                    {
+                        // stitch the operation
+                        throw new NotImplementedException();
+                    }
+                }
+
+                return null;
+            }
 
             for (int i = 0; i < node.FixedImpulseCount; i++)
             {
@@ -75,14 +94,11 @@ namespace ProtoFlux.Runtimes.Execution
                 var target = node.GetImpulseTarget(i);
 
                 if (target != null && IsSupported(target))
-                {
-                    BuildRecursive(target, depth + 1);
-                    return;
-                }
+                    return target;
             }
 
             // We need to run through dynamic impulse lists can have the one continuation
-            for(int i = 0; i < node.DynamicImpulseCount; i++)
+            for (int i = 0; i < node.DynamicImpulseCount; i++)
             {
                 if (!node.CanOperationContinueTo(operationIndex, node.GetImpulseListName(i)))
                     continue;
@@ -96,13 +112,12 @@ namespace ProtoFlux.Runtimes.Execution
 
                     var target = list.GetImpulseTarget(n);
 
-                    if(target != null && IsSupported(target))
-                    {
-                        BuildRecursive(target, depth + 1);
-                        return;
-                    }
+                    if (target != null && IsSupported(target))
+                        return target;
                 }
             }
+
+            return null;
         }
 
         protected virtual bool IsSupported(IOperation operation) => operation is O || operation is ContinuationExport;
