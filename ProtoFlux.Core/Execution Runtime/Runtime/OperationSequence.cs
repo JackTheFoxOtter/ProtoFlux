@@ -66,15 +66,25 @@ namespace ProtoFlux.Runtimes.Execution
                     // it's passthrough operation, but we're switching sequences
                     // first check if this node only has a single call (or no calls)
                     // that need to be stiched
-                    var impulseCount = node.ImpulseCount;
+                    IOperation target = null;
 
-                    if (impulseCount > 1)
-                        throw new InvalidProgramException("Cannot have passthrough operations on nodes that have multiple impulse outputs");
+                    for(int i = 0; i < node.ImpulseCount; i++)
+                    {
+                        var impulseTarget = node.GetImpulseTarget(i);
 
-                    if (impulseCount == 1)
+                        if(impulseTarget != null)
+                        {
+                            if (target == null)
+                                target = impulseTarget;
+                            else
+                                throw new InvalidProgramException("Cannot have passthrough operations on nodes that have multiple impulse outputs");
+                        }
+                    }                        
+
+                    if (target != null)
                     {
                         // stitch the operation
-                        throw new NotImplementedException();
+                        Runtime.MapSequence(lastOperationSkip, target);
                     }
                 }
 
