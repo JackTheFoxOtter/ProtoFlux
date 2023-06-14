@@ -75,6 +75,8 @@ namespace ProtoFlux.Runtimes.Execution
             return ExecutionHelper.SizeOf(type);
         }
 
+        public virtual bool IsOperationPassthrough(int index) => false;
+
         public virtual ExecutionOperationHandler<T> GetOperationHandler<T>(int index)
             where T : ExecutionContext
         {
