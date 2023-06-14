@@ -13,6 +13,8 @@ namespace ProtoFlux.Runtimes.Execution
         where H : Delegate
     {
         public ExecutionRuntime<C> Runtime { get; private set; }
+        public int SequenceSteps => operationSequence.Count;
+
         O origin;
         protected List<H> operationSequence { get; private set; } = new List<H>();
 

@@ -906,6 +906,9 @@ namespace ProtoFlux.Runtimes.Execution
 
         #region DEBUG
 
+        public int GetSyncOperationSequenceSteps(ISyncOperation operation) => syncOperationSequences[operation].SequenceSteps;
+        public int GetAsyncOperationSequenceSteps(IAsyncOperation operation) => asyncOperationSequences[operation].SequenceSteps;
+
         public string GetEvaluationSequenceDebug(IOutput output) => evaluationSequences[(IExecutionNode<C>)output.OwnerNode].ToDebugString();
 
         #endregion
