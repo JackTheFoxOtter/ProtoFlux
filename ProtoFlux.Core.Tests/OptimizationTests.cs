@@ -21,7 +21,7 @@ namespace ProtoFlux.Core.Tests
 
             ContinuationRelay lastRelay = null;
 
-            for(int i = 0; i < 128; i++)
+            for(int i = 0; i < 10000; i++)
             {
                 var relay = runtime.AddNode<ContinuationRelay>();
 
