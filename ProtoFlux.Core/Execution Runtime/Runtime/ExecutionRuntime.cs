@@ -517,11 +517,16 @@ namespace ProtoFlux.Runtimes.Execution
                 sequence.Value.Build(buildContext);
             }
 
-            foreach (var sequence in syncOperationSequences)
-                sequence.Value.Build();
+            // We must cache them, because if any operations end up getting aliased, the same
+            // operation sequences will be added to the lists
+            var syncOperationsToBuild = syncOperationSequences.Values.ToList();
+            var asyncOperationsToBuild = asyncOperationSequences.Values.ToList();
 
-            foreach (var sequence in asyncOperationSequences)
-                sequence.Value.Build();
+            foreach (var sequence in syncOperationsToBuild)
+                sequence.Build();
+
+            foreach (var sequence in asyncOperationsToBuild)
+                sequence.Build();
         }
 
         void MapLocalNode(IExecutionNode<C> node)
@@ -594,6 +599,16 @@ namespace ProtoFlux.Runtimes.Execution
         internal bool IsLocalNode(IExecutionNode<C> node) => localNodes.ContainsKey(node);
         internal int GetLocalValueMapping(IOutput output) => localValueMapping[output];
         internal LocalNodeData GetStaticNodeMapping(IExecutionNode<C> node) => localNodes[node];
+
+        internal void MapSequence(IOperation alias, IOperation existing)
+        {
+            if (existing is ISyncOperation syncExisting)
+                syncOperationSequences.Add((ISyncOperation)alias, syncOperationSequences[syncExisting]);
+            else if (existing is IAsyncOperation asyncExisting)
+                asyncOperationSequences.Add((IAsyncOperation)alias, asyncOperationSequences[asyncExisting]);
+            else
+                throw new ArgumentException("Invalid operation type: " + existing);
+        }
 
         // This is used to optimize actions that do not perform any evaluations, so it doesn't have to reset
         // them every single time
@@ -905,6 +920,9 @@ namespace ProtoFlux.Runtimes.Execution
         }
 
         #region DEBUG
+
+        public int GetSyncOperationSequenceSteps(ISyncOperation operation) => syncOperationSequences[operation].SequenceSteps;
+        public int GetAsyncOperationSequenceSteps(IAsyncOperation operation) => asyncOperationSequences[operation].SequenceSteps;
 
         public string GetEvaluationSequenceDebug(IOutput output) => evaluationSequences[(IExecutionNode<C>)output.OwnerNode].ToDebugString();
 

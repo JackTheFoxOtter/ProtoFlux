@@ -41,6 +41,16 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     public class ContinuationRelay : ActionFlowNode<ExecutionContext>
     {
         protected override void Do(ExecutionContext context) {  }
+
+        public override ExecutionOperationHandler<T> GetHandler<T>() => null;
+
+        public override bool IsOperationPassthrough(int index)
+        {
+            if (index != 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            return true;
+        }
     }
 
     [NodeCategory("Core")]
@@ -51,6 +61,16 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         public Call OnTriggered;
 
         protected override IOperation Run(ExecutionContext context) => OnTriggered.Target;
+
+        public override ExecutionOperationHandler<T> GetHandler<T>() => null;
+
+        public override bool IsOperationPassthrough(int index)
+        {
+            if (index != 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            return true;
+        }
     }
 
     [NodeCategory("Core")]
@@ -61,5 +81,15 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         public AsyncCall OnTriggered;
 
         protected override Task<IOperation> RunAsync(ExecutionContext context) => Task.FromResult(OnTriggered.Target);
+
+        public override AsyncExecutionOperationHandler<T> GetAsyncHandler<T>() => null;
+
+        public override bool IsOperationPassthrough(int index)
+        {
+            if (index != 0)
+                throw new ArgumentOutOfRangeException(nameof(index));
+
+            return true;
+        }
     }
 }
