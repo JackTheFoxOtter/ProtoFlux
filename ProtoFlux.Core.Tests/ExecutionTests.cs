@@ -762,5 +762,44 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsInstanceOfType(ex, typeof(ExecutionAbortedException));
         }
+
+        [TestMethod]
+        public async Task AsyncChainWithRelay()
+        {
+            var group = new NodeGroup("Test");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var delay0 = runtime.AddNode<DelaySecondsFloat>();
+            var delay1 = runtime.AddNode<DelaySecondsFloat>();
+            var relay = runtime.AddNode<ContinuationRelay>();
+            var final = runtime.AddNode<TestImpulseNode>();
+
+            var delayValue = runtime.AddValueConstant(1f);
+
+            runtime.AddAsyncImpulseImport(delay0);
+
+            delay0.Duration.Source = delayValue;
+            delay1.Duration.Source = delayValue;
+
+            delay0.Next.Target = relay;
+            relay.Next.Target = delay1;
+            delay1.Next.Target = final;
+
+            bool triggered = false;
+
+            final.OnTriggered = () => triggered = true;
+
+            Assert.IsNull(runtime.ValidateImpulseConnections());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
+            runtime.EndStackFrame(context);
+
+            Assert.IsTrue(triggered);
+        }
     }
 }
