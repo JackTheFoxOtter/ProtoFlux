@@ -50,8 +50,7 @@ namespace ProtoFlux.Runtimes.Execution
         Dictionary<IOutput, int> localValueMapping = new Dictionary<IOutput, int>();
         Dictionary<IExecutionNode<C>, LocalNodeData> localNodes = new Dictionary<IExecutionNode<C>, LocalNodeData>();
 
-        Dictionary<ISyncOperation, SyncOperationSequence<C>> syncOperationSequences = new Dictionary<ISyncOperation, SyncOperationSequence<C>>();
-        Dictionary<IAsyncOperation, AsyncOperationSequence<C>> asyncOperationSequences = new Dictionary<IAsyncOperation, AsyncOperationSequence<C>>();
+        Dictionary<IOperation, IOperationSequence<C>> operationSequences = new Dictionary<IOperation, IOperationSequence<C>>();
 
         // Stack frame layout of this group
         int _evaluationFlagsSize = 0;
@@ -219,8 +218,7 @@ namespace ProtoFlux.Runtimes.Execution
             _valueStoresSize = 0;
             _objectStoresSize = 0;
 
-            syncOperationSequences.Clear();
-            asyncOperationSequences.Clear();
+            operationSequences.Clear();
 
             ClearQueryCaches();
 
@@ -232,11 +230,11 @@ namespace ProtoFlux.Runtimes.Execution
                 switch(operation)
                 {
                     case ISyncOperation syncOperation:
-                        syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
+                        operationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
                         break;
 
                     case IAsyncOperation asyncOperation:
-                        asyncOperationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
+                        operationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
                         break;
 
                     case null:
@@ -448,13 +446,13 @@ namespace ProtoFlux.Runtimes.Execution
                     switch (target)
                     {
                         case ISyncOperation syncOperation:
-                            if (!syncOperationSequences.ContainsKey(syncOperation))
-                                syncOperationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
+                            if (!operationSequences.ContainsKey(syncOperation))
+                                operationSequences.Add(syncOperation, new SyncOperationSequence<C>(this, syncOperation));
                             break;
 
                         case IAsyncOperation asyncOperation:
-                            if (!asyncOperationSequences.ContainsKey(asyncOperation))
-                                asyncOperationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
+                            if (!operationSequences.ContainsKey(asyncOperation))
+                                operationSequences.Add(asyncOperation, new AsyncOperationSequence<C>(this, asyncOperation));
                             break;
 
                         case null:
@@ -519,13 +517,9 @@ namespace ProtoFlux.Runtimes.Execution
 
             // We must cache them, because if any operations end up getting aliased, the same
             // operation sequences will be added to the lists
-            var syncOperationsToBuild = syncOperationSequences.Values.ToList();
-            var asyncOperationsToBuild = asyncOperationSequences.Values.ToList();
+            var operationsToBuild = operationSequences.Values.ToList();
 
-            foreach (var sequence in syncOperationsToBuild)
-                sequence.Build();
-
-            foreach (var sequence in asyncOperationsToBuild)
+            foreach (var sequence in operationsToBuild)
                 sequence.Build();
         }
 
@@ -602,12 +596,7 @@ namespace ProtoFlux.Runtimes.Execution
 
         internal void MapSequence(IOperation alias, IOperation existing)
         {
-            if (existing is ISyncOperation syncExisting)
-                syncOperationSequences.Add((ISyncOperation)alias, syncOperationSequences[syncExisting]);
-            else if (existing is IAsyncOperation asyncExisting)
-                asyncOperationSequences.Add((IAsyncOperation)alias, asyncOperationSequences[asyncExisting]);
-            else
-                throw new ArgumentException("Invalid operation type: " + existing);
+            operationSequences[alias] = operationSequences[existing];
         }
 
         // This is used to optimize actions that do not perform any evaluations, so it doesn't have to reset
@@ -697,7 +686,7 @@ namespace ProtoFlux.Runtimes.Execution
         {
             context.PinFrame();
 
-            ISyncOperation next = operation;
+            IOperation next = operation;
 
             try
             {
@@ -706,14 +695,7 @@ namespace ProtoFlux.Runtimes.Execution
                     if (context.AbortExecution)
                         throw new ExecutionAbortedException(this, operation, next, false);
 
-                    var newNext = syncOperationSequences[next].Execute(context);
-
-                    if (newNext is null)
-                        next = null;
-                    else if (newNext is ISyncOperation syncOperation)
-                        next = syncOperation;
-                    else
-                        throw new InvalidOperationException($"Invalid next operation type: {newNext}");
+                    next = operationSequences[next].ExecuteSync(context);
 
                 } while (next != null);
             }
@@ -738,12 +720,12 @@ namespace ProtoFlux.Runtimes.Execution
                     if (context.AbortExecution)
                         throw new ExecutionAbortedException(this, operation, next, false);
 
-                    if (next is ISyncOperation syncOperation)
-                        next = syncOperationSequences[syncOperation].Execute(context);
-                    else if (next is IAsyncOperation asyncOperation)
-                        next = await asyncOperationSequences[asyncOperation].ExecuteAsync(context);
+                    var sequence = operationSequences[next];
+
+                    if (sequence.IsAsync)
+                        next = await sequence.ExecuteAsync(context);
                     else
-                        throw new NotImplementedException("Unsupported operation type: " + next);
+                        next = sequence.ExecuteSync(context);
 
                 } while (next != null);
             }
@@ -921,8 +903,7 @@ namespace ProtoFlux.Runtimes.Execution
 
         #region DEBUG
 
-        public int GetSyncOperationSequenceSteps(ISyncOperation operation) => syncOperationSequences[operation].SequenceSteps;
-        public int GetAsyncOperationSequenceSteps(IAsyncOperation operation) => asyncOperationSequences[operation].SequenceSteps;
+        public int GetOperationSequenceSteps(IOperation operation) => operationSequences[operation].SequenceSteps;
 
         public string GetEvaluationSequenceDebug(IOutput output) => evaluationSequences[(IExecutionNode<C>)output.OwnerNode].ToDebugString();
 

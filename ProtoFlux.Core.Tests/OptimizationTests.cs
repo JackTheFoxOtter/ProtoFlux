@@ -43,7 +43,7 @@ namespace ProtoFlux.Core.Tests
 
             runtime.Rebuild();
 
-            Assert.AreEqual(1, runtime.GetSyncOperationSequenceSteps((ISyncOperation)runtime.GetImpulseImport(0)));
+            Assert.AreEqual(1, runtime.GetOperationSequenceSteps(runtime.GetImpulseImport(0)));
 
             var context = new ExecutionContext();
 
