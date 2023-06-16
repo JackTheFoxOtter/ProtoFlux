@@ -7,7 +7,20 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution
 {
-    internal abstract class OperationSequence<C, O, H>
+    internal interface IOperationSequence<C>
+        where C : ExecutionContext
+    {
+        ExecutionRuntime<C> Runtime { get; }
+        bool IsAsync { get; }
+        int SequenceSteps { get; }
+        void Build();
+
+        IOperation ExecuteSync(C context);
+        Task<IOperation> ExecuteAsync(C context);
+
+    }
+
+    internal abstract class OperationSequence<C, O, H> : IOperationSequence<C>
         where C : ExecutionContext
         where O : class, IOperation
         where H : Delegate
@@ -18,37 +31,72 @@ namespace ProtoFlux.Runtimes.Execution
         O origin;
         protected List<H> operationSequence { get; private set; } = new List<H>();
 
+        public abstract bool IsAsync { get; }
+
         public OperationSequence(ExecutionRuntime<C> runtime, O origin)
         {
             this.Runtime = runtime;
             this.origin = origin;
         }
 
-        internal void Build()
+        void IOperationSequence<C>.Build()
         {
             IOperation operation = origin;
-            IOperation lastOperationSkip = null;
+            IOperation initialOperationSkip = null;
 
             while (operation != null)
-                operation = BuildOperationStep(operation, ref lastOperationSkip);
+                operation = BuildOperationStep(operation, ref initialOperationSkip);
 
             // Check if the last one is impulse export and mark it as last appropriatelly
             // This allows impulse exports to be handled more efficiently as continuations, instead of recursive calls
+            if (operationSequence.Count == 0)
+                return;
+
             var lastEntry = operationSequence[operationSequence.Count - 1];
 
             if (lastEntry.Target is ImpulseExportWrapper<C> impulseExport)
                 impulseExport.IsLast = true;
         }
 
-        internal IOperation BuildOperationStep(IOperation operation, ref IOperation lastOperationSkip)
+        internal void StitchSequence(Node node, IOperation initialOperationSkip)
+        {
+            // it's passthrough operation, but we're switching sequences
+            // first check if this node only has a single call (or no calls)
+            // that need to be stiched
+            IOperation target = null;
+
+            for (int i = 0; i < node.ImpulseCount; i++)
+            {
+                var impulseTarget = node.GetImpulseTarget(i);
+
+                if (impulseTarget != null)
+                {
+                    if (target == null)
+                        target = impulseTarget;
+                    else
+                        throw new InvalidProgramException("Cannot have passthrough operations on nodes that have multiple impulse outputs");
+                }
+            }
+
+            if (target != null)
+            {
+                // stitch the operation
+                Runtime.MapSequence(initialOperationSkip, target);
+            }
+        }
+
+        internal IOperation BuildOperationStep(IOperation operation, ref IOperation initialOperationSkip)
         {
             var handler = GetHandler(operation);
 
             // Passthrough operations will not have a handle
             if (handler != null)
+            {
                 operationSequence.Add(handler);
-            else
-                lastOperationSkip = operation;
+                initialOperationSkip = null;
+            }
+            else if (initialOperationSkip == null)
+                initialOperationSkip = operation;
 
             var node = operation.OwnerNode;
 
@@ -62,31 +110,7 @@ namespace ProtoFlux.Runtimes.Execution
             if (!node.OperationHasSingleContinuation(operationIndex))
             {
                 if (handler == null)
-                {
-                    // it's passthrough operation, but we're switching sequences
-                    // first check if this node only has a single call (or no calls)
-                    // that need to be stiched
-                    IOperation target = null;
-
-                    for(int i = 0; i < node.ImpulseCount; i++)
-                    {
-                        var impulseTarget = node.GetImpulseTarget(i);
-
-                        if(impulseTarget != null)
-                        {
-                            if (target == null)
-                                target = impulseTarget;
-                            else
-                                throw new InvalidProgramException("Cannot have passthrough operations on nodes that have multiple impulse outputs");
-                        }
-                    }                        
-
-                    if (target != null)
-                    {
-                        // stitch the operation
-                        Runtime.MapSequence(lastOperationSkip, target);
-                    }
-                }
+                    StitchSequence(node, initialOperationSkip);
 
                 return null;
             }
@@ -127,11 +151,19 @@ namespace ProtoFlux.Runtimes.Execution
                 }
             }
 
+            // We reached the end of the sequence, but we're skipping over some nodes
+            // We need to stitch the sequence as well by aliasing
+            if (handler == null)
+                StitchSequence(node, initialOperationSkip);
+
             return null;
         }
 
         protected virtual bool IsSupported(IOperation operation) => operation is O || operation is ContinuationExport;
 
         protected abstract H GetHandler(IOperation operation);
+
+        public virtual IOperation ExecuteSync(C context) => throw new InvalidOperationException("Sync execution is not supported on this sequence");
+        public virtual Task<IOperation> ExecuteAsync(C context) => throw new InvalidOperationException("Async execution is not supported on this sequence");
     }
 }

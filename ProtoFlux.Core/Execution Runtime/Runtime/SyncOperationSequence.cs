@@ -14,6 +14,8 @@ namespace ProtoFlux.Runtimes.Execution
         {
         }
 
+        public override bool IsAsync => false;
+
         protected override ExecutionOperationHandler<C> GetHandler(IOperation operation)
         {
             IExecutionNode node;
@@ -53,7 +55,7 @@ namespace ProtoFlux.Runtimes.Execution
             }
         }
 
-        internal IOperation Execute(C context)
+        public override IOperation ExecuteSync(C context)
         {
             IOperation next = null;
 
