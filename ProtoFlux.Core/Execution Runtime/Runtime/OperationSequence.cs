@@ -83,6 +83,8 @@ namespace ProtoFlux.Runtimes.Execution
                 // stitch the operation
                 Runtime.MapSequence(initialOperationSkip, target);
             }
+            else
+                Runtime.SetNullSequence(initialOperationSkip);
         }
 
         internal IOperation BuildOperationStep(IOperation operation, ref IOperation initialOperationSkip)

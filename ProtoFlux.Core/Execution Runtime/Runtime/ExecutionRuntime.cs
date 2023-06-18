@@ -599,6 +599,11 @@ namespace ProtoFlux.Runtimes.Execution
             operationSequences[alias] = operationSequences[existing];
         }
 
+        internal void SetNullSequence(IOperation alias)
+        {
+            operationSequences[alias] = null;
+        }
+
         // This is used to optimize actions that do not perform any evaluations, so it doesn't have to reset
         // them every single time
         public bool IsEvaluationDirty(C context)
@@ -695,7 +700,7 @@ namespace ProtoFlux.Runtimes.Execution
                     if (context.AbortExecution)
                         throw new ExecutionAbortedException(this, operation, next, false);
 
-                    next = operationSequences[next].ExecuteSync(context);
+                    next = operationSequences[next]?.ExecuteSync(context);
 
                 } while (next != null);
             }
@@ -721,6 +726,9 @@ namespace ProtoFlux.Runtimes.Execution
                         throw new ExecutionAbortedException(this, operation, next, false);
 
                     var sequence = operationSequences[next];
+
+                    if (sequence == null)
+                        break;
 
                     if (sequence.IsAsync)
                         next = await sequence.ExecuteAsync(context);
