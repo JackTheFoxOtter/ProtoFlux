@@ -801,5 +801,33 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsTrue(triggered);
         }
+
+        [TestMethod]
+        public void UnconnectedRelay()
+        {
+            var group = new NodeGroup("Test");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var call = runtime.AddNode<ExternalCall<ExecutionContext>>();
+            var @if = runtime.AddNode<If>();
+            var relay = runtime.AddNode<ContinuationRelay>();
+            var @true = runtime.AddValueConstant(true);
+
+            call.Target.Target = @if;
+            @if.OnTrue.Target = relay;
+            @if.Condition.Source = @true;
+
+            Assert.IsNull(runtime.ValidateImpulseConnections());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            call.Execute(context);
+
+            runtime.EndStackFrame(context);
+        }
     }
 }
