@@ -457,13 +457,18 @@ namespace ProtoFlux.Runtimes.Execution
             _currentFrameIndex = (ushort)(_allocatedFrames - 1);
         }
 
-        public NodeContextPath CaptureContextPath()
+        public NodeContextPath CaptureContextPath() => CaptureContextPath(out _);
+
+        public NodeContextPath CaptureContextPath(out IExecutionRuntime rootRuntime)
         {
             var stackDepth = ComputeStackDepth();
 
             // we are in the root stack frame, there is no path
             if (stackDepth == 1)
+            {
+                rootRuntime = _frames[CurrentFrameIndex].runtime;
                 return new NodeContextPath();
+            }
 
             var path = new INode[stackDepth - 1];
 
@@ -480,7 +485,34 @@ namespace ProtoFlux.Runtimes.Execution
                 frameIndex = frame.sourceFrame;
             }
 
+            rootRuntime = _frames[frameIndex].runtime;
+
             return new NodeContextPath(path);
+        }
+
+        public bool IsCurrentPath(IExecutionRuntime rootRuntime, NodeContextPath path)
+        {
+            int index = path.PathLength - 1;
+            ushort frameIndex = CurrentFrameIndex;
+
+            while (_frames[frameIndex].sourceFrame != frameIndex)
+            {
+                if (index < 0)
+                    return false;
+
+                ref var frame = ref _frames[frameIndex];
+
+                if (frame.nestedNode != path[index--])
+                    return false;
+
+                frameIndex = frame.sourceFrame;
+            }
+
+            // the path doesn't match
+            if (index >= 0)
+                return false;
+
+            return _frames[frameIndex].runtime == rootRuntime;
         }
 
         public int ComputeStackDepth()

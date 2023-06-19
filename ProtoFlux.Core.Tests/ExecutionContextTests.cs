@@ -34,6 +34,40 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
+        public void CaptureContextPath()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var nestedGroup = new NodeGroup("Nested");
+            var nestedRuntime = nestedGroup.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+            var target = nestedRuntime.AddNode<TestAddNodeInt>();
+
+            var nested = runtime.AddNestedNode(nestedRuntime);
+
+            runtime.Rebuild();
+            nestedRuntime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            var path = context.CaptureContextPath(out var rootRuntime);
+
+            Assert.IsTrue(context.IsCurrentPath(rootRuntime, path));
+
+            runtime.DoOnEachNode<TestAddNodeInt>((n, c) =>
+            {
+                path = c.CaptureContextPath(out rootRuntime);
+
+                Assert.IsTrue(c.IsCurrentPath(rootRuntime, path));
+
+            }, context);
+
+            Assert.IsFalse(context.IsCurrentPath(rootRuntime, path));
+        }
+
+        [TestMethod]
         public void CaptureContextValues()
         {
             int evaluatedValue = 0;
