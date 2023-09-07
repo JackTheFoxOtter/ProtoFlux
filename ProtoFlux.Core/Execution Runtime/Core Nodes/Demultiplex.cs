@@ -2,7 +2,7 @@
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeCategory("Core")]
+    [NodeCategory("Utility")]
     [NodeOverload("Core.Demultiplex")]
     public class ValueDemultiplex<T> : VoidNode<ExecutionContext>
         where T : unmanaged
@@ -24,7 +24,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
-    [NodeCategory("Core")]
+    [NodeCategory("Utility")]
     [NodeOverload("Core.Demultiplex")]
     public class ObjectDemultiplex<T> : VoidNode<ExecutionContext>
     {

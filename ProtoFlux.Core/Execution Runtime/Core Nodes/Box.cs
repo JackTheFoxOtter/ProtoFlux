@@ -2,7 +2,7 @@
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeCategory("Operators")]
+    [NodeCategory("Core")]
     [NodeOverload("Core.Box")]
     public class Box<T> : ObjectFunctionNode<ExecutionContext, object>
         where T : unmanaged

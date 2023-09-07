@@ -9,7 +9,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 {
     // These relays force continuous updates
 
-    [NodeCategory("Core")]
+    [NodeCategory("Utility")]
     [NodeName("Continuous Relay")]
     [ContinouslyChanging]
     [NodeOverload("Core.ContinuouslyChangingRelay")]
@@ -23,7 +23,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         protected override T Compute(ExecutionContext context) => Input.ReadValue(context);
     }
 
-    [NodeCategory("Core")]
+    [NodeCategory("Utility")]
     [NodeName("Continuous Relay")]
     [ContinouslyChanging]
     [NodeOverload("Core.ContinuouslyChangingRelay")]
