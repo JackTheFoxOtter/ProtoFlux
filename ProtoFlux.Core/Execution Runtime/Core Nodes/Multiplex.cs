@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using ProtoFlux.Core;
+﻿using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeCategory("Core")]
+    [NodeCategory("Utility")]
     [NodeOverload("Core.Multiplex")]
     public class ValueMultiplex<T> : VoidNode<ExecutionContext>
         where T : unmanaged
@@ -31,7 +26,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         }
     }
 
-    [NodeCategory("Core")]
+    [NodeCategory("Utility")]
     [NodeOverload("Core.Multiplex")]
     public class ObjectMultiplex<T> : VoidNode<ExecutionContext>
     {

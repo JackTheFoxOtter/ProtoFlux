@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using ProtoFlux.Core;
+﻿using ProtoFlux.Core;
+using System;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeCategory("Core")]
+    [NodeCategory("Utility")]
     [NodeName("Get Type")]
     public class GetType : ObjectFunctionNode<ExecutionContext, Type>
     {

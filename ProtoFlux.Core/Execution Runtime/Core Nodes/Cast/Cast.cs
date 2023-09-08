@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using ProtoFlux.Core;
+﻿using ProtoFlux.Core;
+using System;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes.Casts
 {
     [NodeCategory("Casts")]
     [NodeOverload("Core.ValueCast")]
-    public abstract class ValueCast<I,O> : ValueFunctionNode<ExecutionContext, O>, ICast
+    public abstract class ValueCast<I, O> : ValueFunctionNode<ExecutionContext, O>, ICast
         where I : unmanaged
         where O : unmanaged
     {
