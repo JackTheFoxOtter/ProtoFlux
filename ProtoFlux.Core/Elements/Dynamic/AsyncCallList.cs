@@ -38,6 +38,6 @@ namespace ProtoFlux.Core
         public IImpulse GetImpulse(int index) => calls[index];
         public ImpulseType GetImpulseType(int index) => ImpulseType.AsyncCall;
         public IOperation GetImpulseTarget(int index) => calls[index].Target;
-        public void SetImpulseTarget(int index, IOperation target) => calls[index].Target = (ISyncOperation)target;
+        public void SetImpulseTarget(int index, IOperation target) => calls[index].Target = target;
     }
 }
