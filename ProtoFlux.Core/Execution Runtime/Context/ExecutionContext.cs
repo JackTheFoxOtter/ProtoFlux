@@ -740,6 +740,29 @@ namespace ProtoFlux.Runtimes.Execution
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Task ExecuteAsync(this IImpulse impulse, ExecutionContext context)
+        {
+            if (impulse is ICall call)
+            {
+                if (call.Target == null)
+                    return Task.CompletedTask;
+
+                context.CurrentRuntime.Execute(call.Target, context);
+
+                return Task.CompletedTask;
+            }
+            else if(impulse is IAsyncCall asyncCall)
+            {
+                if (asyncCall.Target == null)
+                    return Task.CompletedTask;
+
+                return context.CurrentRuntime.ExecuteAsync(asyncCall.Target, context);
+            }
+            else
+                throw new InvalidOperationException("Dynamic execution can only be invoked on Calls");
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Execute(this ICall call, ExecutionContext context)
         {
             if (call.Target == null)
