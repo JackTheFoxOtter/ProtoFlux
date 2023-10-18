@@ -24,6 +24,8 @@ namespace ProtoFlux.Core
                 Type = ImpulseType.Continuation;
             else if (field.FieldType == typeof(CallList))
                 Type = ImpulseType.Call;
+            else if (field.FieldType == typeof(AsyncCallList))
+                Type = ImpulseType.AsyncCall;
         }
     }
 }

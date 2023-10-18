@@ -1,0 +1,43 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ProtoFlux.Core
+{
+    public class AsyncCallList : IImpulseList
+    {
+        List<InternalCall> calls = new List<InternalCall>();
+
+        class InternalCall : IAsyncCall
+        {
+            public IOperation Target { get; set; }
+            public ImpulseType ImpulseType => ImpulseType.AsyncCall;
+
+            IOperation IImpulse.Target
+            {
+                get => Target;
+                set => Target = value;
+            }
+        }
+
+        public int Count => calls.Count;
+
+        public IImpulse AddImpulse(IOperation target = null)
+        {
+            var impulse = new InternalCall();
+            impulse.Target = target;
+            calls.Add(impulse);
+            return impulse;
+        }
+
+        public void RemoveImpulse() => calls.RemoveAt(calls.Count - 1);
+        public void Clear() => calls.Clear();
+
+        public IImpulse GetImpulse(int index) => calls[index];
+        public ImpulseType GetImpulseType(int index) => ImpulseType.AsyncCall;
+        public IOperation GetImpulseTarget(int index) => calls[index].Target;
+        public void SetImpulseTarget(int index, IOperation target) => calls[index].Target = target;
+    }
+}
