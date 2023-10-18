@@ -103,6 +103,7 @@
     <Compile Include="DSP Runtime\DSP_Sequence.cs" />
     <Compile Include="DSP Runtime\IDSP_Node.cs" />
     <Compile Include="DSP Runtime\Metadata\DSP_NodeMetadata.cs" />
+    <Compile Include="Elements\Dynamic\AsyncCallList.cs" />
     <Compile Include="Elements\Dynamic\AsyncOperationList.cs" />
     <Compile Include="Elements\Dynamic\CallList.cs" />
     <Compile Include="Elements\Dynamic\GlobalRefList.cs" />
@@ -142,6 +143,7 @@
     <Compile Include="Execution Runtime\Core Nodes\ExternalDisplay.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncFor.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncRangeLoop.cs" />
+    <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncSequence.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\AsyncWhile.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\For.cs" />
     <Compile Include="Execution Runtime\Core Nodes\Flow\RangeLoop.cs" />
