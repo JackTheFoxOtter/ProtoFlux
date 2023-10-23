@@ -7,7 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes
 {
-    [NodeCategory("Flow")]
+    [NodeCategory("Flow/Async")]
     [NodeName("Async Sequence")]
     public class AsyncSequence : AsyncActionNode<ExecutionContext>
     {
