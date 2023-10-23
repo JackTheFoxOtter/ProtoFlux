@@ -3,7 +3,7 @@ using System;
 
 namespace ProtoFlux.Runtimes.Execution.Nodes.Casts
 {
-    [NodeCategory("Casts")]
+    [NodeCategory("Core/Casts")]
     [NodeOverload("Core.ValueCast")]
     public abstract class ValueCast<I, O> : ValueFunctionNode<ExecutionContext, O>, ICast
         where I : unmanaged
@@ -17,7 +17,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Casts
         public bool IsImplicit => TypeHelper.CanImplicitlyConvertTo(InputType, OutputType);
     }
 
-    [NodeCategory("Casts")]
+    [NodeCategory("Core/Casts")]
     [ObjectCast]
     [NodeOverload("Core.ObjectCast")]
     public class ObjectCast<I, O> : ObjectFunctionNode<ExecutionContext, O>, ICast
