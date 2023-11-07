@@ -111,21 +111,29 @@ namespace ProtoFlux.Runtimes.Execution
             public override string ToString() => $"Value: {valueBottom}; Object: {objectBottom}; Pins: {pinCount}; Source: {sourceFrame}; ValueStore: {valueStoreOffset}; ObjectStore: {objectStoreOffset}; Runtime: {runtime}";
         }
 
-        struct StackLayout
+        public struct StackLayout
         {
+            public short[] layout;
+
             public short valueSize;
             public short objectSize;
 
-            public short[] layout;
+            public StackLayout(short[] layout, short valueSize, short objectSize)
+            {
+                this.layout = layout;
+
+                this.valueSize = valueSize;
+                this.objectSize = objectSize;
+            }
+
+            public override string ToString() => $"ValueSize: {valueSize}, ObjectSize: {objectSize}, Stack: {string.Join(", ", layout ?? new short[0])}";
         }
 
         StackFrame[] _frames = new StackFrame[1024];
         ushort _allocatedFrames;
         ushort _currentFrameIndex;
 
-        StackLayout stackLayout;
-
-        Stack<StackLayout> stackLayouts = new Stack<StackLayout>();
+        internal StackLayout stackLayout;
 
         HashSet<IExecutionRuntime> onceEnteredRuntimes = new HashSet<IExecutionRuntime>();
 
@@ -142,21 +150,7 @@ namespace ProtoFlux.Runtimes.Execution
             SharedScope = scope;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SetStackLayout(short[] layout, short valueSize, short objectSize)
-        {
-            stackLayout.valueSize = valueSize;
-            stackLayout.objectSize = objectSize;
-            stackLayout.layout = layout;
-        }
-
-        public string StackLayoutDebug() => $"ValueSize: {stackLayout.valueSize}, ObjectSize: {stackLayout.objectSize}, Layout: [{string.Join("; ", stackLayout.layout ?? new short[0])}]";
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void PushStackLayout() => stackLayouts.Push(stackLayout);
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void PopStackLayout() => stackLayout = stackLayouts.Pop();
+        public string StackLayoutDebug() => stackLayout.ToString();
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PopInputs()

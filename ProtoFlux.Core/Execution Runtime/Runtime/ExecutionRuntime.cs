@@ -109,14 +109,15 @@ namespace ProtoFlux.Runtimes.Execution
             if (!evaluationSequences.TryGetValue((IExecutionNode<C>)output.OwnerNode, out var sequence))
                 throw new InvalidOperationException("No evaluation sequence found for output: " + output + " on node: " + output.OwnerNode);
 
+            var layout = context.stackLayout;
+
             try
             {
-                context.PushStackLayout();
                 return sequence.EvaluateValue<T>(output, typedContext);
             }
             finally
             {
-                context.PopStackLayout();
+                context.stackLayout = layout;
             }
         }
 
@@ -135,14 +136,15 @@ namespace ProtoFlux.Runtimes.Execution
 
             var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
 
+            var layout = context.stackLayout;
+
             try
             {
-                context.PushStackLayout();
                 return sequence.EvaluateObject<T>(output, typedContext);
             }
             finally
             {
-                context.PopStackLayout();
+                context.stackLayout = layout;
             }
         }
 

@@ -387,7 +387,7 @@ namespace ProtoFlux.Runtimes.Execution
             // Evaluate all the nodes in the sequence
             foreach (var action in evaluationSequence)
             {
-                context.SetStackLayout(action.stackLayout, action.valueSize, action.objectSize);
+                context.stackLayout = action.stackLayout;
                 action.node.Evaluate(context);
             }
         }
@@ -402,7 +402,7 @@ namespace ProtoFlux.Runtimes.Execution
             {
                 if (action.node is EvaluateSequence<C> nestedEval)
                 {
-                    str.AppendLine($"{prefix}[{index++}] - {nestedEval.Sequence.ToString()} (ValueSize: {action.valueSize}, ObjectSize: {action.objectSize}, Layout: {(string.Join(";", action.stackLayout ?? new short[0]))})");
+                    str.AppendLine($"{prefix}[{index++}] - {nestedEval.Sequence.ToString()} (StackLayout: {action.stackLayout})");
                     str.Append(nestedEval.Sequence.ToDebugString(prefix + "---"));
                 }
                 else
@@ -420,7 +420,7 @@ namespace ProtoFlux.Runtimes.Execution
                     else
                         nodeText = action.node.ToString();
 
-                    str.AppendLine($"{prefix}[{index++}] - {nodeText} (ValueSize: {action.valueSize}, ObjectSize: {action.objectSize}, Layout: {(string.Join(";", action.stackLayout ?? new short[0]))})");
+                    str.AppendLine($"{prefix}[{index++}] - {nodeText} (StackLayout: {action.stackLayout})");
                 }
             }
 

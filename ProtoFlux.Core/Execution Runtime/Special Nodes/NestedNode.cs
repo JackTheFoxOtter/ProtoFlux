@@ -441,7 +441,7 @@ namespace ProtoFlux.Runtimes.Execution
 
         protected override void ComputeOutputs(C context)
         {
-            context.PushStackLayout();
+            var existingLayout = context.stackLayout;
 
             EnterNestedFrame(context);
 
@@ -449,7 +449,7 @@ namespace ProtoFlux.Runtimes.Execution
 
             FinishNestedFrame(context);
 
-            context.PopStackLayout();
+            context.stackLayout = existingLayout;
         }
 
         void EnterNestedFrame(C context)
