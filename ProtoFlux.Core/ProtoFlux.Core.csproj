@@ -75,7 +75,7 @@
     <Compile Include="Change Tracking\ChangeSourceInfo.cs" />
     <Compile Include="Change Tracking\ChangeTrackingBuildContext.cs" />
     <Compile Include="Change Tracking\ChangeTrackingData.cs" />
-    <Compile Include="Change Tracking\ContinouslyChangingAttribute.cs" />
+    <Compile Include="Change Tracking\ContinuouslyChangingAttribute.cs" />
     <Compile Include="Change Tracking\NodeGroup_ChangeTracking.cs" />
     <Compile Include="Debugging\GroupStructureDebug.cs" />
     <Compile Include="DSP Runtime\Array Runtime\DSP_Array_Action.cs" />
@@ -306,6 +306,7 @@
     <Compile Include="Utility\NodeCategoryAttribute.cs" />
     <Compile Include="Utility\NodeNameAttribute.cs" />
     <Compile Include="Utility\OldElementNameAttribute.cs" />
+    <Compile Include="Utility\OldTypeNameAttribute.cs" />
     <Compile Include="Utility\OrderedSet.cs" />
     <Compile Include="Utility\ReflectionHelper.cs" />
     <Compile Include="ValueCastAttribute.cs" />

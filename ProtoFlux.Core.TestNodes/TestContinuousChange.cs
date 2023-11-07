@@ -9,7 +9,7 @@ namespace ProtoFlux.Core.TestNodes
 {
     public class TestContinuousChange : VoidNode<ExecutionContext>
     {
-        [ContinouslyChanging]
+        [ContinuouslyChanging]
         public readonly ValueOutput<int> Output;
     }
 }

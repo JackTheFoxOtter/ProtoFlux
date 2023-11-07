@@ -34,7 +34,7 @@ namespace ProtoFlux.Core
 
             if (field != null)
             {
-                if (field.GetCustomAttribute<ContinouslyChangingAttribute>() != null)
+                if (field.GetCustomAttribute<ContinuouslyChangingAttribute>() != null)
                     ChangeType = OutputChangeSource.Continuous;
                 else if (field.GetCustomAttribute<ChangeSourceAttribute>() != null)
                     ChangeType = OutputChangeSource.Individual;
@@ -42,7 +42,7 @@ namespace ProtoFlux.Core
             else
             {
                 // It's an implicit output
-                if (ownerType.GetCustomAttribute<ContinouslyChangingAttribute>() != null)
+                if (ownerType.GetCustomAttribute<ContinuouslyChangingAttribute>() != null)
                     ChangeType = OutputChangeSource.Continuous;
                 else if (ownerType.GetCustomAttribute<ChangeSourceAttribute>() != null)
                     ChangeType = OutputChangeSource.Individual;

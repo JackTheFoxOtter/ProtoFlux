@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ProtoFlux.Core
 {
-    public class ContinouslyChangingAttribute : Attribute
+    public class ContinuouslyChangingAttribute : Attribute
     {
 
     }

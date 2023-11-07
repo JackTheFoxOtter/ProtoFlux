@@ -11,9 +11,10 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 
     [NodeCategory("Utility")]
     [NodeName("Continuous Relay")]
-    [ContinouslyChanging]
+    [ContinuouslyChanging]
     [NodeOverload("Core.ContinuouslyChangingRelay")]
-    public class ContinouslyChangingValueRelay<T> : ValueFunctionNode<ExecutionContext, T>
+    [OldTypeName("ContinouslyChangingValueRelay")]
+    public class ContinuouslyChangingValueRelay<T> : ValueFunctionNode<ExecutionContext, T>
         where T : unmanaged
     {
         public override bool IsPassthrough => true;
@@ -25,9 +26,10 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 
     [NodeCategory("Utility")]
     [NodeName("Continuous Relay")]
-    [ContinouslyChanging]
+    [ContinuouslyChanging]
     [NodeOverload("Core.ContinuouslyChangingRelay")]
-    public class ContinouslyChangingObjectRelay<T> : ObjectFunctionNode<ExecutionContext, T>
+    [OldTypeName("ContinouslyChangingObjectRelay")]
+    public class ContinuouslyChangingObjectRelay<T> : ObjectFunctionNode<ExecutionContext, T>
     {
         public override bool IsPassthrough => true;
 
