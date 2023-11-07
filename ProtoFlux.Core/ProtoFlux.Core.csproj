@@ -306,7 +306,7 @@
     <Compile Include="Utility\NodeCategoryAttribute.cs" />
     <Compile Include="Utility\NodeNameAttribute.cs" />
     <Compile Include="Utility\OldElementNameAttribute.cs" />
-    <Compile Include="Utility\OldTypeNameAttribute.cs" />
+    <Compile Include="Utility\OldNodeNameAttribute.cs" />
     <Compile Include="Utility\OrderedSet.cs" />
     <Compile Include="Utility\ReflectionHelper.cs" />
     <Compile Include="ValueCastAttribute.cs" />

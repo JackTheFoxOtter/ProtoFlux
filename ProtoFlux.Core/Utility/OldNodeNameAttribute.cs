@@ -7,11 +7,11 @@ using System.Threading.Tasks;
 namespace ProtoFlux.Core
 {
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
-    public class OldTypeNameAttribute : Attribute
+    public class OldNodeNameAttribute : Attribute
     {
         public string OldName { get; private set; }
 
-        public OldTypeNameAttribute(string oldName)
+        public OldNodeNameAttribute(string oldName)
         {
             OldName = oldName;
         }
