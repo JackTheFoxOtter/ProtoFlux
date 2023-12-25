@@ -137,8 +137,8 @@ namespace ProtoFlux.Core
                 metadata.IsPassthrough = true;
             }
 
-            metadata.ListensToChanges = metadata.FixedInputs.Any(i => i.IsListeningToChanges) ||
-                metadata.DynamicInputs.Any(i => i.IsListeningToChanges);
+            metadata.IsPotentiallyListeningToChanges = metadata.FixedInputs.Any(i => i.IsPotentiallyListeningToChanges) ||
+                metadata.DynamicInputs.Any(i => i.IsPotentiallyListeningToChanges);
 
             metadata.ComputeMetadata();
 
