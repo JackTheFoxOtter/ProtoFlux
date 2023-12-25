@@ -101,10 +101,10 @@ namespace ProtoFlux.Runtimes.Execution
                 return context.Values.Read<T>(GetLocalValueMapping(output));
             }
 
-            var typedContext = (C)context;
-
             // dynamic evaluation will mark the evaluation as dirty
-            MarkEvaluationDirty(typedContext);
+            MarkEvaluationDirty(context);
+
+            var typedContext = (C)context;
 
             if (!evaluationSequences.TryGetValue((IExecutionNode<C>)output.OwnerNode, out var sequence))
                 throw new InvalidOperationException("No evaluation sequence found for output: " + output + " on node: " + output.OwnerNode);
@@ -129,10 +129,10 @@ namespace ProtoFlux.Runtimes.Execution
                 return context.Objects.Read<T>(GetLocalValueMapping(output));
             }
 
-            var typedContext = (C)context;
-
             // dynamic evaluation will mark the evaluation as dirty
-            MarkEvaluationDirty(typedContext);
+            MarkEvaluationDirty(context);
+
+            var typedContext = (C)context;
 
             var sequence = evaluationSequences[(IExecutionNode<C>)output.OwnerNode];
 
@@ -618,19 +618,17 @@ namespace ProtoFlux.Runtimes.Execution
             return (flags & 1) != 0;
         }
 
-        public void MarkEvaluationDirty(C context)
+        public void MarkEvaluationDirty(ExecutionContext context)
         {
             if (_evaluationFlagsSize == 0)
                 return;
 
-            var flags = context.Values.Read<int>(_localValueStackSize);
+            ref var flags = ref context.Values.Access<int>(_localValueStackSize);
 
             flags |= 1;
-
-            context.Values.Write<int>(_localValueStackSize, flags);
         }
 
-        public bool IsEvaluated(IExecutionNode<C> node, C context)
+        public bool IsEvaluated(IExecutionNode<C> node, ExecutionContext context)
         {
             GetEvaluationIndex(node, out var pos, out var bitIndex);
 
@@ -639,15 +637,13 @@ namespace ProtoFlux.Runtimes.Execution
             return (flags & (1 << bitIndex)) != 0;
         }
 
-        public void MarkEvaluated(IExecutionNode<C> node, C context)
+        public void MarkEvaluated(IExecutionNode<C> node, ExecutionContext context)
         {
             GetEvaluationIndex(node, out var pos, out var bitIndex);
 
-            var flags = context.Values.Read<int>(pos);
+            ref var flags = ref context.Values.Access<int>(pos);
 
             flags |= (1 << bitIndex);
-
-            context.Values.Write<int>(pos, flags);
         }
 
         public void EnsureEvaluated(IOutput output, C context)

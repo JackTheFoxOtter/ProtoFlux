@@ -42,6 +42,9 @@ namespace ProtoFlux.Runtimes.Execution
 
         public void ScheduleEvent(NodeContextPath path, NodeEventHandler<C> handler, object eventData, bool ordered = true)
         {
+            if (handler == null)
+                throw new ArgumentNullException(nameof(handler));
+
             if (IsEmpty)
                 FirstEventRegistered?.Invoke();
 
