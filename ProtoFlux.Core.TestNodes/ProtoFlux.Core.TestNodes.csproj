@@ -65,6 +65,7 @@
     <Compile Include="TestContinuousChange.cs" />
     <Compile Include="TestDefaultStructNode.cs" />
     <Compile Include="TestDualActionNode.cs" />
+    <Compile Include="TestDynamicChangeSource.cs" />
     <Compile Include="TestDynamicOutputNode.cs" />
     <Compile Include="TestEvaluateOnAsyncImpulseNode.cs" />
     <Compile Include="TestEvaluateOnCall.cs" />

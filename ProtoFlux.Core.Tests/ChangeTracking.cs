@@ -168,5 +168,41 @@ namespace ProtoFlux.Core.Tests
             Assert.IsTrue(rootGroup.ContinuousChanges.Contains(new ElementPath<INode>(nestedListener, rootNest1)));
             Assert.IsTrue(rootGroup.ContinuousChanges.Contains(new ElementPath<INode>(nestedListener, rootSuper0, superNest)));
         }
+
+        [TestMethod]
+        public void DynamicChangeTracking()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var dynamicChange = runtime.AddNode<TestDynamicChangeSource>();
+            var listener = runtime.AddNode<TestChangeListener>();
+
+            listener.A.Source = dynamicChange.Output;
+
+            dynamicChange.OutputChangeType = OutputChangeSource.Passthrough;
+
+            group.MarkChangeTrackingDirty();
+            group.RebuildChangeTrackingData();
+
+            Assert.AreEqual(0, group.ContinuousChanges.Count, "Should have no continuous changes");
+            Assert.AreEqual(0, group.ActiveChangeSources.Count, "Should have no change sources");
+
+            dynamicChange.OutputChangeType = OutputChangeSource.Individual;
+
+            group.MarkChangeTrackingDirty();
+            group.RebuildChangeTrackingData();
+
+            Assert.AreEqual(0, group.ContinuousChanges.Count, "Should have no continuous changes");
+            Assert.AreEqual(1, group.ActiveChangeSources.Count, "Should have an active change source");
+
+            dynamicChange.OutputChangeType = OutputChangeSource.Continuous;
+
+            group.MarkChangeTrackingDirty();
+            group.RebuildChangeTrackingData();
+
+            Assert.AreEqual(1, group.ContinuousChanges.Count, "Should have a continuous change source");
+            Assert.AreEqual(0, group.ActiveChangeSources.Count, "Should have no change sources");
+        }
     }
 }
