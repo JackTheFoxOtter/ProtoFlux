@@ -170,7 +170,7 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
-        public void DynamicChangeTracking()
+        public void DynamicChangeOutput()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
@@ -203,6 +203,45 @@ namespace ProtoFlux.Core.Tests
 
             Assert.AreEqual(1, group.ContinuousChanges.Count, "Should have a continuous change source");
             Assert.AreEqual(0, group.ActiveChangeSources.Count, "Should have no change sources");
+        }
+
+        [TestMethod]
+        public void DynamicChangeListening()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var individualChange = runtime.AddNode<TestChangeSource>();
+            var continuousChange = runtime.AddNode<TestContinuousChange>();
+            var listener = runtime.AddNode<TestDynamicChangeListener>();
+
+            listener.A.Source = continuousChange.Output;
+            listener.B.Source = individualChange.Output;
+
+            listener.AListensToChanges = true;
+            listener.BListensToChanges = true;
+
+            group.MarkChangeTrackingDirty();
+            group.RebuildChangeTrackingData();
+
+            Assert.AreEqual(1, group.ContinuousChanges.Count, "Both inputs are listening, so it gets continuous changes");
+            Assert.AreEqual(0, group.ActiveChangeSources.Count, "The individual change should be ignored here");
+
+            listener.AListensToChanges = false;
+
+            group.MarkChangeTrackingDirty();
+            group.RebuildChangeTrackingData();
+
+            Assert.AreEqual(0, group.ContinuousChanges.Count, "We are no longer listening on the input that gets continuous change");
+            Assert.AreEqual(1, group.ActiveChangeSources.Count, "Should have an active change source from the second input");
+
+            listener.BListensToChanges = false;
+
+            group.MarkChangeTrackingDirty();
+            group.RebuildChangeTrackingData();
+
+            Assert.AreEqual(0, group.ContinuousChanges.Count, "Node is no longer listening at all");
+            Assert.AreEqual(0, group.ActiveChangeSources.Count, "Node is no longer listening at all");
         }
     }
 }
