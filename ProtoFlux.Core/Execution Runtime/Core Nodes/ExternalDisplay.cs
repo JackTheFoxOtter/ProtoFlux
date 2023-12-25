@@ -12,8 +12,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
         where T : unmanaged
         where C : ExtendedExecutionContext<C>
     {
-        [ChangeListener]
         public ValueInput<T> Input;
+
+        public bool InputListensToChanges { get; set; } = true;
 
         public DisplayHandler<C, T> OnDisplay;
 
@@ -31,8 +32,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     public class ExternalObjectDisplay<C, T> : VoidNode<C>, IExecutionChangeListener<C>
         where C : ExtendedExecutionContext<C>
     {
-        [ChangeListener]
         public ObjectInput<T> Input;
+
+        public bool InputListensToChanges { get; set; } = true;
 
         public DisplayHandler<C, T> OnDisplay;
 
