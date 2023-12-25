@@ -79,6 +79,31 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     }
 
     [NodeCategory("Core")]
+    [NodeName("FilterInput")]
+    [ChangeSource]
+    [NodeOverload("Core.FilterInput")]
+    public class ExternalValueInputWithFilter<C, T> : ExternalValueInput<C, T>
+        where C : ExtendedExecutionContext<C>
+        where T : unmanaged
+    {
+        public Func<T, T> Filter;
+
+        protected override T Compute(C context) => Filter(Value);
+    }
+
+    [NodeCategory("Core")]
+    [NodeName("FilterInput")]
+    [ChangeSource]
+    [NodeOverload("Core.FilterInput")]
+    public class ExternalObjectInputWithFilter<C, T> : ExternalObjectInput<C, T>
+        where C : ExtendedExecutionContext<C>
+    {
+        public Func<T, T> Filter;
+
+        protected override T Compute(C context) => Filter(Value);
+    }
+
+    [NodeCategory("Core")]
     [NodeName("Call")]
     public class ExternalCall<C> : VoidNode<C>
         where C : ExecutionContext
