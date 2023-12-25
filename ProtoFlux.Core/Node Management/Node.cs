@@ -496,14 +496,22 @@ namespace ProtoFlux.Core
 
         public virtual OutputChangeSource GetOutputChangeType(int index)
         {
+            OutputChangeSource GetChangeType(OutputMetadataBase m)
+            {
+                if (m.ChangeTypeEval != null)
+                    return (OutputChangeSource)m.ChangeTypeEval.GetValue(this);
+
+                return m.ChangeType;
+            }
+
             var metadata = Metadata;
 
             if (index < metadata.FixedOutputCount)
-                return metadata.FixedOutputs[index].ChangeType;
+                return GetChangeType(metadata.FixedOutputs[index]);
 
             GetDynamicOutputList(ref index, out var listMetadata);
 
-            return listMetadata.ChangeType;
+            return GetChangeType(listMetadata);
         }
 
         public virtual IOperation GetImpulseTarget(int index)
