@@ -12,7 +12,7 @@ namespace ProtoFlux.Core
         public string Name { get; internal set; }
         public string Overload { get; internal set; }
         public bool IsPassthrough { get; internal set; }
-        public bool ListensToChanges { get; internal set; }
+        public bool IsPotentiallyListeningToChanges { get; internal set; }
         public int FixedInputCount => FixedInputs.Count;
         public int FixedOutputCount => FixedOutputs.Count;
         public int FixedImpulseCount => FixedImpulses.Count;

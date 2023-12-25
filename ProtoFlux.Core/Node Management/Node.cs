@@ -128,7 +128,7 @@ namespace ProtoFlux.Core
 
         public virtual string Overload => Metadata.Overload;
         public virtual bool IsPassthrough => Metadata.IsPassthrough;
-        public virtual bool ListensToChanges => Metadata.ListensToChanges;
+        public virtual bool ListensToChanges => Metadata.IsPotentiallyListeningToChanges;
 
         public virtual int InputCount
         {
@@ -437,14 +437,22 @@ namespace ProtoFlux.Core
 
         public virtual bool IsInputListeningToChanges(int index)
         {
+            bool IsListening(InputMetadataBase m)
+            {
+                if (m.IsListeningToChangesEval != null)
+                    return (bool)m.IsListeningToChangesEval.GetValue(this);
+
+                return m.IsListeningToChanges.Value;
+            }
+
             var metadata = Metadata;
 
             if (index < metadata.FixedInputCount)
-                return metadata.FixedInputs[index].IsListeningToChanges;
+                return IsListening(metadata.FixedInputs[index]);
 
             GetDynamicInputList(ref index, out var listMetadata);
 
-            return listMetadata.IsListeningToChanges;
+            return IsListening(listMetadata);
         }
 
         public virtual CrossRuntimeInputAttribute GetInputCrossRuntime(int index)
@@ -496,14 +504,22 @@ namespace ProtoFlux.Core
 
         public virtual OutputChangeSource GetOutputChangeType(int index)
         {
+            OutputChangeSource GetChangeType(OutputMetadataBase m)
+            {
+                if (m.ChangeTypeEval != null)
+                    return (OutputChangeSource)m.ChangeTypeEval.GetValue(this);
+
+                return m.ChangeType;
+            }
+
             var metadata = Metadata;
 
             if (index < metadata.FixedOutputCount)
-                return metadata.FixedOutputs[index].ChangeType;
+                return GetChangeType(metadata.FixedOutputs[index]);
 
             GetDynamicOutputList(ref index, out var listMetadata);
 
-            return listMetadata.ChangeType;
+            return GetChangeType(listMetadata);
         }
 
         public virtual IOperation GetImpulseTarget(int index)
