@@ -8,11 +8,21 @@ namespace ProtoFlux.Core
 {
     public partial class NodeGroup
     {
+        public event Action<NodeGroup> ChangeTrackingInvalidated;
+
         public bool ChangeTrackingBuilt { get; private set; }
 
         ChangeTrackingData changeTrackingData = new ChangeTrackingData();
 
-        public void MarkChangeTrackingDirty() => ChangeTrackingBuilt = false;
+        public void MarkChangeTrackingDirty()
+        {
+            if(ChangeTrackingBuilt)
+            {
+                ChangeTrackingBuilt = false;
+
+                ChangeTrackingInvalidated?.Invoke(this);
+            }
+        }
 
         public bool ContainsNestedGroup(NodeGroup group) => changeTrackingData.NestedGroups.Contains(group);
 
