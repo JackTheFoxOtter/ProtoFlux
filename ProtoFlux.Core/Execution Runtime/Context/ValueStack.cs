@@ -23,7 +23,7 @@ namespace ProtoFlux.Runtimes.Execution
             where T : unmanaged
         {
             var newTop = Top + sizeof(T);
-
+            
             if (newTop > Size - Bottom)
                 throw new Exception($"Stack doesn't have enough capacity to hold value of type {typeof(T)}. Bottom: {Bottom}, Top: {Top}, Size: {Size}");
 
@@ -43,8 +43,10 @@ namespace ProtoFlux.Runtimes.Execution
                 // read from the top
                 var pos = Top + offset;
 
+#if DEBUG
                 if (pos < 0 || pos + sizeof(T) > Top)
                     throw new ArgumentOutOfRangeException("Read location is out of range");
+#endif
 
                 return pos;
             }
@@ -53,8 +55,10 @@ namespace ProtoFlux.Runtimes.Execution
                 // read from the bottom
                 var pos = GetBottomPosition(Bottom, offset);
 
+#if DEBUG
                 if (pos < Top || pos + sizeof(T) > Size)
                     throw new ArgumentOutOfRangeException("Read location is out of range");
+#endif
 
                 return pos;
             }
