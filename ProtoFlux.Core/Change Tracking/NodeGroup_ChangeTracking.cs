@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,6 +12,7 @@ namespace ProtoFlux.Core
         public event Action<NodeGroup> ChangeTrackingInvalidated;
 
         public bool ChangeTrackingBuilt { get; private set; }
+        public bool IgnoreMissingChangeTracking { get; set; }
 
         ChangeTrackingData changeTrackingData = new ChangeTrackingData();
 
@@ -29,10 +31,21 @@ namespace ProtoFlux.Core
         public IReadOnlyList<ElementPath<INode>> ContinuousChanges => changeTrackingData.ContinuousChanges;
         public Dictionary<ElementPath<IOutput>, OrderedSet<ElementPath<INode>>>.KeyCollection ActiveChangeSources => changeTrackingData.ChangeListeners.Keys;
 
+        bool CheckChangeTracking()
+        {
+            if (ChangeTrackingBuilt)
+                return true;
+
+            if (IgnoreMissingChangeTracking)
+                return false;
+
+            throw new InvalidOperationException("Change tracking data is not built");
+        }
+
         public void OutputChanged(ElementPath<IOutput> output, HashSet<ElementPath<INode>> changedNodes)
         {
-            if (!ChangeTrackingBuilt)
-                throw new InvalidOperationException("Change tracking data is not built");
+            if (!CheckChangeTracking())
+                return;
 
             if (changeTrackingData.ChangeListeners.TryGetValue(output, out var nodes))
                 foreach (var node in nodes)
@@ -41,8 +54,8 @@ namespace ProtoFlux.Core
 
         public void OutputChanged(ElementPath<IOutput> output, SortedSet<ElementPath<INode>> changedNodes)
         {
-            if (!ChangeTrackingBuilt)
-                throw new InvalidOperationException("Change tracking data is not built");
+            if (!CheckChangeTracking())
+                return;
 
             if (changeTrackingData.ChangeListeners.TryGetValue(output, out var nodes))
                 foreach (var node in nodes)
@@ -51,8 +64,8 @@ namespace ProtoFlux.Core
 
         public void AllChanged(HashSet<ElementPath<INode>> changedNodes)
         {
-            if (!ChangeTrackingBuilt)
-                throw new InvalidOperationException("Change tracking data is not built");
+            if (!CheckChangeTracking())
+                return;
 
             foreach (var listeners in changeTrackingData.ChangeListeners)
                 foreach (var node in listeners.Value)
@@ -61,8 +74,8 @@ namespace ProtoFlux.Core
 
         public void AllChanged(SortedSet<ElementPath<INode>> changedNodes)
         {
-            if (!ChangeTrackingBuilt)
-                throw new InvalidOperationException("Change tracking data is not built");
+            if (!CheckChangeTracking())
+                return;
 
             foreach (var listeners in changeTrackingData.ChangeListeners)
                 foreach (var node in listeners.Value)
