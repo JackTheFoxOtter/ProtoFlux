@@ -243,5 +243,33 @@ namespace ProtoFlux.Core.Tests
             Assert.AreEqual(0, group.ContinuousChanges.Count, "Node is no longer listening at all");
             Assert.AreEqual(0, group.ActiveChangeSources.Count, "Node is no longer listening at all");
         }
+
+        [TestMethod]
+        public void NoListeners()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var changeA = runtime.AddNode<TestChangeSource>();
+            var changeB = runtime.AddNode<TestChangeSource>();
+
+            var node = runtime.AddNode<TestAddNodeInt>();
+
+            node.A.Source = changeA.Output;
+            node.B.Source = changeB.Output;
+
+            group.RebuildChangeTrackingData();
+
+            Assert.IsTrue(group.ChangeTrackingBuilt);
+            Assert.AreEqual(0, group.ContinuousChanges.Count);
+            Assert.AreEqual(0, group.ActiveChangeSources.Count);
+
+            var changedNodes = new HashSet<ElementPath<INode>>();
+
+            group.OutputChanged(new ElementPath<IOutput>(changeA.Output), changedNodes);
+            group.OutputChanged(new ElementPath<IOutput>(changeB.Output), changedNodes);
+
+            Assert.AreEqual(0, changedNodes.Count);
+        }
     }
 }
