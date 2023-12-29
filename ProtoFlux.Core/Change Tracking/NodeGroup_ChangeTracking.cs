@@ -13,7 +13,7 @@ namespace ProtoFlux.Core
 
         public bool ChangeTrackingBuilt { get; private set; }
         public bool ChangeTrackingDirty { get; private set; }
-        public bool IgnoreMissingChangeTracking { get; set; }
+        public bool IgnoreChanges { get; set; }
 
         ChangeTrackingData changeTrackingData = new ChangeTrackingData();
 
@@ -34,11 +34,11 @@ namespace ProtoFlux.Core
 
         bool CheckChangeTracking()
         {
+            if (IgnoreChanges)
+                return false;
+
             if (ChangeTrackingBuilt)
                 return true;
-
-            if (IgnoreMissingChangeTracking)
-                return false;
 
             throw new InvalidOperationException($"Change tracking data is not built for group {this}");
         }
