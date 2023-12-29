@@ -12,15 +12,16 @@ namespace ProtoFlux.Core
         public event Action<NodeGroup> ChangeTrackingInvalidated;
 
         public bool ChangeTrackingBuilt { get; private set; }
+        public bool ChangeTrackingDirty { get; private set; }
         public bool IgnoreMissingChangeTracking { get; set; }
 
         ChangeTrackingData changeTrackingData = new ChangeTrackingData();
 
         public void MarkChangeTrackingDirty()
         {
-            if(ChangeTrackingBuilt)
+            if(!ChangeTrackingDirty)
             {
-                ChangeTrackingBuilt = false;
+                ChangeTrackingDirty = true;
 
                 ChangeTrackingInvalidated?.Invoke(this);
             }
@@ -39,7 +40,7 @@ namespace ProtoFlux.Core
             if (IgnoreMissingChangeTracking)
                 return false;
 
-            throw new InvalidOperationException("Change tracking data is not built");
+            throw new InvalidOperationException($"Change tracking data is not built for group {this}");
         }
 
         public void OutputChanged(ElementPath<IOutput> output, HashSet<ElementPath<INode>> changedNodes)
@@ -313,6 +314,7 @@ namespace ProtoFlux.Core
             {
                 changeTrackingData = data;
                 ChangeTrackingBuilt = true;
+                ChangeTrackingDirty = false;
             }
             else if (changeTrackingData == data)
             {
