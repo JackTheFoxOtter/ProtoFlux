@@ -13,6 +13,7 @@ namespace ProtoFlux.Core
 
         public bool ChangeTrackingBuilt { get; private set; }
         public bool ChangeTrackingDirty { get; private set; }
+        public bool RequiresRebuild => ChangeTrackingDirty || !ChangeTrackingBuilt;
         public bool IgnoreChanges { get; set; }
 
         ChangeTrackingData changeTrackingData = new ChangeTrackingData();
@@ -85,8 +86,11 @@ namespace ProtoFlux.Core
 
         public void RebuildChangeTrackingData()
         {
-            if (ChangeTrackingBuilt)
+            if (!RequiresRebuild)
                 return;
+
+            // reset the built status
+            ChangeTrackingBuilt = false;
 
             BuildChangeTrackingData(new ChangeTrackingBuildContext());
         }
