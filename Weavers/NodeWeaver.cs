@@ -65,7 +65,7 @@ namespace Weavers
 
         void WeaveNode(TypeDefinition type)
         {
-            WriteWarning($"Patching {type.Name}");
+            WriteInfo($"Patching {type.Name}");
 
             var fields = new List<FieldDefinition>();
             var elementTypes = new List<ElementData>();
