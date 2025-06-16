@@ -1,12 +1,7 @@
 name: Build & Push via Template
 
 on:
-  push:
-    branches:
-      - ${{ github.default_branch }}
-  pull_request:
-    branches:
-      - ${{ github.default_branch }}
+  push
 
 jobs:
   call-build-and-push:
