@@ -10,7 +10,7 @@ on:
 
 jobs:
   call-build-and-push:
-    uses: Yellow-Dog-Man/composite-actions-templates/.github/workflows/generic-dotnet-build.yml@$TAG
+    uses: Yellow-Dog-Man/composite-actions-templates/.github/workflows/generic-dotnet-build.yml@main
     with:
       dotnet_project: .
       artifact_name: protoflux-bin
