@@ -1,0 +1,17 @@
+name: Build & Push via Template
+
+on:
+  push:
+    branches:
+      - ${{ github.default_branch }}
+  pull_request:
+    branches:
+      - ${{ github.default_branch }}
+
+jobs:
+  call-build-and-push:
+    uses: Yellow-Dog-Man/composite-actions-templates/.github/workflows/generic-dotnet-build.yml@$TAG
+    with:
+      dotnet_project: .
+      artifact_name: protoflux-bin
+      dotnet_build_path: '**/bin/Release/**/*.dll'
