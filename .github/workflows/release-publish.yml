@@ -1,0 +1,13 @@
+name: Build & Push via Template
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  nuget-build-push:
+    uses: Yellow-Dog-Man/composite-actions-templates/.github/workflows/nuget-build-push.yml@main
+    with:
+      dotnet_project: '.'
+    secrets:
+      NUGET_LOGIN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
