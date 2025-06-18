@@ -6,7 +6,6 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using ProtoFlux.Core;
-using System.Runtime.InteropServices.WindowsRuntime;
 
 namespace ProtoFlux.Runtimes.Execution
 {
