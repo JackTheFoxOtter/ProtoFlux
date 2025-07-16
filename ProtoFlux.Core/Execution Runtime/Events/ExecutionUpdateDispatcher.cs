@@ -127,7 +127,7 @@ namespace ProtoFlux.Runtimes.Execution
             {
                 context.MoveToContext(current, node.path);
                 current = node.path;
-
+                
                 node.receiver.Update(context);
             }
 

@@ -15,13 +15,18 @@ namespace ProtoFlux.Runtimes.Execution
         public IOperation InitialOperation { get; private set; }
         public IOperation NextOperation { get; private set; }
         public bool IsAsyncContext { get; private set; }
+        public string DebugDetails { get; private set; }
 
-        public ExecutionAbortedException(IExecutionRuntime runtime, IOperation initialOperation, IOperation nextOperation, bool isAsync) 
+        public ExecutionAbortedException(IExecutionRuntime runtime, IOperation initialOperation, IOperation nextOperation, bool isAsync,
+            string debugDetails = null) 
+            : base($"Execution aborted! IsAsync: {isAsync}\nRuntime: {runtime}\nInitialOperation: {initialOperation}\n" +
+                  $"NextOperation: {nextOperation}\nDebugDetails: {debugDetails}")
         {
             this.Runtime = runtime;
             this.InitialOperation = initialOperation;
             this.NextOperation = nextOperation;
             this.IsAsyncContext = isAsync;
+            this.DebugDetails = debugDetails;
         }
     }
 }
