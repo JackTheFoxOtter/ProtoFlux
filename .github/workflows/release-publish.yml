@@ -10,5 +10,7 @@ jobs:
     with:
       dotnet_project: '.'
       nuget_registry_url: 'https://nuget.pkg.github.com/Yellow-Dog-Man/index.json'
+      additional_cli_options: '-p:Version=${{ github.event.release.tag_name }}'
+      dotnet_build_path: '**/**/*.nupkg'
     secrets:
       NUGET_LOGIN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
