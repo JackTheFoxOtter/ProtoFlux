@@ -9,5 +9,6 @@ jobs:
     uses: Yellow-Dog-Man/composite-actions-templates/.github/workflows/nuget-build-push.yml@main
     with:
       dotnet_project: '.'
+      nuget_registry_url: 'https://nuget.pkg.github.com/Yellow-Dog-Man/index.json'
     secrets:
       NUGET_LOGIN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
