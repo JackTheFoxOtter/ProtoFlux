@@ -5,20 +5,6 @@ on:
     types: [published]
 
 jobs:
-  nuget-build-push:
-    uses: Yellow-Dog-Man/composite-actions-templates/.github/workflows/nuget-build-push.yml@main
-    permissions:
-      contents: read
-      packages: write
-    with:
-      dotnet_project: 
-      nuget_registry_url: ''
-      additional_cli_options: ''
-      dotnet_build_path: '**/**/*.nupkg'
-    secrets:
-      NUGET_LOGIN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-jobs:
   nuget-publish:
     runs-on: ubuntu-latest
 
