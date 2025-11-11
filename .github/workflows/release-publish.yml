@@ -37,5 +37,8 @@ jobs:
       - name: Mask token
         run: echo "::add-mask::${{ steps.generate-token.outputs.token }}"
 
+      - name: Add nuget source
+        run: dotnet nuget add source --username ${{ github.actor }} --password ${{ steps.generate-token.outputs.token }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+
       - name: Push to NuGet registry
-        run: dotnet nuget push **/**/*.nupkg --username ${{ github.actor }} --password ${{ steps.generate-token.outputs.token }} --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+        run: dotnet nuget push **/**/*.nupkg --source github
