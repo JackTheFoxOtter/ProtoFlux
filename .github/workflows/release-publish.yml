@@ -6,40 +6,25 @@ on:
 
 jobs:
   nuget-publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
 
     permissions:
       contents: read
       packages: write
 
     steps:
-      - uses: actions/checkout@v4
+      - name: 'Checkout repository'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - uses: actions/setup-dotnet@v4
+      - name: 'Build NuGet'
+        uses: Yellow-Dog-Man/composite-actions-templates/.github/actions/dotnet-build@9ecab12bbf1b40d14409bbaa13cb4f2ddb1ceb60 # main
         with:
-          dotnet-version: ${{ inputs.dotnet_version }}
+          dotnet-build-args: ${{ env.IS_RELEASE == 'true' && '-p:Version=${{ github.ref_name }} -o nupkgs' || '-o nupkgs' }}
+          dotnet-project-path: '${{ matrix.project }}'
+          dotnet-build-type: 'pack'
 
-      - name: Restore project
-        run: dotnet restore .
-
-      - name: Build project
-        run: dotnet build -c Release .
-
-      - name: Pack project
-        run: dotnet pack -c Release -p:Version=${{ github.event.release.tag_name }} .
-
-      - name: Generate a token
-        id: generate-token
-        uses: actions/create-github-app-token@v2
+      - name: 'Push NuGet'
+        uses: Yellow-Dog-Man/composite-actions-templates/.github/actions/dotnet-build-push-nuget@9ecab12bbf1b40d14409bbaa13cb4f2ddb1ceb60 # main
         with:
-          app-id: ${{ secrets.CI_APP_ID }}
-          private-key: ${{ secrets.CI_PRIVATE_KEY }}
-
-      - name: Mask token
-        run: echo "::add-mask::${{ steps.generate-token.outputs.token }}"
-
-      - name: Add nuget source
-        run: dotnet nuget add source --username ${{ github.actor }} --password ${{ steps.generate-token.outputs.token }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
-
-      - name: Push to NuGet registry
-        run: dotnet nuget push **/**/*.nupkg -k ${{ secrets.GITHUB_TOKEN }} --source github
+          dotnet-nuget-auth-token: ${{ secrets.GITHUB_TOKEN }}
+          dotnet-nuget-registry-url: "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
