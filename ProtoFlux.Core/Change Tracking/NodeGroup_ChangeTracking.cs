@@ -135,7 +135,7 @@ namespace ProtoFlux.Core
 
                     ChangeTrackingData nestedData;
 
-                    if (nested.TargetGroup.ChangeTrackingBuilt && !context.ContainsCurrentlyProcessing(nested.TargetGroup))
+                    if (!nested.TargetGroup.RequiresRebuild && !context.ContainsCurrentlyProcessing(nested.TargetGroup))
                     {
                         // the data is already built and there is no infinite recursion, we can just use the prebuilt data
                         nestedData = nested.TargetGroup.changeTrackingData;
