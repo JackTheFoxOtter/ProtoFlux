@@ -892,5 +892,34 @@ namespace ProtoFlux.Core.Tests
 
             Assert.IsInstanceOfType(newWrite, typeof(ValueWrite<ExecutionContext, float>));
         }
+
+        [TestMethod]
+        public void DeriveGenericArguments()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputValueCollection = runtime.AddNode<ObjectConstant<List<int>>>();
+            var inputObjectCollection = runtime.AddNode<ObjectConstant<List<List<int>>>>();
+            var foreachNode = runtime.AddNode<ForEachValue<IEnumerable<byte>, byte>>();
+
+            runtime.AddExport(foreachNode.Element);
+
+            var overload = runtime.ConnectInput(foreachNode, nameof(foreachNode.Collection), inputValueCollection).overload;
+
+            Assert.AreNotEqual(null, overload);
+
+            var valueForeach = overload.GetSwappedNode(foreachNode);
+
+            Assert.AreEqual(typeof(ForEachValue<List<int>, int>), valueForeach.GetType());
+
+            overload = runtime.ConnectInput(foreachNode, nameof(foreachNode.Collection), inputObjectCollection).overload;
+
+            Assert.AreNotEqual(null, overload);
+
+            var objectForeach = overload.GetSwappedNode(valueForeach);
+
+            Assert.AreEqual(typeof(ForEachObject<List<List<int>>, List<int>>), objectForeach.GetType());
+        }
     }
 }
