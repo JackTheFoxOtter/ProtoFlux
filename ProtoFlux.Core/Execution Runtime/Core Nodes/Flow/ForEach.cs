@@ -79,7 +79,6 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 
     [NodeOverload("Core.ForEach")]
     public class ForEachObject<TCollection, TElement> : ForEach<TCollection, TElement>
-        where TElement : unmanaged
         where TCollection : IEnumerable<TElement>
     {
         public readonly ObjectOutput<TElement> Element;

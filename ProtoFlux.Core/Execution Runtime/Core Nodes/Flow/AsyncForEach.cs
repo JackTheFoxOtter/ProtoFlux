@@ -79,7 +79,6 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 
     [NodeOverload("Core.AsyncForEach")]
     public class AsyncForEachObject<TCollection, TElement> : AsyncForEach<TCollection, TElement>
-        where TElement : unmanaged
         where TCollection : IEnumerable<TElement>
     {
         public readonly ObjectOutput<TElement> Element;
