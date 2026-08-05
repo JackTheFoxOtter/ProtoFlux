@@ -42,6 +42,56 @@ namespace ProtoFlux.Core
             return false;
         }
 
+        Type FindBaseGenericType(Type target, Type baseType)
+        {
+            // We reached the top stop searching
+            if (target == typeof(object))
+                return null;
+
+            if (target.IsGenericType && target.GetGenericTypeDefinition() == baseType)
+                return target;
+
+            return FindBaseGenericType(target.BaseType, baseType);
+        }
+
+        bool SatisfiesConstraint(Type constraint, Type target)
+        {
+            if(constraint.ContainsGenericParameters)
+            {
+                // If it contains generic parameters, split it up and evaluate
+                var genericConstraint = constraint.GetGenericTypeDefinition();
+
+                if(genericConstraint.IsInterface)
+                {
+                    // None of the interfaces the target type has match this
+                    var matchingInterface = target.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == genericConstraint);
+
+                    if(matchingInterface == null)
+                        return false;
+
+                    // Match the generic arguments
+                    if (!TryMatchGenericArguments(constraint, matchingInterface))
+                        return false;
+                }
+                else
+                {
+                    // Check if it derives from this generic class
+                    var baseGenericType = FindBaseGenericType(target, genericConstraint);
+
+                    if (baseGenericType == null)
+                        return false;
+
+                    if (!TryMatchGenericArguments(constraint, baseGenericType))
+                        return false;
+                }
+            }
+            else if (!constraint.IsAssignableFrom(target))
+                return false;
+
+            // Pass everything
+            return true;
+        }
+
         public bool CanAccomodate(Type source, Type target)
         {
             if (source == target)
@@ -68,7 +118,7 @@ namespace ProtoFlux.Core
 
                 foreach (var constraint in constraints)
                 {
-                    if (!constraint.IsAssignableFrom(target))
+                    if (!SatisfiesConstraint(constraint, target))
                         return false;
                 }
 
