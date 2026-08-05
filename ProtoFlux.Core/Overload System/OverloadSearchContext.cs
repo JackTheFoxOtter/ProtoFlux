@@ -233,7 +233,7 @@ namespace ProtoFlux.Core
                     {
                         var current = currentArgs[i];
 
-                        if (current.IsInterface)
+                        if (current.IsInterface && current.GetCustomAttribute<PreserveInterfaceOnOverloadAttribute>() != null)
                         {
                             // try to match the interfaces in the new type
                             foreach (var @interface in paramType.GetInterfaces())
