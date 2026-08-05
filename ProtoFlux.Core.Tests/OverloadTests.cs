@@ -909,11 +909,13 @@ namespace ProtoFlux.Core.Tests
 
             Assert.AreNotEqual(null, overload);
 
-            var valueForeach = overload.GetSwappedNode(foreachNode);
+            var valueForeachUntyped = overload.GetSwappedNode(foreachNode);
 
-            Assert.AreEqual(typeof(ForEachValue<List<int>, int>), valueForeach.GetType());
+            Assert.AreEqual(typeof(ForEachValue<List<int>, int>), valueForeachUntyped.GetType());
 
-            overload = runtime.ConnectInput(foreachNode, nameof(foreachNode.Collection), inputObjectCollection).overload;
+            var valueForeach = (ForEachValue<List<int>, int>)valueForeachUntyped;
+
+            overload = runtime.ConnectInput(valueForeach, nameof(valueForeach.Collection), inputObjectCollection).overload;
 
             Assert.AreNotEqual(null, overload);
 
