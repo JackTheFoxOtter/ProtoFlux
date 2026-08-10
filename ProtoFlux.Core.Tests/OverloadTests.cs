@@ -894,7 +894,7 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
-        public void DeriveGenericArguments()
+        public void DeriveSecondGenericArgument()
         {
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
