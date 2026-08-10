@@ -29,4 +29,15 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
 
         protected override int Compute(ExecutionContext context) => Collection.ReadObject(context)?.Count ?? 0;
     }
+
+    [NodeCategory("Collections")]
+    [NodeName("Count")]
+    [NodeOverload("Core.Collections.Count")]
+    public class ReadOnlyCount<TCollection, TValue> : ValueFunctionNode<ExecutionContext, int>
+        where TCollection : IReadOnlyCollection<TValue>
+    {
+        public ObjectArgument<TCollection> Collection;
+
+        protected override int Compute(ExecutionContext context) => Collection.ReadObject(context)?.Count ?? 0;
+    }
 }

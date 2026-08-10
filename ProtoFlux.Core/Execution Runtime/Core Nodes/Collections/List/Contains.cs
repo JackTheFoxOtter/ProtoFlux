@@ -51,4 +51,49 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
             return collection.Contains(value);
         }
     }
+
+    [NodeCategory("Collections")]
+    [NodeName("Contains")]
+    [NodeOverload("Core.Collections.Contains")]
+    public class ReadOnlyContainsValue<TCollection, TValue> : ValueFunctionNode<ExecutionContext, bool>
+        where TCollection : IReadOnlyList<TValue>
+        where TValue : unmanaged
+    {
+        public ObjectArgument<TCollection> Collection;
+        public ValueArgument<TValue> Value;
+
+        protected override bool Compute(ExecutionContext context)
+        {
+            var collection = Collection.ReadObject(context);
+
+            if (collection == null)
+                return default;
+
+            var value = Value.ReadValue(context);
+
+            return collection.Contains(value);
+        }
+    }
+
+    [NodeCategory("Collections")]
+    [NodeName("Contains")]
+    [NodeOverload("Core.Collections.Contains")]
+    public class ReadonlyContainsObject<TCollection, TValue> : ObjectFunctionNode<ExecutionContext, bool>
+        where TCollection : IReadOnlyList<TValue>
+    {
+        public ObjectArgument<TCollection> Collection;
+        public ObjectArgument<TValue> Value;
+
+        protected override bool Compute(ExecutionContext context)
+        {
+            var collection = Collection.ReadObject(context);
+
+            if (collection == null)
+                return default;
+
+            var value = Value.ReadObject(context);
+
+            return collection.Contains(value);
+        }
+    }
 }
