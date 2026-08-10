@@ -23,7 +23,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
         {
             var collection = Collection.Evaluate(context);
 
-            if (collection == null)
+            if (collection == null || collection.IsReadOnly)
                 return OnFail.Target;
 
             collection.Clear();
@@ -47,7 +47,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
         {
             var collection = Collection.Evaluate(context);
 
-            if (collection == null)
+            if (collection == null || collection.IsReadOnly)
                 return OnFail.Target;
 
             collection.Clear();

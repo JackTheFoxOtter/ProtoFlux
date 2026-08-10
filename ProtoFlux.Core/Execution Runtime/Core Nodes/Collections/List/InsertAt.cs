@@ -25,7 +25,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
         {
             var collection = Collection.Evaluate(context);
 
-            if (collection == null)
+            if (collection == null || collection.IsReadOnly)
                 return OnFail.Target;
 
             var index = Index.Evaluate(context);
@@ -56,7 +56,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
         {
             var collection = Collection.Evaluate(context);
 
-            if (collection == null)
+            if (collection == null || collection.IsReadOnly)
                 return OnFail.Target;
 
             var index = Index.Evaluate(context);

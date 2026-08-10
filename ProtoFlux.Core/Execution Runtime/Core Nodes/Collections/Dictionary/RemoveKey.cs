@@ -26,7 +26,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
         {
             var dictionary = Collection.Evaluate(context);
 
-            if (dictionary == null)
+            if (dictionary == null || dictionary.IsReadOnly)
                 return OnFail.Target;
 
             var key = Key.Evaluate(context);
@@ -55,7 +55,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
         {
             var dictionary = Collection.Evaluate(context);
 
-            if (dictionary == null)
+            if (dictionary == null || dictionary.IsReadOnly)
                 return OnFail.Target;
 
             var key = Key.Evaluate(context);
