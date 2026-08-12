@@ -17,12 +17,18 @@ namespace ProtoFlux.Core
 
         Dictionary<Type, Type> genericParameters = null;
 
-        public OverloadSearchContext(NodeConnections connections, NodeRuntime runtime, bool allowMergingGroups)
+        Predicate<Type> typeFilter;
+
+        public OverloadSearchContext(NodeConnections connections, NodeRuntime runtime, bool allowMergingGroups, Predicate<Type> typeFilter = null)
         {
             Connections = connections;
             Runtime = runtime;
             AllowMergingGroups = allowMergingGroups;
+
+            this.typeFilter = typeFilter;
         }
+
+        bool IsTypeAllowed(Type type) => typeFilter?.Invoke(type) ?? true;
 
         public Type GetCompatibleNodeType(Type type) => Runtime.GetCompatibleNodeType(type);
 
@@ -63,8 +69,18 @@ namespace ProtoFlux.Core
 
                 if(genericConstraint.IsInterface)
                 {
-                    // None of the interfaces the target type has match this
-                    var matchingInterface = target.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == genericConstraint);
+                    bool IsMatchingInterface(Type i) => IsTypeAllowed(i) && i.IsGenericType && i.GetGenericTypeDefinition() == genericConstraint;
+
+                    Type matchingInterface;
+
+                    // Check if the target itself is a matching interface to this constraint
+                    if (target.IsInterface && IsMatchingInterface(target))
+                        matchingInterface = target;
+                    else
+                    {
+                        // Otherwise check if any of the interfaces the type implements match the constraint and can satisfy it
+                        matchingInterface = target.GetInterfaces().FirstOrDefault(IsMatchingInterface);
+                    }
 
                     if(matchingInterface == null)
                         return false;
