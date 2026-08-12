@@ -923,5 +923,26 @@ namespace ProtoFlux.Core.Tests
 
             Assert.AreEqual(typeof(ForEachObject<List<List<int>>, List<int>>), objectForeach.GetType());
         }
+
+
+        [TestMethod]
+        public void DeriveInterfaceGenericArgument()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputCollection = runtime.AddNode<ObjectConstant<IReadOnlyList<BinaryReader>>>();
+            var countNode = runtime.AddNode<Count<IList>>();
+
+            runtime.AddExport(countNode);
+
+            var overload = runtime.ConnectInput(countNode, nameof(countNode.Collection), inputCollection).overload;
+
+            Assert.AreNotEqual(null, overload);
+
+            var countUntyped = overload.GetSwappedNode(countNode);
+
+            Assert.AreEqual(typeof(ReadOnlyCount<IReadOnlyList<BinaryReader>, BinaryReader>), countUntyped.GetType());
+        }
     }
 }
