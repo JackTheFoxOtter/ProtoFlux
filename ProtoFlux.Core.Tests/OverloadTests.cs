@@ -945,5 +945,26 @@ namespace ProtoFlux.Core.Tests
 
             Assert.AreEqual(typeof(ReadOnlyCount<IReadOnlyList<BinaryReader>, BinaryReader>), countUntyped.GetType());
         }
+
+        [TestMethod]
+        public void OverloadManagedStruct()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputCollection = runtime.AddNode<ObjectConstant<IList<ManagedStruct>>>();
+            var getNode = runtime.AddNode<GetAtValue<IList<int>, int>>();
+
+            runtime.AddExport(getNode);
+
+            var overload = runtime.ConnectInput(getNode, nameof(getNode.Collection), inputCollection).overload;
+
+            Assert.AreNotEqual(null, overload);
+
+            var countUntyped = overload.GetSwappedNode(getNode);
+
+            // This cannot overload to the GetAtValue, because the ManagedStruct violates the unmanaged constraint
+            Assert.AreEqual(typeof(GetAtObject<IList<ManagedStruct>, ManagedStruct>), countUntyped.GetType());
+        }
     }
 }
