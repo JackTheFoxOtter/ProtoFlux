@@ -33,7 +33,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeCategory("Collections")]
     [NodeName("Contains")]
     [NodeOverload("Core.Collections.Contains")]
-    public class ContainsObject<TCollection, TValue> : ObjectFunctionNode<ExecutionContext, bool>
+    public class ContainsObject<TCollection, TValue> : ValueFunctionNode<ExecutionContext, bool>
         where TCollection : ICollection<TValue>
     {
         public ObjectArgument<TCollection> Collection;
@@ -78,7 +78,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeCategory("Collections")]
     [NodeName("Contains")]
     [NodeOverload("Core.Collections.Contains")]
-    public class ReadonlyContainsObject<TCollection, TValue> : ObjectFunctionNode<ExecutionContext, bool>
+    public class ReadonlyContainsObject<TCollection, TValue> : ValueFunctionNode<ExecutionContext, bool>
         where TCollection : IReadOnlyCollection<TValue>
     {
         public ObjectArgument<TCollection> Collection;

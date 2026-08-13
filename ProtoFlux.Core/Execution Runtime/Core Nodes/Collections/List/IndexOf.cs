@@ -33,7 +33,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeCategory("Collections")]
     [NodeName("IndexOf")]
     [NodeOverload("Core.Collections.IndexOf")]
-    public class IndexOfObject<TCollection, TValue> : ObjectFunctionNode<ExecutionContext, int>
+    public class IndexOfObject<TCollection, TValue> : ValueFunctionNode<ExecutionContext, int>
         where TCollection : IList<TValue>
     {
         public ObjectArgument<TCollection> Collection;
@@ -83,7 +83,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeCategory("Collections")]
     [NodeName("IndexOf")]
     [NodeOverload("Core.Collections.IndexOf")]
-    public class ReadOnlyIndexOfObject<TCollection, TValue> : ObjectFunctionNode<ExecutionContext, int>
+    public class ReadOnlyIndexOfObject<TCollection, TValue> : ValueFunctionNode<ExecutionContext, int>
         where TCollection : IReadOnlyList<TValue>
     {
         public ObjectArgument<TCollection> Collection;
