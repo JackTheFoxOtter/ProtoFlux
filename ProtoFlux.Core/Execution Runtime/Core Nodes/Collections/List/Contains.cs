@@ -11,7 +11,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("Contains")]
     [NodeOverload("Core.Collections.Contains")]
     public class ContainsValue<TCollection, TValue> : ValueFunctionNode<ExecutionContext, bool>
-        where TCollection : IList<TValue>
+        where TCollection : ICollection<TValue>
         where TValue : unmanaged
     {
         public ObjectArgument<TCollection> Collection;
@@ -34,7 +34,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("Contains")]
     [NodeOverload("Core.Collections.Contains")]
     public class ContainsObject<TCollection, TValue> : ObjectFunctionNode<ExecutionContext, bool>
-        where TCollection : IList<TValue>
+        where TCollection : ICollection<TValue>
     {
         public ObjectArgument<TCollection> Collection;
         public ObjectArgument<TValue> Value;
@@ -56,7 +56,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("Contains")]
     [NodeOverload("Core.Collections.Contains")]
     public class ReadOnlyContainsValue<TCollection, TValue> : ValueFunctionNode<ExecutionContext, bool>
-        where TCollection : IReadOnlyList<TValue>
+        where TCollection : IReadOnlyCollection<TValue>
         where TValue : unmanaged
     {
         public ObjectArgument<TCollection> Collection;
@@ -79,7 +79,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("Contains")]
     [NodeOverload("Core.Collections.Contains")]
     public class ReadonlyContainsObject<TCollection, TValue> : ObjectFunctionNode<ExecutionContext, bool>
-        where TCollection : IReadOnlyList<TValue>
+        where TCollection : IReadOnlyCollection<TValue>
     {
         public ObjectArgument<TCollection> Collection;
         public ObjectArgument<TValue> Value;
