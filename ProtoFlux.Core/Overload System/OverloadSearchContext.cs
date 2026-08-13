@@ -17,18 +17,12 @@ namespace ProtoFlux.Core
 
         Dictionary<Type, Type> genericParameters = null;
 
-        Predicate<Type> typeFilter;
-
-        public OverloadSearchContext(NodeConnections connections, NodeRuntime runtime, bool allowMergingGroups, Predicate<Type> typeFilter = null)
+        public OverloadSearchContext(NodeConnections connections, NodeRuntime runtime, bool allowMergingGroups)
         {
             Connections = connections;
             Runtime = runtime;
             AllowMergingGroups = allowMergingGroups;
-
-            this.typeFilter = typeFilter;
         }
-
-        bool IsTypeAllowed(Type type) => typeFilter?.Invoke(type) ?? true;
 
         public Type GetCompatibleNodeType(Type type) => Runtime.GetCompatibleNodeType(type);
 
@@ -69,7 +63,7 @@ namespace ProtoFlux.Core
 
                 if(genericConstraint.IsInterface)
                 {
-                    bool IsMatchingInterface(Type i) => IsTypeAllowed(i) && i.IsGenericType && i.GetGenericTypeDefinition() == genericConstraint;
+                    bool IsMatchingInterface(Type i) => i.IsGenericType && i.GetGenericTypeDefinition() == genericConstraint;
 
                     Type matchingInterface;
 
