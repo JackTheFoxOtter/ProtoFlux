@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace ProtoFlux.Core
 {
@@ -121,6 +122,10 @@ namespace ProtoFlux.Core
 
                 if (attributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint) &&
                     !target.IsValueType)
+                    return false;
+
+                if (source.GetCustomAttribute<IsUnmanagedAttribute>() != null &&
+                    !target.IsUnmanaged())
                     return false;
 
                 // determine if the target matches the generic parameter constraints
