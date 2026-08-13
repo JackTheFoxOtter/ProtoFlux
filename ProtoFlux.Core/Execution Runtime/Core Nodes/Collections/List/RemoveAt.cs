@@ -29,7 +29,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
 
             var index = Index.Evaluate(context);
 
-            if (index < 0 || index > collection.Count)
+            if (index < 0 || index >= collection.Count)
                 return OnFail.Target;
 
             collection.RemoveAt(index);
@@ -59,7 +59,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
 
             var index = Index.Evaluate(context);
 
-            if (index < 0 || index > collection.Count)
+            if (index < 0 || index >= collection.Count)
                 return OnFail.Target;
 
             collection.RemoveAt(index);
