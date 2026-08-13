@@ -7,6 +7,7 @@ using NuGet.Frameworks;
 using System.IO.Pipes;
 using ProtoFlux.Runtimes.Execution.Nodes.Casts;
 using System.Collections;
+using ProtoFlux.Runtimes.Execution.Nodes.Collections;
 
 namespace ProtoFlux.Core.Tests
 {
