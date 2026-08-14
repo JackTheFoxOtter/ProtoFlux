@@ -10,7 +10,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeCategory("Collections")]
     [NodeName("Add")]
     [NodeOverload("Core.Collections.Add")]
-    public class AddValueElement<TCollection, TValue> : ActionNode<ExecutionContext>
+    public class AddValue<TCollection, TValue> : ActionNode<ExecutionContext>
         where TValue : unmanaged
         where TCollection : IList<TValue>
     {
@@ -36,7 +36,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeCategory("Collections")]
     [NodeName("Add")]
     [NodeOverload("Core.Collections.Add")]
-    public class AddObjectElement<TCollection, TValue> : ActionNode<ExecutionContext>
+    public class AddObject<TCollection, TValue> : ActionNode<ExecutionContext>
         where TCollection : IList<TValue>
     {
         public Continuation OnAdded;
