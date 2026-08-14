@@ -36,7 +36,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("Clear")]
     [NodeOverload("Core.Collections.Clear")]
     public class Clear<TCollection, TValue> : ActionNode<ExecutionContext>
-        where TCollection : IList<TValue>
+        where TCollection : ICollection<TValue>
     {
         public Continuation OnCleared;
         public Continuation OnFail;
