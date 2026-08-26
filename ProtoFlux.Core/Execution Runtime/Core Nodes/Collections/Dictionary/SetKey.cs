@@ -72,8 +72,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("Set")]
     [NodeOverload("Core.Collections.SetKey")]
     public class SetObjectWithValueKey<TDictionary, TKey, TValue> : ActionNode<ExecutionContext>
-    where TDictionary : IDictionary<TKey, TValue>
-    where TKey : unmanaged
+        where TDictionary : IDictionary<TKey, TValue>
+        where TKey : unmanaged
     {
         public ObjectInput<TDictionary> Dictionary;
         public ValueInput<TKey> Key;

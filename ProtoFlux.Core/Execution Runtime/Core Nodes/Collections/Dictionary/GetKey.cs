@@ -38,8 +38,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("[key]")]
     [NodeOverload("Core.Collections.GetKey")]
     public class GetValueWithObjectKey<TDictionary, TKey, TValue> : ValueFunctionNode<ExecutionContext, TValue>
-    where TDictionary : IDictionary<TKey, TValue>
-    where TValue : unmanaged
+        where TDictionary : IDictionary<TKey, TValue>
+        where TValue : unmanaged
     {
         public ObjectArgument<TDictionary> Dictionary;
         public ObjectArgument<TKey> Key;
@@ -64,8 +64,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("[key]")]
     [NodeOverload("Core.Collections.GetKey")]
     public class GetObjectWithValueKey<TDictionary, TKey, TValue> : ObjectFunctionNode<ExecutionContext, TValue>
-    where TDictionary : IDictionary<TKey, TValue>
-    where TKey : unmanaged
+        where TDictionary : IDictionary<TKey, TValue>
+        where TKey : unmanaged
     {
         public ObjectArgument<TDictionary> Dictionary;
         public ValueArgument<TKey> Key;

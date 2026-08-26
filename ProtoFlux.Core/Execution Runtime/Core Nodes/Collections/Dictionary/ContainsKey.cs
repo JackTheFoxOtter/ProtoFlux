@@ -34,8 +34,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("Contains Key")]
     [NodeOverload("Core.Collections.ContainsKey")]
     public class ContainsObjectKey<TDictionary, TKey, TValue> : ValueFunctionNode<ExecutionContext, bool>
-    where TDictionary : IDictionary<TKey, TValue>
-    where TKey : unmanaged
+        where TDictionary : IDictionary<TKey, TValue>
     {
         public ObjectArgument<TDictionary> Dictionary;
         public ObjectArgument<TKey> Key;

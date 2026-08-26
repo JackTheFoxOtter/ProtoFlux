@@ -42,7 +42,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
     [NodeName("RemoveKey")]
     [NodeOverload("Core.Collections.RemoveKey")]
     public class RemoveObjectKey<TDictionary, TKey, TValue> : ActionNode<ExecutionContext>
-    where TDictionary : IDictionary<TKey, TValue>
+        where TDictionary : IDictionary<TKey, TValue>
     {
         public Continuation OnRemoved;
         public Continuation OnDoesNotExist;
