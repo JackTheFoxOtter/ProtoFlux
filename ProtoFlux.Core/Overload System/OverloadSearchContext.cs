@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace ProtoFlux.Core
 {
@@ -42,6 +43,66 @@ namespace ProtoFlux.Core
             return false;
         }
 
+        Type FindBaseGenericType(Type target, Type baseType)
+        {
+            // We reached the top stop searching
+            if (target == typeof(object))
+                return null;
+
+            if (target.IsGenericType && target.GetGenericTypeDefinition() == baseType)
+                return target;
+
+            return FindBaseGenericType(target.BaseType, baseType);
+        }
+
+        bool SatisfiesConstraint(Type constraint, Type target)
+        {
+            if(constraint.ContainsGenericParameters)
+            {
+                // If it contains generic parameters, split it up and evaluate
+                var genericConstraint = constraint.GetGenericTypeDefinition();
+
+                if(genericConstraint.IsInterface)
+                {
+                    bool IsMatchingInterface(Type i) => i.IsGenericType && i.GetGenericTypeDefinition() == genericConstraint;
+
+                    Type matchingInterface;
+
+                    // Check if the target itself is a matching interface to this constraint
+                    if (target.IsInterface && IsMatchingInterface(target))
+                        matchingInterface = target;
+                    else
+                    {
+                        // Otherwise check if any of the interfaces the type implements match the constraint and can satisfy it
+                        matchingInterface = target.GetInterfaces().FirstOrDefault(IsMatchingInterface);
+                    }
+
+                    if(matchingInterface == null)
+                        return false;
+
+                    // Match the generic arguments
+                    if (!TryMatchGenericArguments(constraint, matchingInterface))
+                        return false;
+                }
+                else
+                {
+                    // Check if it derives from this generic class
+                    var baseGenericType = FindBaseGenericType(target, genericConstraint);
+
+                    if (baseGenericType == null)
+                        return false;
+
+                    if (!TryMatchGenericArguments(constraint, baseGenericType))
+                        return false;
+                }
+            }
+            else if (!constraint.IsAssignableFrom(target))
+                return false;
+
+            // Pass everything
+            return true;
+        }
+
         public bool CanAccomodate(Type source, Type target)
         {
             if (source == target)
@@ -63,12 +124,16 @@ namespace ProtoFlux.Core
                     !target.IsValueType)
                     return false;
 
+                if (source.GetCustomAttribute<IsUnmanagedAttribute>() != null &&
+                    !target.IsUnmanaged())
+                    return false;
+
                 // determine if the target matches the generic parameter constraints
                 var constraints = source.GetGenericParameterConstraints();
 
                 foreach (var constraint in constraints)
                 {
-                    if (!constraint.IsAssignableFrom(target))
+                    if (!SatisfiesConstraint(constraint, target))
                         return false;
                 }
 
@@ -233,7 +298,7 @@ namespace ProtoFlux.Core
                     {
                         var current = currentArgs[i];
 
-                        if (current.IsInterface)
+                        if (current.IsInterface && current.GetCustomAttribute<PreserveInterfaceOnOverloadAttribute>() != null)
                         {
                             // try to match the interfaces in the new type
                             foreach (var @interface in paramType.GetInterfaces())

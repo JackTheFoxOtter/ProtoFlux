@@ -7,6 +7,7 @@ using ProtoFlux.Core;
 
 namespace ProtoFlux.Runtimes.Execution
 {
+    [PreserveInterfaceOnOverload]
     public interface IVariable<C,T> : INode
         where C : ExecutionContext
     {

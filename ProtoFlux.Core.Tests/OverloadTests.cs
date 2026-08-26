@@ -7,6 +7,7 @@ using NuGet.Frameworks;
 using System.IO.Pipes;
 using ProtoFlux.Runtimes.Execution.Nodes.Casts;
 using System.Collections;
+using ProtoFlux.Runtimes.Execution.Nodes.Collections;
 
 namespace ProtoFlux.Core.Tests
 {
@@ -891,6 +892,79 @@ namespace ProtoFlux.Core.Tests
             var newWrite = result.overload.GetSwappedNode(write1);
 
             Assert.IsInstanceOfType(newWrite, typeof(ValueWrite<ExecutionContext, float>));
+        }
+
+        [TestMethod]
+        public void DeriveSecondGenericArgument()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputValueCollection = runtime.AddNode<ObjectConstant<List<int>>>();
+            var inputObjectCollection = runtime.AddNode<ObjectConstant<List<List<int>>>>();
+            var foreachNode = runtime.AddNode<ForEachValue<IEnumerable<byte>, byte>>();
+
+            runtime.AddExport(foreachNode.Element);
+
+            var overload = runtime.ConnectInput(foreachNode, nameof(foreachNode.Collection), inputValueCollection).overload;
+
+            Assert.AreNotEqual(null, overload);
+
+            var valueForeachUntyped = overload.GetSwappedNode(foreachNode);
+
+            Assert.AreEqual(typeof(ForEachValue<List<int>, int>), valueForeachUntyped.GetType());
+
+            var valueForeach = (ForEachValue<List<int>, int>)valueForeachUntyped;
+
+            overload = runtime.ConnectInput(valueForeach, nameof(valueForeach.Collection), inputObjectCollection).overload;
+
+            Assert.AreNotEqual(null, overload);
+
+            var objectForeach = overload.GetSwappedNode(valueForeach);
+
+            Assert.AreEqual(typeof(ForEachObject<List<List<int>>, List<int>>), objectForeach.GetType());
+        }
+
+
+        [TestMethod]
+        public void DeriveInterfaceGenericArgument()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputCollection = runtime.AddNode<ObjectConstant<IReadOnlyList<BinaryReader>>>();
+            var countNode = runtime.AddNode<Count<IList>>();
+
+            runtime.AddExport(countNode);
+
+            var overload = runtime.ConnectInput(countNode, nameof(countNode.Collection), inputCollection).overload;
+
+            Assert.AreNotEqual(null, overload);
+
+            var countUntyped = overload.GetSwappedNode(countNode);
+
+            Assert.AreEqual(typeof(ReadOnlyCount<IReadOnlyList<BinaryReader>, BinaryReader>), countUntyped.GetType());
+        }
+
+        [TestMethod]
+        public void OverloadManagedStruct()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputCollection = runtime.AddNode<ObjectConstant<IList<ManagedStruct>>>();
+            var getNode = runtime.AddNode<GetAtValue<IList<int>, int>>();
+
+            runtime.AddExport(getNode);
+
+            var overload = runtime.ConnectInput(getNode, nameof(getNode.Collection), inputCollection).overload;
+
+            Assert.AreNotEqual(null, overload);
+
+            var countUntyped = overload.GetSwappedNode(getNode);
+
+            // This cannot overload to the GetAtValue, because the ManagedStruct violates the unmanaged constraint
+            Assert.AreEqual(typeof(GetAtObject<IList<ManagedStruct>, ManagedStruct>), countUntyped.GetType());
         }
     }
 }
