@@ -79,9 +79,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     }
 
     [NodeOverload("Core.ForEachWithIndex")]
-    public class ReadOnlyForEachWithIndexValue<TCollection, TElement> : ForEachWithIndex<TCollection, TElement>
+    public class ReadOnlyForEachWithIndexValue<TCollection, TElement> : ReadOnlyForEachWithIndex<TCollection, TElement>
         where TElement : unmanaged
-        where TCollection : IList<TElement>
+        where TCollection : IReadOnlyList<TElement>
     {
         public readonly ValueOutput<TElement> Element;
 
@@ -89,8 +89,8 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     }
 
     [NodeOverload("Core.ForEachWithIndex")]
-    public class ReadOnlyForEachWithIndexObject<TCollection, TElement> : ForEachWithIndex<TCollection, TElement>
-        where TCollection : IList<TElement>
+    public class ReadOnlyForEachWithIndexObject<TCollection, TElement> : ReadOnlyForEachWithIndex<TCollection, TElement>
+        where TCollection : IReadOnlyList<TElement>
     {
         public readonly ObjectOutput<TElement> Element;
 
