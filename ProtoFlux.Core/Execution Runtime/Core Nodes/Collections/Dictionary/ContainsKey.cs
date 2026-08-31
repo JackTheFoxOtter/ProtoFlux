@@ -48,6 +48,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
 
             var key = Key.ReadObject(context);
 
+            if (key == null)
+                return false;
+
             return dictionary.ContainsKey(key);
         }
     }

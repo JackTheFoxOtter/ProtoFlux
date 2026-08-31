@@ -53,6 +53,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
 
             var key = Key.ReadObject(context);
 
+            if (key == null)
+                return default;
+
             if (dictionary.TryGetValue(key, out var value))
                 return value;
 
@@ -103,6 +106,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
                 return default;
 
             var key = Key.ReadObject(context);
+
+            if (key == null)
+                return default;
 
             if (dictionary.TryGetValue(key, out var value))
                 return value;

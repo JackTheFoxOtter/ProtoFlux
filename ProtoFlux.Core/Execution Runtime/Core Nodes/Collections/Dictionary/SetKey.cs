@@ -60,6 +60,10 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
                 return OnFail.Target;
 
             var key = Key.Evaluate(context);
+
+            if (key == null)
+                return OnFail.Target;
+
             var value = Value.Evaluate(context);
 
             dictionary[key] = value;
@@ -120,6 +124,10 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
                 return OnFail.Target;
 
             var key = Key.Evaluate(context);
+
+            if (key == null)
+                return OnFail.Target;
+
             var value = Value.Evaluate(context);
 
             dictionary[key] = value;

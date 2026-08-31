@@ -60,6 +60,9 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
 
             var key = Key.Evaluate(context);
 
+            if (key == null)
+                return OnFail.Target;
+
             if (dictionary.Remove(key))
                 return OnRemoved.Target;
             else
