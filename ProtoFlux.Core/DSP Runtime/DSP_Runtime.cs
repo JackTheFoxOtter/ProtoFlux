@@ -27,7 +27,7 @@ namespace ProtoFlux.Runtimes.DSP
             TBuffer result = null;
             context.ResultHandler = (index, buffer) => result = buffer;
 
-            await Process(new List<IOutput> { output }, context).ConfigureAwait(false);
+            await Process(new List<IOutput> { output }, context);
 
             return result;
         }
@@ -74,7 +74,7 @@ namespace ProtoFlux.Runtimes.DSP
                     }
             }
 
-            await buildContext.Execute(context).ConfigureAwait(false);
+            await buildContext.Execute(context);
 
             ExecutionRuntime.EndStackFrame((TExecutionContext)context.ExecutionContext);
         }

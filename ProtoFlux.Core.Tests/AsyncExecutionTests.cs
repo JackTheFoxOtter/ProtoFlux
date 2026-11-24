@@ -35,7 +35,7 @@ namespace ProtoFlux.Core.Tests
             var context = new ExecutionContext();
 
             runtime.BeginStackFrame(context);
-            await runtime.ExecuteAsyncImpulseImport(0, context).ConfigureAwait(false);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(3, sequence.Count);
@@ -71,7 +71,7 @@ namespace ProtoFlux.Core.Tests
 
             runtime.BeginStackFrame(context);
             // This will complete pretty much synchronously, because there are no actual awaits in the sequence
-            await runtime.ExecuteAsyncImpulseImport(0, context).ConfigureAwait(false);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(3, sequence.Count);
@@ -115,7 +115,7 @@ namespace ProtoFlux.Core.Tests
             var context = new ExecutionContext();
 
             runtime.BeginStackFrame(context);
-            await runtime.ExecuteAsyncImpulseImport(0, context).ConfigureAwait(false);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(6, sequence.Count);
@@ -162,10 +162,10 @@ namespace ProtoFlux.Core.Tests
             runtime.BeginStackFrame(context);
 
             iterations.Value = 5;
-            await runtime.ExecuteAsyncImpulseImport(0, context).ConfigureAwait(false);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
 
             iterations.Value = 10;
-            await runtime.ExecuteAsyncImpulseImport(0, context).ConfigureAwait(false);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
 
             runtime.EndStackFrame(context);
 
@@ -217,7 +217,7 @@ namespace ProtoFlux.Core.Tests
             var context = new ExecutionContext();
 
             runtime.BeginStackFrame(context);
-            await runtime.ExecuteAsyncImpulseImport(0, context).ConfigureAwait(false);
+            await runtime.ExecuteAsyncImpulseImport(0, context);
             runtime.EndStackFrame(context);
 
             Assert.AreEqual(3, sequence.Count);
