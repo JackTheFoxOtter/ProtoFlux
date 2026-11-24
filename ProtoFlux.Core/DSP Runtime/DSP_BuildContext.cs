@@ -165,7 +165,7 @@ namespace ProtoFlux.Runtimes.DSP
                     sequence.ScheduleRun(context.CloneContext());
 
                 // wait for completion
-                await completion.Task.ConfigureAwait(false);
+                await completion.Task;
             }
             finally
             {
