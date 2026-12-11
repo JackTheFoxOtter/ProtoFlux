@@ -3,7 +3,6 @@ using ProtoFlux.Runtimes.Execution;
 using ProtoFlux.Runtimes.Execution.Nodes;
 using ExecutionContext = ProtoFlux.Runtimes.Execution.ExecutionContext;
 using ProtoFlux.Core.TestNodes;
-using NuGet.Frameworks;
 using System.IO.Pipes;
 using ProtoFlux.Runtimes.Execution.Nodes.Casts;
 using System.Collections;

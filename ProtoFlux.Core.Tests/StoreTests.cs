@@ -4,7 +4,6 @@ using ProtoFlux.Runtimes.Execution.Nodes;
 using ExecutionContext = ProtoFlux.Runtimes.Execution.ExecutionContext;
 using ProtoFlux.Core.TestNodes;
 using System.Text;
-using NuGet.Frameworks;
 
 namespace ProtoFlux.Core.Tests
 {
