@@ -72,7 +72,7 @@ With this runtime being core to Resonite, we're going to be more selective in wh
     - We would potentially also accept large contributions adding support for some form of JIT compilation
       - This would need to be done cleanly
       - Must not break existing behaviors
-      - We'd recommend submitting design doc first for general approach
+      - We'd recommend submitting design doc first for general approach, especially if it requires changes on FrooxEngine side
 - Fixes
      - Any bugs in the runtime itself
      - Any bugs in the core nodes
