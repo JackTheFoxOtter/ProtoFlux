@@ -50,6 +50,9 @@ If you're adding new code, please include tests for this as well. This helps us 
 - The smaller the PR the better - it's easier for us to review
 - This is a good resource on good PR's: https://mtlynch.io/code-review-love/
 
+### Make sure none of existing tests fail
+Before you make PR ready, make sure all the tests pass! Any breakage will break content in Resonite.
+
 ### Benchmark changes
 Especially if you're working on optimizations, write Benchmark.NET tests to profile the code in various scenarios!
 
