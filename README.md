@@ -28,6 +28,11 @@ There are three major reasons:
 1) Serve as a reference for anyone using Resonite, making our systems less of a black box
 2) Allow for community contributions to improve Resonite more directly
 3) Provide useful library for other projects and games written in C#
+4) Simplifies development of FrooxEngine & Resonite
+    - We currently compile this together with rest of FrooxEngine when deploying through CI/CD
+    - Our attempts to use private NuGet ran into a number of issues, making it difficult to incorporate that way
+    - With our pipeline, it's not possible to use a different branch for CI/CD builds
+    - With this being open, we can just NuGet-tize this normally and reference different NuGets with different branches
 
 # Contributing
 
