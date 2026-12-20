@@ -106,6 +106,7 @@ Anything that requites changes and additions to FrooxEngine can require planning
   - These are more of a gray area, as we could accept *some* if they're general enough
   - Generally any nodes that are very specific to some purpose or just combinations of functionality of other nodes we're likely to reject
   - While tempting, this is not intended to be a way to get all the nodes you might want in Resonite in
+  - If you *really* want to add a new node and you feel it's general enough, but still want to be safe - open GH issue describing what you want to add first and wait for us to okay it
 
 ### We reserve right to reject any contributions
 Resonite and its content is highly dependent on this library. Some changes could introduce potential compatibility issues, break content, performance regressions or introduce maintenance burden we are not willing to take on.
