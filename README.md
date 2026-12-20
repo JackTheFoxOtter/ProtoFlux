@@ -8,12 +8,16 @@ You can get Resonite free on Steam: https://store.steampowered.com/app/2519830/R
 ## Can I use this in my project?
 If you find this useful, yes, please do! If other projects use this runtime and contribute back to it to improve the core operations, this helps Resonite as well.
 
-## Where are all of the ProtoFlux nodes?
-You might notice that most of the ProtoFlux nodes you can find in Resonite are not part of this repo. As of right now, those are unfortunately not open sourced, as they're more directly tied to FrooxEngine itself.
-
-Eventually we'd like to open them up as well, but opening this is a step we need to do first in order to do that.
-
-Similarly systems to generate FrooxEngine bindings are also not part of this repository, but a separate project that we'll likely open at another point in time.
+## What is this not?
+- Source for most nodes in Resonite
+     - These are in separate repo that's tied to FrooxEngine and not currently open sourced
+     - We'd eventually like to open those as well, but this is the first step we need to take
+- FrooxEngine runtime
+     - FrooxEngine (and thus Resonite) uses FrooxEngineExecutionRuntime, which is not part of this repository
+     - It does extend from ExecutionRuntime, which provides base behaviors 
+- FrooxEngine binding generator
+     - This is also separate project that's not part of this repo
+     - It will be opened at another point in time 
 
 ### Nuget Package
 Coming Soon™
@@ -76,6 +80,7 @@ With this runtime being core to Resonite, we're going to be more selective in wh
 - Fixes
      - Any bugs in the runtime itself
      - Any bugs in the core nodes
+     - Any bugs in "correctness" of the execution
      - If those change behavior and possibly break existing code, considerations should be made
           - Ideally an upgrade path for preserving legacy behavior should be added
 - Tests
@@ -92,6 +97,7 @@ Anything that requites changes and additions to FrooxEngine can require planning
 - New nodes
   - These are more of a gray area, as we could accept *some* if they're general enough
   - Generally any nodes that are very specific to some purpose or just combinations of functionality of other nodes we're likely to reject
+  - While tempting, this is not intended to be a way to get all the nodes you might want in Resonite in
 
 ### We reserve right to reject any contributions
 Resonite and its content is highly dependent on this library. Some changes could introduce potential compatibility issues, break content, performance regressions or introduce maintenance burden we are not willing to take on.
