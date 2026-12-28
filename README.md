@@ -1,7 +1,7 @@
 # What is this?
 This is a library providing core system for a visual scripting language called ProtoFlux. ProtoFlux is the visual scripting system used in Resonite.
 
-Resonite is a free social VR sandbox platform, which allows for socialization and collaborative in-game building. While game content can be fully built in-game (either in desktop or VR modes), not every user prefers this workflow. Unity SDK opens a new way to build content for Resonite, by using the Unity Editor and more traditional workflow or existing tooling. 
+Resonite is a free social VR sandbox platform, which allows for socialization and collaborative in-game building. This repository contains the core runtime of the visual scripting language that's part of this building process.
 
 You can get Resonite free on Steam: https://store.steampowered.com/app/2519830/Resonite/
 
