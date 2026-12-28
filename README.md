@@ -98,7 +98,7 @@ With this runtime being core to Resonite, we're going to be more selective in wh
     - Add Benchmark.NET tests as well to ensure we don't get regressions
 
 ## What contributions are we unlikely to accept?
-Anything that requites changes and additions to FrooxEngine can require planning on our side, so we're unlikely to accept PR's adding those.
+Anything that requires changes and additions to FrooxEngine can require planning on our side, so we're unlikely to accept PR's adding those.
 
 - Completely new runtimes
   - Designing and adding new runtimes requires planning and coordination with FrooxEngine side, so we are likely to make those implementations on our side
