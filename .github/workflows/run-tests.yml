@@ -70,3 +70,5 @@ jobs:
         with:
           tool: 'benchmarkdotnet'
           output-file-path: '${{ github.workspace }}/ProtoFlux.Benchmark/BenchmarkDotNet.Artifacts/results/ProtoFlux.Benchmark.ValidationBenchmarks-report-full-compressed.json'
+          fail-on-alert: true
+          auto-push: false
