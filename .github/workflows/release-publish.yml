@@ -1,4 +1,4 @@
-name: Build & Push via Template
+name: 'Build & Push via Template'
 
 on:
   release:
