@@ -440,6 +440,22 @@ namespace ProtoFlux.Core
 
                     return ConnectionResult.Conversion(new InsertedConversion((ICast)castNode, node, input));
                 }
+            } 
+            else if (source.OutputType.IsNullable() && 
+                Nullable.GetUnderlyingType(source.OutputType) == inputType)
+            {
+                // try to unpack nullable
+                var unpackNullableType = GetCompatibleNodeType(typeof(UnpackNullable<>)).MakeGenericType(inputType);
+                
+                if (unpackNullableType != null)
+                {
+                    var unpackNullable = AddNode(unpackNullableType);
+
+                    node.SetInputSource(input, unpackNullable.GetOutput(0));
+                    unpackNullable.SetInputSource(0, source);
+
+                    return ConnectionResult.Conversion(new InsertedConversion(unpackNullable, node, input));
+                }
             }
 
             return ConnectionResult.Failed($"Failed to find overload. Overload search enabled: {overload}");
