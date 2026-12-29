@@ -23,7 +23,7 @@ jobs:
       - name: 'Checkout repository'
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
-      - name: 'Build Solutions'
+      - name: 'Install .NET'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.0.1
         with:
           dotnet-version: '11.0.x'
@@ -43,3 +43,30 @@ jobs:
         with:
           name: 'test-results'
           path: 'TestResults/*.trx'
+
+  run-benchmark:
+    runs-on: ubuntu-latest
+
+    name: 'Run Benchmarks'
+
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: 'Install .NET'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.0.1
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: 'Build solutions'
+        run: dotnet build -c Release
+
+      - name: 'Run benchmarks'
+        working-directory: '${{ github.workspace }}/ProtoFlux.Benchmark'
+        run: dotnet run -c Release -- --exporters json
+
+      - name: Store benchmark result
+        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+        with:
+          tool: 'benchmarkdotnet'
+          output-file-path: '${{ github.workspace }}/ProtoFlux.Benchmark/BenchmarkDotNet.Artifacts/results/ProtoFlux.Benchmark.ValidationBenchmarks-report-full-compressed.json'
