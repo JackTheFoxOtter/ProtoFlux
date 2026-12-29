@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
       - name: 'Build NuGet'
-        uses: Yellow-Dog-Man/composite-actions-templates/.github/actions/dotnet-build@9ecab12bbf1b40d14409bbaa13cb4f2ddb1ceb60 # main
+        uses: Yellow-Dog-Man/composite-actions-templates/.github/actions/dotnet-build@32b83d9c15b83138ee1b9d5f8ee804e65c5eca9c # main
         with:
           dotnet-build-args: '-p:Version=${{ github.ref_name }} -o nupkgs'
           dotnet-project-path: '${{ matrix.project }}'
