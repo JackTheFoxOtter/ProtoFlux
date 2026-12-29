@@ -965,5 +965,43 @@ namespace ProtoFlux.Core.Tests
             // This cannot overload to the GetAtValue, because the ManagedStruct violates the unmanaged constraint
             Assert.AreEqual(typeof(GetAtObject<IList<ManagedStruct>, ManagedStruct>), countUntyped.GetType());
         }
+
+        [TestMethod]
+        public void NullableToSameUnderlyingType()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            // First we connect a nullable value to an exact match of the underlying type.
+            // We want the system to automatically insert a UnpackNullable<int> node, without the target node being overloaded.
+            var inputNullable = runtime.AddObjectConstant<int?>(42);
+            var addNode = runtime.AddNode<TestAddNodeInt>();
+
+            var connectionResult = runtime.ConnectInput(addNode, nameof(addNode.A), inputNullable);
+
+            Assert.IsTrue(connectionResult.connected);
+            Assert.IsNull(connectionResult.overload);
+        }
+
+        [TestMethod]
+        public void NullableToOverloadableUnderlyingType()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            // Then we connect a nullable value to a node that could be overloaded to the underlying type.
+            // We want the system to automatically insert a UnpackNullable<float> node and overload the target node to TestAddNodeFloat.
+            var inputNullable = runtime.AddObjectConstant<float?>(42.0f);
+            var addNode = runtime.AddNode<TestAddNodeInt>();
+
+            var connectionResult = runtime.ConnectInput(addNode, nameof(addNode.A), inputNullable);
+
+            Assert.IsTrue(connectionResult.connected);
+            Assert.IsNotNull(connectionResult.overload);
+
+            var swappedNode = connectionResult.overload.GetSwappedNode(addNode);
+
+            Assert.AreEqual(typeof(TestAddNodeFloat), swappedNode.GetType());
+        }
     }
 }
