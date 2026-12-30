@@ -425,6 +425,41 @@ namespace ProtoFlux.Core
 
                 return result;
             }
+            else if (source.OutputType.IsNullable() &&
+                Nullable.GetUnderlyingType(source.OutputType) == inputType)
+            {
+                // try to unpack nullable
+                var unpackNullableType = GetCompatibleNodeType(typeof(UnpackNullable<>)).MakeGenericType(inputType);
+
+                if (unpackNullableType != null)
+                {
+                    var unpackNullable = AddNode(unpackNullableType);
+
+                    node.SetInputSource(input, unpackNullable.GetOutput(0));
+                    unpackNullable.SetInputSource(0, source);
+
+                    return ConnectionResult.Conversion(new InsertedConversion(unpackNullable, node, input));
+                }
+            }
+            else if (inputType.IsNullable() &&
+                Nullable.GetUnderlyingType(inputType) == source.OutputType)
+            {
+                // try to pack nullable
+                var packNullableType = GetCompatibleNodeType(typeof(PackNullable<>)).MakeGenericType(source.OutputType);
+
+                // TODO: This doesn't work, but for the PackNullable<T> preferrably we'd be able to also create a value input for the HasValue bool...
+                //var valueInputType = GetCompatibleNodeType(typeof(ExternalValueInput<,>)).MakeGenericType(typeof(bool));
+
+                if (packNullableType != null)
+                {
+                    var packNullable = AddNode(packNullableType);
+
+                    node.SetInputSource(input, packNullable.GetOutput(0));
+                    packNullable.SetInputSource(0, source);
+
+                    return ConnectionResult.Conversion(new InsertedConversion(packNullable, node, input));
+                }
+            }
             else if (TypeHelper.CanImplicitlyConvertTo(source.OutputType, inputType) || 
                 (explicitCast && TypeHelper.CanExplicitlyConvertTo(source.OutputType, inputType)))
             {
@@ -439,22 +474,6 @@ namespace ProtoFlux.Core
                     castNode.SetInputSource(0, source);
 
                     return ConnectionResult.Conversion(new InsertedConversion((ICast)castNode, node, input));
-                }
-            } 
-            else if (source.OutputType.IsNullable() && 
-                Nullable.GetUnderlyingType(source.OutputType) == inputType)
-            {
-                // try to unpack nullable
-                var unpackNullableType = GetCompatibleNodeType(typeof(UnpackNullable<>)).MakeGenericType(inputType);
-                
-                if (unpackNullableType != null)
-                {
-                    var unpackNullable = AddNode(unpackNullableType);
-
-                    node.SetInputSource(input, unpackNullable.GetOutput(0));
-                    unpackNullable.SetInputSource(0, source);
-
-                    return ConnectionResult.Conversion(new InsertedConversion(unpackNullable, node, input));
                 }
             }
 
