@@ -162,9 +162,10 @@ namespace ProtoFlux.Core
                     return null;
 
                 // check if this input can accomodate the type or, for nullable types, the underlying type
-                // (nullable types can be implicitly unpacked)
+                // (nullable types can be implicitly packed or unpacked)
                 if (!context.CanAccomodate(inputMetadata.InputType, input.Value.type) &&
-                    !(input.Value.type.IsNullable() && context.CanAccomodate(inputMetadata.InputType, Nullable.GetUnderlyingType(input.Value.type))))
+                    !(input.Value.type.IsNullable() && context.CanAccomodate(inputMetadata.InputType, Nullable.GetUnderlyingType(input.Value.type))) &&
+                    !(inputMetadata.InputType.IsNullable() && context.CanAccomodate(inputMetadata.InputType, typeof(Nullable<>).MakeGenericType(input.Value.type))))
                     return null;
 
                 // check if the target runtime is compatible
