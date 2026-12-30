@@ -72,6 +72,5 @@ jobs:
         if: ${{ github.event == 'pull_request' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OWNER: ${{ github.repository_owner }}
           MR: ${{ github.event.pull_request.number }}
         run: gh pr comment $MR -F ${{ github.workspace }}/ProtoFlux.Benchmark/BenchmarkDotNet.Artifacts/results/ProtoFlux.Benchmark.ValidationBenchmarks-report-github.md
