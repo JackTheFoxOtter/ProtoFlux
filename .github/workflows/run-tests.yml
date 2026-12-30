@@ -29,6 +29,7 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: 'Run .NET tests'
+        continue-on-error: true
         run: dotnet test --logger trx --results-directory "TestResults"
 
       - name: 'Parse test results'
