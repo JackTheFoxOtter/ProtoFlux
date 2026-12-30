@@ -972,7 +972,6 @@ namespace ProtoFlux.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            // First we connect a nullable value to an exact match of the underlying type.
             // We want the system to automatically insert a UnpackNullable<int> node, without the target node being overloaded.
             var inputNullable = runtime.AddObjectConstant<int?>(42);
             var addNode = runtime.AddNode<TestAddNodeInt>();
@@ -989,7 +988,6 @@ namespace ProtoFlux.Core.Tests
             var group = new NodeGroup("Group");
             var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
 
-            // Then we connect a nullable value to a node that could be overloaded to the underlying type.
             // We want the system to automatically insert a UnpackNullable<float> node and overload the target node to TestAddNodeFloat.
             var inputNullable = runtime.AddObjectConstant<float?>(42.0f);
             var addNode = runtime.AddNode<TestAddNodeInt>();
@@ -1002,6 +1000,42 @@ namespace ProtoFlux.Core.Tests
             var swappedNode = connectionResult.overload.GetSwappedNode(addNode);
 
             Assert.AreEqual(typeof(TestAddNodeFloat), swappedNode.GetType());
+        }
+
+        [TestMethod]
+        public void SameUnderlyingTypeToNullable()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            // We want the system to automatically insert a PackNullable<int>, without the target node being overloaded.
+            var inputValue = runtime.AddValueConstant<int>(42);
+            var nullableArgumentNode = runtime.AddNode<TestNullableArgumentNodeInt>();
+
+            var connectionResult = runtime.ConnectInput(nullableArgumentNode, nameof(nullableArgumentNode.Value), inputValue);
+
+            Assert.IsTrue(connectionResult.connected);
+            Assert.IsNull(connectionResult.overload);
+        }
+
+        [TestMethod]
+        public void OverloadableUnderlyingTypeToNullable()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            // We want the system to automatically insert a PackNullable<float> and overload the target node to TestNullableArgumentNodeFloat.
+            var inputValue = runtime.AddValueConstant<float>(42.0f);
+            var nullableArgumentNode = runtime.AddNode<TestNullableArgumentNodeInt>();
+
+            var connectionResult = runtime.ConnectInput(nullableArgumentNode, nameof(nullableArgumentNode.Value), inputValue);
+
+            Assert.IsTrue(connectionResult.connected);
+            Assert.IsNotNull(connectionResult.overload);
+
+            var swappedNode = connectionResult.overload.GetSwappedNode(nullableArgumentNode);
+
+            Assert.AreEqual(typeof(TestNullableArgumentNodeFloat), swappedNode.GetType());
         }
     }
 }
