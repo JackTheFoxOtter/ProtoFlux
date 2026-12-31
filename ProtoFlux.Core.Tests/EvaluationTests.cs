@@ -38,7 +38,7 @@ namespace ProtoFlux.Core.Tests
 
             var result = context.Values.Pop<int>();
 
-            Assert.AreEqual(result, 42);
+            Assert.AreEqual(42, result);
         }
 
         [TestMethod]
@@ -65,7 +65,7 @@ namespace ProtoFlux.Core.Tests
 
             var result = context.Objects.Pop<string>();
 
-            Assert.AreEqual(result, "Test");
+            Assert.AreEqual("Test", result);
         }
 
         [TestMethod]
@@ -170,7 +170,7 @@ namespace ProtoFlux.Core.Tests
             var resultValue = context.Values.Pop<int>();
 
             Assert.IsTrue(resultHasValue);
-            Assert.AreEqual(resultValue, 42);
+            Assert.AreEqual(42, resultValue);
 
             hasValue.Value = false;
 
@@ -183,7 +183,7 @@ namespace ProtoFlux.Core.Tests
             resultValue = context.Values.Pop<int>();
 
             Assert.IsFalse(resultHasValue);
-            Assert.AreEqual(resultValue, default(int));
+            Assert.AreEqual(default(int), resultValue);
         }
 
         [TestMethod]
@@ -752,7 +752,7 @@ namespace ProtoFlux.Core.Tests
 
             var result = context.Values.Pop<float>();
 
-            Assert.AreEqual(result, B_VALUE);
+            Assert.AreEqual(B_VALUE, result);
 
             runtime.BeginStackFrame(context);
             runtime.SetValueImport<float>(a, A_VALUE, context);
@@ -763,7 +763,7 @@ namespace ProtoFlux.Core.Tests
 
             result = context.Values.Pop<float>();
 
-            Assert.AreEqual(result, A_VALUE);
+            Assert.AreEqual(A_VALUE, result);
 
             runtime.BeginStackFrame(context);
             runtime.SetValueImport<float>(a, A_VALUE, context);
@@ -774,7 +774,7 @@ namespace ProtoFlux.Core.Tests
 
             result = context.Values.Pop<float>();
 
-            Assert.AreEqual(result, B_VALUE);
+            Assert.AreEqual(B_VALUE, result);
         }
 
         [TestMethod]
@@ -808,7 +808,7 @@ namespace ProtoFlux.Core.Tests
 
             var result = context.Objects.Pop<string>();
 
-            Assert.AreEqual(result, "B");
+            Assert.AreEqual("B", result);
 
             runtime.BeginStackFrame(context);
             runtime.SetObjectImport<string>(a, "A", context);
@@ -819,7 +819,7 @@ namespace ProtoFlux.Core.Tests
 
             result = context.Objects.Pop<string>();
 
-            Assert.AreEqual(result, "A");
+            Assert.AreEqual("A", result);
 
             runtime.BeginStackFrame(context);
             runtime.SetObjectImport<string>(a, "A", context);
@@ -830,7 +830,7 @@ namespace ProtoFlux.Core.Tests
 
             result = context.Objects.Pop<string>();
 
-            Assert.AreEqual(result, "B");
+            Assert.AreEqual("B", result);
         }
 
         [TestMethod]
