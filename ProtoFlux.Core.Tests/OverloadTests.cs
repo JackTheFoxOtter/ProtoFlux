@@ -967,6 +967,26 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
+        public void OverloadNullable()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            // We want the system to overload the TestNullableArgumentNodeInt to TestNullableArgumentNodeFloat
+            var inputNullable = runtime.AddObjectConstant<float?>(42.0f);
+            var unpackNullable = runtime.AddNode<UnpackNullable<int>>();
+
+            var connectionResult = runtime.ConnectInput(unpackNullable, nameof(unpackNullable.Nullable), inputNullable);
+
+            Assert.IsTrue(connectionResult.connected);
+            Assert.IsNotNull(connectionResult.overload);
+
+            var swappedNode = connectionResult.overload.GetSwappedNode(unpackNullable);
+
+            Assert.AreEqual(typeof(UnpackNullable<float>), swappedNode.GetType());
+        }
+
+        [TestMethod]
         public void NullableToSameUnderlyingType()
         {
             var group = new NodeGroup("Group");

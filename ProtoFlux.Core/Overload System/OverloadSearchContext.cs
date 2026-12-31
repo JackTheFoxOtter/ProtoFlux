@@ -169,7 +169,7 @@ namespace ProtoFlux.Core
                             return TryMatchGenericArguments(source, targetInterface);
                     }
                 }
-                else if (source.IsClass)
+                else if (source.IsClass || source.IsNullable())
                 {
                     var genericSource = source.GetGenericTypeDefinition();
 
