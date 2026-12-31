@@ -966,6 +966,8 @@ namespace ProtoFlux.Core.Tests
             Assert.AreEqual(typeof(GetAtObject<IList<ManagedStruct>, ManagedStruct>), countUntyped.GetType());
         }
 
+        // Generic nullable nodes like UnpackNullable<T> didn't properly overload when attempting to connect a different nullable type.
+        // See https://github.com/Yellow-Dog-Man/Resonite-Issues/issues/6201
         [TestMethod]
         public void OverloadNullable()
         {
