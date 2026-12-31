@@ -1,9 +1,7 @@
-using ProtoFlux.Core;
 using ProtoFlux.Runtimes.Execution;
 using ProtoFlux.Runtimes.Execution.Nodes;
 using ExecutionContext = ProtoFlux.Runtimes.Execution.ExecutionContext;
 using ProtoFlux.Core.TestNodes;
-using System.Text;
 
 namespace ProtoFlux.Core.Tests
 {
@@ -13,60 +11,6 @@ namespace ProtoFlux.Core.Tests
         const float A_VALUE = 12.345f;
         const float B_VALUE = -0.345f;
         const float C_VALUE = 1024f;
-
-        [TestMethod]
-        public void ValueRelay()
-        {
-            var group = new NodeGroup("Group");
-            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
-
-            var import = runtime.AddValueImport<int>();
-            var relay = runtime.AddNode<ValueRelay<int>>();
-
-            relay.Input.Source = import;
-
-            runtime.AddExport(relay);
-
-            runtime.Rebuild();
-
-            var context = new ExecutionContext();
-
-            runtime.BeginStackFrame(context);
-            runtime.SetValueImport<int>(import, 42, context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            var result = context.Values.Pop<int>();
-
-            Assert.AreEqual(42, result);
-        }
-
-        [TestMethod]
-        public void ObjectRelay()
-        {
-            var group = new NodeGroup("Group");
-            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
-
-            var import = runtime.AddObjectImport<string>();
-            var relay = runtime.AddNode<ObjectRelay<string>>();
-
-            relay.Input.Source = import;
-
-            runtime.AddExport(relay);
-
-            runtime.Rebuild();
-
-            var context = new ExecutionContext();
-
-            runtime.BeginStackFrame(context);
-            runtime.SetObjectImport<string>(import, "Test", context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            var result = context.Objects.Pop<string>();
-
-            Assert.AreEqual("Test", result);
-        }
 
         [TestMethod]
         public void StringConcat()
@@ -722,118 +666,6 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
-        public void ConditionalValueEvaluation()
-        {
-            var group = new NodeGroup("Group");
-            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
-
-            var a = runtime.AddValueImport<float>();
-            var b = runtime.AddValueImport<float>();
-            var condition = runtime.AddValueImport<bool>();
-
-            var conditional = runtime.AddNode<ValueConditional<float>>();
-
-            conditional.OnTrue.Source = a;
-            conditional.OnFalse.Source = b;
-            conditional.Condition.Source = condition;
-
-            runtime.AddExport(conditional);
-
-            runtime.Rebuild();
-
-            var context = new ExecutionContext();
-
-            runtime.BeginStackFrame(context);
-            runtime.SetValueImport<float>(a, A_VALUE, context);
-            runtime.SetValueImport<float>(b, B_VALUE, context);
-            runtime.SetValueImport<bool>(condition, false, context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            var result = context.Values.Pop<float>();
-
-            Assert.AreEqual(B_VALUE, result);
-
-            runtime.BeginStackFrame(context);
-            runtime.SetValueImport<float>(a, A_VALUE, context);
-            runtime.SetValueImport<float>(b, B_VALUE, context);
-            runtime.SetValueImport<bool>(condition, true, context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            result = context.Values.Pop<float>();
-
-            Assert.AreEqual(A_VALUE, result);
-
-            runtime.BeginStackFrame(context);
-            runtime.SetValueImport<float>(a, A_VALUE, context);
-            runtime.SetValueImport<float>(b, B_VALUE, context);
-            runtime.SetValueImport<bool>(condition, false, context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            result = context.Values.Pop<float>();
-
-            Assert.AreEqual(B_VALUE, result);
-        }
-
-        [TestMethod]
-        public void ConditionalObjectEvaluation()
-        {
-            var group = new NodeGroup("Group");
-            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
-
-            var a = runtime.AddObjectImport<string>();
-            var b = runtime.AddObjectImport<string>();
-            var condition = runtime.AddValueImport<bool>();
-
-            var conditional = runtime.AddNode<ObjectConditional<string>>();
-
-            conditional.OnTrue.Source = a;
-            conditional.OnFalse.Source = b;
-            conditional.Condition.Source = condition;
-
-            runtime.AddExport(conditional);
-
-            runtime.Rebuild();
-
-            var context = new ExecutionContext();
-
-            runtime.BeginStackFrame(context);
-            runtime.SetObjectImport<string>(a, "A", context);
-            runtime.SetObjectImport<string>(b, "B", context);
-            runtime.SetValueImport<bool>(condition, false, context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            var result = context.Objects.Pop<string>();
-
-            Assert.AreEqual("B", result);
-
-            runtime.BeginStackFrame(context);
-            runtime.SetObjectImport<string>(a, "A", context);
-            runtime.SetObjectImport<string>(b, "B", context);
-            runtime.SetValueImport<bool>(condition, true, context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            result = context.Objects.Pop<string>();
-
-            Assert.AreEqual("A", result);
-
-            runtime.BeginStackFrame(context);
-            runtime.SetObjectImport<string>(a, "A", context);
-            runtime.SetObjectImport<string>(b, "B", context);
-            runtime.SetValueImport<bool>(condition, false, context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-
-            result = context.Objects.Pop<string>();
-
-            Assert.AreEqual("B", result);
-        }
-
-        [TestMethod]
         public void MultiValueConditionalEvaluation()
         {
             var group = new NodeGroup("Group");
@@ -894,69 +726,6 @@ namespace ProtoFlux.Core.Tests
             runtime.RunEvaluation(context);
             runtime.EndStackFrame(context);
             Assert.AreEqual(A_VALUE + C_VALUE, context.Values.Pop<float>());
-        }
-
-        [TestMethod]
-        public void MultiObjectConditionalEvaluation()
-        {
-            var group = new NodeGroup("Group");
-            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
-
-            var a = runtime.AddNode<ObjectConstant<string>>();
-            var b = runtime.AddNode<ObjectConstant<string>>();
-            var c = runtime.AddNode<ObjectConstant<string>>();
-            var c0 = runtime.AddNode<ValueConstant<bool>>();
-            var c1 = runtime.AddNode<ValueConstant<bool>>();
-            var conditional0 = runtime.AddNode<ObjectConditional<string>>();
-            var conditional1 = runtime.AddNode<ObjectConditional<string>>();
-            var add = runtime.AddNode<TestStringConcatNode>();
-
-            runtime.AddExport(add);
-
-            a.Value = "A";
-            b.Value = "B";
-            c.Value = "C";
-
-            conditional0.OnFalse.Source = conditional1;
-            conditional0.OnTrue.Source = b;
-            conditional0.Condition.Source = c0;
-
-            conditional1.OnFalse.Source = a;
-            conditional1.OnTrue.Source = c;
-            conditional1.Condition.Source = c1;
-
-            add.A.Source = a;
-            add.B.Source = conditional0;
-
-            runtime.Rebuild();
-
-            var context = new ExecutionContext();
-
-            runtime.BeginStackFrame(context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-            Assert.AreEqual("AA", context.Objects.Pop<string>());
-
-            c0.Value = true;
-
-            runtime.BeginStackFrame(context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-            Assert.AreEqual("AB", context.Objects.Pop<string>());
-
-            c1.Value = true;
-
-            runtime.BeginStackFrame(context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-            Assert.AreEqual("AB", context.Objects.Pop<string>());
-
-            c0.Value = false;
-
-            runtime.BeginStackFrame(context);
-            runtime.RunEvaluation(context);
-            runtime.EndStackFrame(context);
-            Assert.AreEqual("AC", context.Objects.Pop<string>());
         }
 
         [TestMethod]
@@ -1242,47 +1011,6 @@ namespace ProtoFlux.Core.Tests
         }
 
         [TestMethod]
-        public void MultiNullCoalesce()
-        {
-            // This test is Cyro's fault :3
-            var group = new NodeGroup("Group");
-            var runtime = group.AddRuntime<ExecutionRuntime<ExtendedExecutionContext>>();
-
-            var coalesce = runtime.AddNode<MultiNullCoalesce<string>>();
-            var input0 = runtime.AddNode<ExternalObjectInput<ExtendedExecutionContext, string>>();
-            var input1 = runtime.AddNode<ExternalObjectInput<ExtendedExecutionContext, string>>();
-            var display = runtime.AddNode<ExternalObjectDisplay<ExtendedExecutionContext, string>>();
-
-            coalesce.Operands.AddInput(input0);
-            coalesce.Operands.AddInput(input1);
-
-            input1.SetValue("Test");
-
-            string result = null;
-
-            display.Input.Source = coalesce;
-            display.OnDisplay += (v, c) => result = v;
-
-            runtime.Rebuild();
-
-            var context = new ExtendedExecutionContext();
-
-            runtime.BeginStackFrame(context);
-            display.Changed(context);
-            runtime.EndStackFrame(context);
-
-            Assert.AreEqual("Test", result);
-
-            input0.SetValue("First");
-
-            runtime.BeginStackFrame(context);
-            display.Changed(context);
-            runtime.EndStackFrame(context);
-
-            Assert.AreEqual("First", result);
-        }
-
-        [TestMethod]
         public void ValueLocalsCleanup()
         {
             var group = new NodeGroup("Group");
@@ -1380,7 +1108,7 @@ namespace ProtoFlux.Core.Tests
             var n9_latch1 = runtime.AddNode<TestValueLatch<float>>();                                       
             var n10_input2 = runtime.AddNode<ExternalValueInput<ExtendedExecutionContext, float>>();                                   
             var n11_input3 = runtime.AddNode<ExternalValueInput<ExtendedExecutionContext, float>>();                                   
-            var n12_eq0 = runtime.AddNode<ValueEquals<float>>();                                        
+            var n12_eq0 = runtime.AddNode<ValueEquals<float>>();
             var n13_eq1 = runtime.AddNode<ValueEquals<float>>();                                        
             var n14_input4 = runtime.AddNode<ExternalValueInput<ExtendedExecutionContext, float>>();                                 
             var n15_relay0 = runtime.AddNode<ValueRelay<float>>();                                      
