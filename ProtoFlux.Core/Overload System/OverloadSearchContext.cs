@@ -208,6 +208,19 @@ namespace ProtoFlux.Core
             return false;
         }
 
+        public bool CanAccomodateWithConversion(Type source, Type target)
+        {
+            if (source.IsNullable() && CanAccomodate(Nullable.GetUnderlyingType(source), target))
+                // Nullable source can be implicitly unpacked to be accomodated by target
+                return true;
+
+            if (target.IsNullable() && CanAccomodate(source, Nullable.GetUnderlyingType(target)))
+                // Source can be implicitly packed as nullable to be accomodated by target
+                return true;
+
+            return false;
+        }
+
         bool TryMatchGenericArguments(Type source, Type target)
         {
             // found the right interface, now match the types

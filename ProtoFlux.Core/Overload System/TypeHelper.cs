@@ -94,6 +94,14 @@ namespace ProtoFlux.Core
             if (to == typeof(object))
                 return true;
 
+            if (from.IsNullable() && to.IsUnmanaged() && CanImplicitlyConvertTo(Nullable.GetUnderlyingType(from), to))
+                // From is nullable and can be implicitly unpacked into to
+                return true;
+
+            if (from.IsUnmanaged() && to.IsNullable() && CanImplicitlyConvertTo(from, Nullable.GetUnderlyingType(to)))
+                // From can be implicitly packed as nullable into to
+                return true;
+
             var fromClass = ClassifyPrimitive(from);
             var toClass = ClassifyPrimitive(to);
 
@@ -121,7 +129,15 @@ namespace ProtoFlux.Core
 
         public static bool CanExplicitlyConvertTo(Type from, Type to)
         {
-            // Casts and interfaces can always be explicitly converted to each other
+            if (from.IsNullable() && to.IsUnmanaged() && CanExplicitlyConvertTo(Nullable.GetUnderlyingType(from), to))
+                // From is nullable and can be explicitly unpacked into to
+                return true;
+
+            if (from.IsUnmanaged() && to.IsNullable() && CanExplicitlyConvertTo(from, Nullable.GetUnderlyingType(to)))
+                // From can be explicitly packed as nullable into to
+                return true;
+
+            // Classes and interfaces can always be explicitly converted to each other
             if ((from.IsInterface || from.IsClass) && (to.IsInterface || to.IsClass))
                 return true;
 

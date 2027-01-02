@@ -163,7 +163,14 @@ namespace ProtoFlux.Core
 
                 // check if this input can accomodate the type
                 if (!context.CanAccomodate(inputMetadata.InputType, input.Value.type))
-                    return null;
+                {
+                    if (context.CanAccomodateWithConversion(inputMetadata.InputType, input.Value.type))
+                        // type can be accomodated with implicit conversion (less desirable overload)
+                        score -= 1000;
+                    else
+                        // type cannot be accomodated
+                        return null;
+                }
 
                 // check if the target runtime is compatible
                 if (!context.CanTargetRuntime(inputMetadata, input.Value.runtime))
@@ -190,7 +197,14 @@ namespace ProtoFlux.Core
                         continue;
 
                     if (!context.CanAccomodate(listMetadata.TypeConstraint, type.type))
-                        return null;
+                    {
+                        if (context.CanAccomodateWithConversion(listMetadata.TypeConstraint, type.type))
+                            // type can be accomodated with implicit conversion (less desirable overload)
+                            score -= 1000;
+                        else
+                            // type cannot be accomodated
+                            return null;
+                    }
 
                     if (!context.CanTargetRuntime(listMetadata, type.runtime))
                         return null;
@@ -210,9 +224,15 @@ namespace ProtoFlux.Core
                 if (referenceMetadata == null)
                     continue;
 
-                // the reference cannot be assigned, cannot overload
                 if (!context.CanAccomodate(referenceMetadata.ReferenceType, reference.Value.type))
-                    return null;
+                {
+                    if (context.CanAccomodateWithConversion(referenceMetadata.ReferenceType, reference.Value.type))
+                        // the reference can be assigned with implicit conversion (less desirable overload)
+                        score -= 1000;
+                    else
+                        // the reference cannot be assigned, cannot overload
+                        return null;
+                }
 
                 // TODO!!! Implicitly allow cross-runtime references? 
 
