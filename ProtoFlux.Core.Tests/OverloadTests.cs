@@ -151,7 +151,7 @@ namespace ProtoFlux.Core.Tests
             var result = runtime.ConnectInput(add, nameof(add.B), inputChar);
 
             Assert.IsTrue(result.connected);
-            Assert.AreEqual(result.conversions.Count, 1);
+            Assert.AreEqual(1, result.conversions.Count);
             Assert.IsInstanceOfType(result.conversions[0].conversion, typeof(TestCast_char_string));
 
             runtime.Rebuild();
