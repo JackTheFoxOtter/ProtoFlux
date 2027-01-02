@@ -965,5 +965,36 @@ namespace ProtoFlux.Core.Tests
             // This cannot overload to the GetAtValue, because the ManagedStruct violates the unmanaged constraint
             Assert.AreEqual(typeof(GetAtObject<IList<ManagedStruct>, ManagedStruct>), countUntyped.GetType());
         }
+
+        // It was possible to overload write nodes whos types were 'pinned' to variable types.
+        // See https://github.com/Yellow-Dog-Man/Resonite-Issues/issues/7744
+        [TestMethod]
+        public void DontOverloadPinnedWrite()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var inputFloat = runtime.AddValueConstant<float>(42);
+            var intStore = runtime.AddNode<StoredValue<int>>();
+            var intWrite = runtime.AddNode<ValueWrite<int>>();
+
+            // Write node is assigned to a int variable, effectively 'pinning' it to type int.
+            intWrite.Variable.Target = intStore;
+
+            // Connecting a float to it without explicit cast shouldn't work
+            var connectionResult = runtime.ConnectInput(intWrite, nameof(intWrite.Value), inputFloat);
+
+            Assert.IsFalse(connectionResult.connected);
+            Assert.IsNull(connectionResult.overload);
+
+            // Connecting a flot to it with explicit cast should inject a ValueCast<float,int> node
+            connectionResult = runtime.ConnectInput(intWrite, nameof(intWrite.Value), inputFloat, explicitCast : true);
+
+            Assert.IsTrue(connectionResult.connected);
+            Assert.IsNull(connectionResult.overload);
+            Assert.IsNotNull(connectionResult.conversions);
+            Assert.AreEqual(1, connectionResult.conversions.Count);
+            Assert.AreEqual(typeof(TestCast_float_int), connectionResult.conversions[0].conversion.GetType());
+        }
     }
 }
