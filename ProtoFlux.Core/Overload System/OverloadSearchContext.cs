@@ -16,7 +16,8 @@ namespace ProtoFlux.Core
         public NodeRuntime Runtime { get; private set; }
         public bool AllowMergingGroups { get; private set; }
 
-        Dictionary<Type, Type> genericParameters = null;
+        Dictionary<Type, Type> genericParameters = new();
+        Dictionary<Type, Type> pinnedGenericParameters = new();
 
         public OverloadSearchContext(NodeConnections connections, NodeRuntime runtime, bool allowMergingGroups)
         {
@@ -29,7 +30,8 @@ namespace ProtoFlux.Core
 
         public void BeginNewOverload()
         {
-            genericParameters?.Clear();
+            genericParameters.Clear();
+            pinnedGenericParameters.Clear();
         }
 
         public bool CanTargetRuntime(InputMetadataBase input, NodeRuntime targetRuntime)
@@ -223,6 +225,10 @@ namespace ProtoFlux.Core
                 if (sourceArg == targetArg)
                     continue;
 
+                // generic parameters used as arguments cannot be changed for different types
+                if (!PinGenericParameterToArgument(sourceArg, targetArg))
+                    return false;
+
                 if (!CanAccomodate(sourceArg, targetArg))
                     return false;
             }
@@ -231,43 +237,90 @@ namespace ProtoFlux.Core
             return true;
         }
 
-        public bool UpdateGenericParameter(Type generic, Type newType)
+        public bool PinGenericParameterToArgument(Type parameter, Type argument)
         {
-            if (genericParameters == null)
-                genericParameters = new Dictionary<Type, Type>();
+            if (!parameter.IsGenericParameter)
+                // nothing to lock
+                return true;
 
-            if (genericParameters.TryGetValue(generic, out var currentType))
+            if (pinnedGenericParameters.TryGetValue(parameter, out var previousTarget))
+            {
+                if (argument != previousTarget) 
+                    // conflict! Cannot lock this parameter, it's already locked to a different argument
+                    return false;
+
+                // already locked
+                return true;
+            }
+            else
+            {
+                if (genericParameters.TryGetValue(parameter, out var previousArgument))
+                {
+                    if (CanAccomodate(argument, previousArgument))
+                        // previous argument can be upgraded to locked argument
+                        genericParameters[parameter] = argument;
+                    else
+                        // conflict! Previous argument cannot accomodate the new one
+                        return false;
+                }
+
+                pinnedGenericParameters.Add(parameter, argument);
+                return true;
+            }
+        }
+
+        public bool UpdateGenericParameter(Type parameter, Type newArgument)
+        {
+            if (genericParameters.TryGetValue(parameter, out var currentArgument))
             {
                 // if types mismatch, check if they can accomodate one other
-                if (currentType != newType && !CanAccomodate(currentType, newType))
+                if (currentArgument != newArgument)
                 {
-                    if (CanAccomodate(newType, currentType))
-                        genericParameters[generic] = newType;
-                    else
+                    if (pinnedGenericParameters.TryGetValue(parameter, out var pinnedArgument))
                     {
-                        // try combine the types
-                        var combined = TypeHelper.CombineTypes(newType, currentType);
+                        if (CanAccomodate(pinnedArgument, newArgument))
+                            // The parameter is pinned and cannot be changed, but the new argument is compatible so all is good!
+                            return true;
 
-                        if (combined != null)
-                            genericParameters[generic] = combined;
+                        // conflict! The parameter is pinned, and the new argument isn't compatible with the pinned argument
+                        genericParameters.Clear();
+                        pinnedGenericParameters.Clear();
+                        return false;
+                    }
+
+                    // The parameter is not pinned and can potentially be upgraded
+
+                    if (!CanAccomodate(currentArgument, newArgument))
+                    {
+                        if (CanAccomodate(newArgument, currentArgument))
+                            genericParameters[parameter] = newArgument;
                         else
                         {
-                            // cannot combine, fail the search
-                            genericParameters = null;
-                            return false;
+                            // try combine the types
+                            var combined = TypeHelper.CombineTypes(newArgument, currentArgument);
+
+                            if (combined != null)
+                                genericParameters[parameter] = combined;
+                            else
+                            {
+                                // cannot combine, fail the search
+                                genericParameters.Clear();
+                                pinnedGenericParameters.Clear();
+                                return false;
+                            }
                         }
                     }
                 }
             }
             else
-                genericParameters.Add(generic, newType);
+                genericParameters.Add(parameter, newArgument);
 
             return true;
         }
 
         public Type InstanceType(Type type, Type currentType)
         {
-            if (genericParameters == null || genericParameters.Count == 0)
+            if (genericParameters.Count == 0)
                 return type;
 
             var arguments = type.GetGenericArguments();
